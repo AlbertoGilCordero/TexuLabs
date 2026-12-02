@@ -1,0 +1,1296 @@
+<title>TEXU Labs</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap">
+
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#0B0B09; --bg-2:#070807; --bg-3:#111310;
+  --ink:#FFFFFF; --ink-2:#A8ADA6; --ink-3:#6E746C;
+  --line:#1E211D; --line-2:#2A2E28;
+  --green:#55E06A; --green-dim:#2E8E3E; --green-wash:rgba(85,224,106,.08);
+  --red:#FF6B5A; --amber:#E0C35A;
+  --f-dis:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-txt:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --gut:max(20px, env(safe-area-inset-left, 0px));
+  --gut-r:max(20px, env(safe-area-inset-right, 0px));
+  --maxw:72rem;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-txt);
+  font-size:1rem;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+::selection{background:var(--green);color:#071007}
+a{color:var(--green);text-decoration:none}
+img{max-width:100%;display:block}
+.wrap{max-width:var(--maxw);margin-inline:auto;padding-left:var(--gut);padding-right:var(--gut-r)}
+.eyebrow{font-family:var(--f-dis);font-size:.68rem;font-weight:600;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--green);margin:0 0 1rem}
+h1,h2,h3{font-family:var(--f-dis);letter-spacing:-.025em;line-height:1.04;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.5rem,7vw,4.6rem);font-weight:700}
+h2{font-size:clamp(1.9rem,4.6vw,3rem);font-weight:700}
+h3{font-size:1.12rem;font-weight:600;letter-spacing:-.01em;line-height:1.25}
+p{margin:0 0 1rem}
+.lede{font-size:clamp(1.05rem,2.1vw,1.28rem);line-height:1.55;color:var(--ink-2);max-width:40rem}
+.small{font-size:.86rem;line-height:1.5;color:var(--ink-3)}
+.blend{mix-blend-mode:screen}
+
+/* nav */
+#nav{position:sticky;top:0;z-index:60;background:rgba(11,11,9,.84);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line)}
+#nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  padding-top:.7rem;padding-bottom:.7rem}
+#nav .links{display:flex;gap:1.6rem;align-items:center;flex-wrap:wrap;min-width:0}
+#nav .links a{font-family:var(--f-dis);font-size:.78rem;font-weight:500;letter-spacing:.04em;
+  color:var(--ink-2);white-space:nowrap}
+#nav .links a:hover{color:var(--ink)}
+#nav .brand img{width:190px}
+@media(max-width:760px){#nav .links a:not(.cta){display:none} #nav .brand img{width:132px}}
+.cta{display:inline-flex;align-items:center;gap:.5rem;font-family:var(--f-dis);font-weight:600;
+  font-size:.82rem;letter-spacing:.02em;color:#071007;background:var(--green);
+  padding:.6rem 1.05rem;border-radius:999px;border:0;cursor:pointer;transition:transform .18s ease}
+.cta:hover{transform:translateY(-1px)}
+.cta.ghost{background:transparent;color:var(--ink);border:1px solid var(--line-2)}
+.cta.ghost:hover{border-color:var(--green)}
+
+/* hero */
+#hero{border-bottom:1px solid var(--line);overflow:hidden;position:relative}
+#hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:2.5rem;align-items:center;
+  padding-top:clamp(2.5rem,6vw,5rem);padding-bottom:clamp(2.5rem,6vw,5rem)}
+#hero h1 em{font-style:normal;color:var(--green)}
+.hero-cta{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.8rem}
+#markwrap{position:relative;justify-self:center;width:min(100%,460px);aspect-ratio:1/1}
+#mark3d{width:100%;height:100%;display:block}
+#markfall{position:absolute;inset:0;display:none;align-items:center;justify-content:center}
+#markfall img{width:78%}
+@media(max-width:880px){
+  #hero .wrap{grid-template-columns:1fr;gap:1.5rem}
+  #markwrap{width:min(78%,320px);order:-1}
+}
+
+/* idea */
+#idea{background:var(--bg-2);border-bottom:1px solid var(--line)}
+#idea .wrap{padding-block:clamp(3rem,7vw,5rem)}
+.ideabig{font-family:var(--f-dis);font-weight:600;letter-spacing:-.025em;line-height:1.18;
+  font-size:clamp(1.35rem,3.4vw,2.15rem);max-width:50rem;margin:0}
+.ideabig b{color:var(--green);font-weight:600}
+.ideabig .dim{color:var(--ink-3);font-weight:500}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin-top:2.8rem}
+@media(max-width:800px){.three{grid-template-columns:1fr}}
+.three .b{border-top:2px solid var(--green);padding-top:1rem}
+.three .b .w{font-family:var(--f-dis);font-size:1.3rem;font-weight:700;letter-spacing:-.02em}
+.three .b p{font-size:.93rem;color:var(--ink-2);margin:.5rem 0 0}
+
+/* sections */
+section,#idea{scroll-margin-top:72px}
+section{padding-block:clamp(4rem,9vw,7rem)}
+.sec-head{max-width:46rem;margin-bottom:2.6rem}
+.sec-head p{color:var(--ink-2)}
+
+/* ---- story player ---- */
+#story{background:var(--bg-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.player{border:1px solid var(--line);border-radius:14px;background:#050706;overflow:hidden}
+.frame{position:relative;width:100%;aspect-ratio:16/9;min-height:300px}
+@media(max-width:700px){.frame{aspect-ratio:4/5}}
+.beat{position:absolute;inset:0;opacity:0;transition:opacity .6s ease;pointer-events:none;
+  display:grid;grid-template-rows:1fr auto;}
+.beat.on{opacity:1}
+.beat svg{width:100%;height:100%;display:block}
+.beat .cap{padding:0 clamp(1rem,3vw,2.2rem) clamp(1.3rem,3vw,2rem)}
+.beat .cap .k{font-family:var(--f-dis);font-size:.64rem;font-weight:700;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--green);display:block;margin-bottom:.45rem}
+.beat .cap .h{font-family:var(--f-dis);font-size:clamp(1.3rem,3.2vw,2rem);font-weight:700;
+  letter-spacing:-.025em;line-height:1.1;text-wrap:balance}
+.beat .cap .s{font-size:clamp(.92rem,1.7vw,1.05rem);color:var(--ink-2);margin-top:.55rem;max-width:42rem}
+.pbar{display:flex;gap:.35rem;padding:0 clamp(1rem,3vw,2.2rem) 1.1rem}
+.pseg{flex:1;height:3px;border-radius:2px;background:var(--line-2);overflow:hidden;cursor:pointer;border:0;padding:0}
+.pseg i{display:block;height:100%;width:0;background:var(--green)}
+.pseg.done i{width:100%}
+.ctrls{display:flex;align-items:center;gap:.6rem;padding:0 clamp(1rem,3vw,2.2rem) 1.2rem}
+.ctrls .sp{flex:1}
+.nbtn{font-family:var(--f-dis);font-size:.74rem;font-weight:600;color:var(--ink);
+  background:transparent;border:1px solid var(--line-2);border-radius:999px;padding:.4rem .85rem;cursor:pointer}
+.nbtn:hover:not(:disabled){border-color:var(--green)}
+.nbtn:disabled{opacity:.35;cursor:default}
+
+/* 3D journey */
+#journey{padding-bottom:0}
+.stage{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  background:#040605;margin-top:2.2rem}
+#scene{display:block;width:100%;height:min(66vh,620px);touch-action:pan-y}
+#fallback{display:none;padding:3rem 1.5rem;text-align:center;color:var(--ink-2)}
+.scene-mask{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 50%, transparent 52%, rgba(4,6,5,.85) 100%);
+  opacity:0;transition:opacity .9s ease}
+.scene-mask.on{opacity:1}
+.lab{position:absolute;transform:translate(-50%,-50%);pointer-events:none;
+  font-family:var(--f-dis);font-size:.7rem;font-weight:600;letter-spacing:.06em;color:var(--ink);
+  background:rgba(7,8,7,.74);border:1px solid var(--line-2);border-left:2px solid var(--green);
+  padding:.3rem .55rem;border-radius:4px;white-space:nowrap;opacity:0;transition:opacity .45s ease}
+.lab.on{opacity:1}
+.lab b{color:var(--green);font-weight:600}
+.stage-ui{position:absolute;inset:auto 0 0 0;padding:1.1rem;
+  background:linear-gradient(0deg,rgba(4,6,5,.94) 20%,transparent)}
+.step-copy{max-width:34rem;min-height:5.4rem}
+.step-copy .n{font-family:var(--f-dis);font-size:.66rem;font-weight:700;letter-spacing:.2em;
+  color:var(--green);display:block;margin-bottom:.3rem}
+.step-copy h3{margin-bottom:.3rem}
+.step-copy p{font-size:.9rem;color:var(--ink-2);margin:0;line-height:1.5}
+.steps-nav{display:flex;align-items:center;gap:.8rem;margin-top:1rem;flex-wrap:wrap}
+.dots{display:flex;gap:.4rem;flex:1;min-width:120px}
+.dot{width:100%;max-width:38px;height:3px;border-radius:2px;background:var(--line-2);border:0;
+  padding:0;cursor:pointer;transition:background .3s ease}
+.dot.on{background:var(--green)}
+.hint{position:absolute;top:.9rem;right:.9rem;font-family:var(--f-dis);font-size:.64rem;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);pointer-events:none}
+.panel{position:absolute;top:.9rem;left:.9rem;width:min(260px,calc(100% - 1.8rem));
+  background:rgba(7,8,7,.9);border:1px solid var(--line-2);border-radius:10px;padding:.85rem;
+  opacity:0;pointer-events:none;transition:opacity .4s ease}
+.panel.on{opacity:1;pointer-events:auto}
+.panel .t{font-family:var(--f-dis);font-size:.64rem;font-weight:700;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--ink-3);margin-bottom:.5rem}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.8rem}
+.chip{font-family:var(--f-dis);font-size:.72rem;font-weight:500;color:var(--ink-2);
+  background:transparent;border:1px solid var(--line-2);border-radius:999px;padding:.3rem .65rem;
+  cursor:pointer;transition:all .2s ease}
+.chip:hover{color:var(--ink)}
+.chip.on{background:var(--green);color:#071007;border-color:var(--green);font-weight:600}
+.toggle{display:flex;border:1px solid var(--line-2);border-radius:999px;overflow:hidden;margin-bottom:.8rem}
+.toggle button{flex:1;font-family:var(--f-dis);font-size:.68rem;font-weight:600;color:var(--ink-3);
+  background:transparent;border:0;padding:.38rem .3rem;cursor:pointer;transition:all .2s ease}
+.toggle button.on{background:var(--green-wash);color:var(--green)}
+.meter{margin-bottom:.55rem}
+.meter .lbl{display:flex;justify-content:space-between;font-family:var(--f-dis);font-size:.64rem;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-bottom:.28rem}
+.meter .lbl b{color:var(--ink);font-variant-numeric:tabular-nums}
+.bar{height:5px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--green);border-radius:3px;
+  transition:width .25s linear, background .4s ease}
+.tl{display:flex;justify-content:space-between;font-family:var(--f-dis);font-size:.58rem;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-top:.5rem}
+.tl span.on{color:var(--green)}
+.panel .run{width:100%;margin-top:.6rem}
+.disc{font-size:.68rem;line-height:1.4;color:var(--ink-3);margin-top:.7rem;padding-top:.6rem;
+  border-top:1px solid var(--line)}
+
+/* cards */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:1.2rem}
+@media(max-width:860px){.grid3,.grid2{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);border-radius:12px;padding:1.5rem;background:var(--bg-3)}
+.card .num{font-family:var(--f-dis);font-size:.7rem;font-weight:700;letter-spacing:.18em;
+  color:var(--green);display:block;margin-bottom:.8rem}
+.card h3{margin-bottom:.55rem}
+.card p{font-size:.92rem;color:var(--ink-2);margin:0}
+.card p + p{margin-top:.7rem}
+
+/* team */
+#team{background:var(--bg-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.people{display:grid;grid-template-columns:repeat(2,1fr);gap:1.6rem;max-width:52rem}
+.person{background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.person img{width:100%;background:#0B0B09}
+.person .meta{padding:1.1rem 1.2rem 1.4rem;text-align:center}
+.person .nm{font-family:var(--f-dis);font-size:1.18rem;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.person .rl{font-family:var(--f-dis);font-size:.76rem;font-weight:500;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--green);margin-top:.4rem}
+.person .bio{font-size:.86rem;color:var(--ink-3);margin-top:.7rem;line-height:1.5}
+@media(max-width:720px){.people{grid-template-columns:1fr}}
+
+/* modal */
+#ov{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;
+  background:rgba(3,4,3,.78);backdrop-filter:blur(8px);padding:1rem}
+#ov.on{display:flex}
+#dlg{width:min(560px,100%);max-height:90vh;overflow:auto;background:var(--bg-3);
+  border:1px solid var(--line-2);border-radius:16px;padding:clamp(1.3rem,4vw,2.2rem);position:relative}
+#dlg h2{font-size:clamp(1.5rem,4vw,2rem)}
+#xbtn{position:absolute;top:.9rem;right:.9rem;width:34px;height:34px;border-radius:999px;
+  background:transparent;border:1px solid var(--line-2);color:var(--ink-2);cursor:pointer;
+  font-size:1.1rem;line-height:1}
+#xbtn:hover{border-color:var(--green);color:var(--ink)}
+form label{display:block;font-family:var(--f-dis);font-size:.66rem;font-weight:600;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:.35rem}
+form input,form textarea,form select{width:100%;background:var(--bg-2);color:var(--ink);
+  border:1px solid var(--line-2);border-radius:8px;padding:.6rem .7rem;font:inherit;font-size:.92rem;
+  margin-bottom:.9rem}
+form input:focus,form textarea:focus,form select:focus{outline:none;border-color:var(--green)}
+form textarea{min-height:92px;resize:vertical}
+.formmsg{font-size:.86rem;color:var(--green);margin-top:.6rem;min-height:1.2rem}
+.mailrow{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:.2rem 0 1.2rem}
+.mailrow code{font-family:var(--f-txt);font-size:.95rem;color:var(--ink);background:var(--bg-2);
+  border:1px solid var(--line-2);border-radius:6px;padding:.35rem .6rem}
+.copybtn{font-family:var(--f-dis);font-size:.7rem;font-weight:600;color:var(--ink-2);
+  background:transparent;border:1px solid var(--line-2);border-radius:999px;padding:.3rem .7rem;cursor:pointer}
+.copybtn:hover{border-color:var(--green);color:var(--ink)}
+
+footer{padding-block:2.5rem;border-top:1px solid var(--line)}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1.5rem;flex-wrap:wrap}
+footer img{width:160px}
+footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation:none !important;transition:none !important;scroll-behavior:auto !important}
+}
+</style>
+
+<nav id="nav"><div class="wrap">
+  <div class="links">
+    <a href="#idea">The idea</a>
+    <a href="#story">The story</a>
+    <a href="#journey">How it works</a>
+    <a href="#vision">What it could mean</a>
+    <a href="#team">Team</a>
+    <button class="cta" data-open>Contact us</button>
+  </div>
+  <div class="brand"><img class="blend" src="lockup.webp" alt="TEXU Labs"></div>
+</div></nav>
+
+<header id="hero"><div class="wrap">
+  <div>
+    <p class="eyebrow">Molecular resilience · Early-stage research</p>
+    <h1>Surviving is not<br><em>healing.</em></h1>
+    <p class="lede" style="margin-top:1.5rem">
+      Today a protective drug passes its test if the cell is still alive after one hit.
+      Nobody checks whether the cell works again. Nobody checks whether it could take a
+      second hit. We think the answer is not a stronger drug. It is doing things in the
+      right order.
+    </p>
+    <div class="hero-cta">
+      <a href="#story" class="cta">Start with the story</a>
+      <button class="cta ghost" data-open>Contact us</button>
+    </div>
+  </div>
+  <div id="markwrap">
+    <canvas id="mark3d" aria-label="Rotating TEXU Labs mark"></canvas>
+    <div id="markfall"><img class="blend" src="mark.webp" alt=""></div>
+  </div>
+</div></header>
+
+<div id="idea"><div class="wrap">
+  <p class="eyebrow">The idea</p>
+  <p class="ideabig">
+    Bacteria living in a nuclear fuel pool do not survive because they have a better antioxidant.
+    They survive because they have <b>an architecture of resilience</b>: several molecular functions,
+    coordinated in time. <span class="dim">We are going to read that architecture, rebuild it with
+    our own chemistry, and install it in human neurons.</span>
+  </p>
+  <div class="three">
+    <div class="b"><div class="w">Read it</div>
+      <p>Work out what those bacteria actually do: which functions switch on, in what order, and for how long.</p></div>
+    <div class="b"><div class="w">Rebuild it</div>
+      <p>Build that same order with chemistry of our own, as one molecule that carries its own schedule.</p></div>
+    <div class="b"><div class="w">Install it</div>
+      <p>Put it into human neurons and check one thing: do they get their function back, and can they take another hit.</p></div>
+  </div>
+</div></div>
+
+<!-- ================= STORY ================= -->
+<section id="story"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">The story</p>
+    <h2>Seven pictures, no jargon</h2>
+    <p>This is the whole argument. If you only read one part of this site, read this one.</p>
+  </div>
+
+  <div class="player">
+    <div class="frame" id="frame">
+
+      <div class="beat on" data-b="0">
+        <svg viewBox="0 0 800 420" role="img" aria-label="A cell is hit">
+          <defs><radialGradient id="g1"><stop offset="0" stop-color="#2a3b33"/><stop offset="1" stop-color="#121a16"/></radialGradient></defs>
+          <circle cx="400" cy="210" r="112" fill="url(#g1)" stroke="#3a4a42" stroke-width="2"/>
+          <g class="b0-org">
+            <ellipse cx="370" cy="178" rx="28" ry="11" fill="#4e7a60" transform="rotate(-24 370 178)"/>
+            <ellipse cx="432" cy="205" rx="28" ry="11" fill="#4e7a60" transform="rotate(18 432 205)"/>
+            <ellipse cx="386" cy="248" rx="28" ry="11" fill="#4e7a60" transform="rotate(-8 386 248)"/>
+          </g>
+          <g class="b0-bolt" stroke="#FF6B5A" stroke-width="4" stroke-linecap="round" fill="none">
+            <path d="M120 80 L205 150"/><path d="M96 200 L190 210"/><path d="M126 330 L206 268"/>
+          </g>
+          <text x="120" y="56" fill="#FF6B5A" font-family="Archivo,sans-serif" font-size="19" font-weight="700" letter-spacing="2">STRESS</text>
+        </svg>
+        <div class="cap"><span class="k">01</span>
+          <div class="h">A cell takes a hit.</div>
+          <div class="s">Radiation, a chemical insult, a bad day for its metabolism. Something damages it.</div></div>
+      </div>
+
+      <div class="beat" data-b="1">
+        <svg viewBox="0 0 800 420" role="img" aria-label="The cell survives">
+          <circle cx="400" cy="210" r="112" fill="url(#g1)" stroke="#55E06A" stroke-width="2.5"/>
+          <g opacity=".55">
+            <ellipse cx="370" cy="178" rx="28" ry="11" fill="#4e7a60" transform="rotate(-24 370 178)"/>
+            <ellipse cx="432" cy="205" rx="28" ry="11" fill="#4e7a60" transform="rotate(18 432 205)"/>
+            <ellipse cx="386" cy="248" rx="28" ry="11" fill="#4e7a60" transform="rotate(-8 386 248)"/>
+          </g>
+          <g class="b1-tick"><circle cx="612" cy="150" r="40" fill="none" stroke="#55E06A" stroke-width="3"/>
+            <path d="M592 150 l14 15 l26 -31" fill="none" stroke="#55E06A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+          <text x="568" y="222" fill="#55E06A" font-family="Archivo,sans-serif" font-size="17" font-weight="700" letter-spacing="2">ALIVE</text>
+        </svg>
+        <div class="cap"><span class="k">02</span>
+          <div class="h">It survives. Everyone calls that a success.</div>
+          <div class="s">This is how protective candidates are chosen today. The cell is counted, it is alive, the drug goes forward.</div></div>
+      </div>
+
+      <div class="beat" data-b="2">
+        <svg viewBox="0 0 800 420" role="img" aria-label="The cell is alive but not working">
+          <circle cx="400" cy="210" r="112" fill="url(#g1)" stroke="#55E06A" stroke-width="2.5"/>
+          <g class="b2-dead">
+            <ellipse cx="370" cy="178" rx="28" ry="11" fill="#2a3832" transform="rotate(-24 370 178)"/>
+            <ellipse cx="432" cy="205" rx="28" ry="11" fill="#2a3832" transform="rotate(18 432 205)"/>
+            <ellipse cx="386" cy="248" rx="28" ry="11" fill="#2a3832" transform="rotate(-8 386 248)"/>
+          </g>
+          <g stroke="#6E746C" stroke-width="2.5" fill="none" stroke-linecap="round" class="b2-flat">
+            <path d="M560 200 h40 l12 -22 l14 44 l12 -22 h42" stroke="#2a3832"/>
+            <path d="M560 200 h150"/>
+          </g>
+          <text x="560" y="250" fill="#6E746C" font-family="Archivo,sans-serif" font-size="17" font-weight="700" letter-spacing="2">NOT WORKING</text>
+        </svg>
+        <div class="cap"><span class="k">03</span>
+          <div class="h">But being alive is not the same as working.</div>
+          <div class="s">Its power plants are still down. It is counted as saved, and it is not doing its job.</div></div>
+      </div>
+
+      <div class="beat" data-b="3">
+        <svg viewBox="0 0 800 420" role="img" aria-label="A second hit breaks the cell">
+          <circle cx="400" cy="210" r="112" fill="#1a1210" stroke="#FF6B5A" stroke-width="2.5" class="b3-cell"/>
+          <g stroke="#FF6B5A" stroke-width="4" stroke-linecap="round" fill="none" class="b3-bolt">
+            <path d="M120 80 L205 150"/><path d="M96 200 L190 210"/><path d="M126 330 L206 268"/>
+          </g>
+          <g stroke="#FF6B5A" stroke-width="2.5" fill="none" opacity=".8">
+            <path d="M340 150 L470 280"/><path d="M470 150 L340 280"/>
+          </g>
+          <text x="120" y="56" fill="#FF6B5A" font-family="Archivo,sans-serif" font-size="19" font-weight="700" letter-spacing="2">STRESS AGAIN</text>
+        </svg>
+        <div class="cap"><span class="k">04</span>
+          <div class="h">Then the next hit arrives, and it has nothing left.</div>
+          <div class="s">Real life is not one insult. It is thousands, across decades. A cell with no reserve left is the one that fails.</div></div>
+      </div>
+
+      <div class="beat" data-b="4">
+        <svg viewBox="0 0 800 420" role="img" aria-label="Bacteria in a nuclear pool">
+          <defs><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0d2a38"/><stop offset="1" stop-color="#061620"/></linearGradient></defs>
+          <rect x="0" y="60" width="800" height="300" fill="url(#g2)"/>
+          <g fill="#17313d">
+            <rect x="150" y="235" width="46" height="120"/><rect x="214" y="235" width="46" height="120"/>
+            <rect x="278" y="235" width="46" height="120"/><rect x="342" y="235" width="46" height="120"/>
+          </g>
+          <g class="b4-glow" fill="#4FC3F7" opacity=".3">
+            <rect x="150" y="235" width="46" height="18"/><rect x="214" y="235" width="46" height="18"/>
+            <rect x="278" y="235" width="46" height="18"/><rect x="342" y="235" width="46" height="18"/>
+          </g>
+          <g class="b4-bac" fill="#e8a48c" stroke="#55E06A" stroke-width="1.4">
+            <circle cx="566" cy="178" r="15"/><circle cx="596" cy="178" r="15"/>
+            <circle cx="566" cy="208" r="15"/><circle cx="596" cy="208" r="15"/>
+          </g>
+          <text x="520" y="266" fill="#55E06A" font-family="Archivo,sans-serif" font-size="17" font-weight="700" letter-spacing="2">STILL FINE</text>
+          <text x="150" y="210" fill="#4FC3F7" font-family="Archivo,sans-serif" font-size="15" font-weight="600" letter-spacing="2">SPENT FUEL</text>
+        </svg>
+        <div class="cap"><span class="k">05</span>
+          <div class="h">In a nuclear fuel pool, some bacteria do this all day.</div>
+          <div class="s">Clean, cold water with a dose of radiation that should take anything apart. They keep going.</div></div>
+      </div>
+
+      <div class="beat" data-b="5">
+        <svg viewBox="0 0 800 420" role="img" aria-label="Three functions in sequence">
+          <line x1="90" y1="300" x2="710" y2="300" stroke="#2A2E28" stroke-width="2"/>
+          <g class="b5-s1"><rect x="110" y="196" width="150" height="80" rx="10" fill="#132013" stroke="#55E06A" stroke-width="2"/>
+            <text x="130" y="232" fill="#fff" font-family="Archivo,sans-serif" font-size="18" font-weight="700">Protect</text>
+            <text x="130" y="256" fill="#A8ADA6" font-family="Inter,sans-serif" font-size="13">keep the tools intact</text></g>
+          <g class="b5-s2"><rect x="300" y="196" width="150" height="80" rx="10" fill="#132013" stroke="#55E06A" stroke-width="2"/>
+            <text x="320" y="232" fill="#fff" font-family="Archivo,sans-serif" font-size="18" font-weight="700">Contain</text>
+            <text x="320" y="256" fill="#A8ADA6" font-family="Inter,sans-serif" font-size="13">briefly, then stop</text></g>
+          <g class="b5-s3"><rect x="490" y="196" width="150" height="80" rx="10" fill="#132013" stroke="#55E06A" stroke-width="2"/>
+            <text x="510" y="232" fill="#fff" font-family="Archivo,sans-serif" font-size="18" font-weight="700">Step back</text>
+            <text x="510" y="256" fill="#A8ADA6" font-family="Inter,sans-serif" font-size="13">let repair happen</text></g>
+          <g stroke="#55E06A" stroke-width="2" fill="none" opacity=".6">
+            <path d="M268 236 h24" marker-end="url(#ar)"/><path d="M458 236 h24" marker-end="url(#ar)"/></g>
+          <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+            <path d="M0 0 L8 4 L0 8 z" fill="#55E06A"/></marker></defs>
+          <text x="90" y="340" fill="#6E746C" font-family="Archivo,sans-serif" font-size="14" letter-spacing="2">TIME</text>
+        </svg>
+        <div class="cap"><span class="k">06</span>
+          <div class="h">Their trick is not strength. It is order.</div>
+          <div class="s">Protect the machinery while the damage happens. Limit the spread, but only briefly. Then get out of the way so the cell can repair itself. Hold any of those on too long and you make things worse.</div></div>
+      </div>
+
+      <div class="beat" data-b="6">
+        <svg viewBox="0 0 800 420" role="img" aria-label="One molecule in a human neuron">
+          <g stroke="#3a4a42" stroke-width="2.5" fill="none" class="b6-neuron">
+            <path d="M330 210 C250 150 180 170 120 130"/><path d="M330 210 C250 250 190 250 130 290"/>
+            <path d="M330 210 C290 120 250 110 230 70"/><path d="M470 212 C560 212 640 196 720 170"/>
+          </g>
+          <ellipse cx="400" cy="210" rx="72" ry="58" fill="url(#g1)" stroke="#55E06A" stroke-width="2.5"/>
+          <circle cx="400" cy="210" r="22" fill="#24332c"/>
+          <g class="b6-mol">
+            <circle cx="400" cy="210" r="94" fill="none" stroke="#55E06A" stroke-width="1.5" opacity=".45"/>
+            <g fill="#8dff9f">
+              <rect x="340" y="152" width="11" height="11" rx="2" transform="rotate(45 345 157)"/>
+              <rect x="452" y="170" width="11" height="11" rx="2" transform="rotate(45 457 175)"/>
+              <rect x="356" y="262" width="11" height="11" rx="2" transform="rotate(45 361 267)"/>
+              <rect x="448" y="248" width="11" height="11" rx="2" transform="rotate(45 453 253)"/>
+            </g>
+          </g>
+          <text x="560" y="300" fill="#55E06A" font-family="Archivo,sans-serif" font-size="17" font-weight="700" letter-spacing="2">HUMAN NEURON</text>
+        </svg>
+        <div class="cap"><span class="k">07</span>
+          <div class="h">We want that order built into one molecule, inside a human neuron.</div>
+          <div class="s">One object that protects early, holds back the damage for a while, and then fades. Then we ask the only question that counts: did the neuron get its function back, and can it take the next hit.</div></div>
+      </div>
+
+    </div>
+    <div class="pbar" id="pbar"></div>
+    <div class="ctrls">
+      <button class="nbtn" id="sprev">Back</button>
+      <button class="nbtn" id="splay">Pause</button>
+      <span class="sp"></span>
+      <button class="nbtn" id="snext">Next</button>
+    </div>
+  </div>
+</div></section>
+
+<!-- ================= 3D JOURNEY ================= -->
+<section id="journey"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">How it works</p>
+    <h2>From a cooling pool to a human neuron</h2>
+    <p>The same story again, in eight steps you can walk through. Drag to look around. At step seven you choose what to throw at the cell.</p>
+  </div>
+
+  <div class="stage">
+    <canvas id="scene" aria-label="Interactive 3D walkthrough"></canvas>
+    <div id="fallback">
+      <p><strong>Your browser could not start the 3D view.</strong></p>
+      <p class="small">The story section above covers the same ground without 3D.</p>
+    </div>
+    <div class="scene-mask" id="mask"></div>
+    <div class="hint">Interactive · drag to explore</div>
+
+    <div class="panel" id="panel">
+      <div class="t">Choose a challenge</div>
+      <div class="chips" id="chips">
+        <button class="chip on" data-s="ox">Oxidative burst</button>
+        <button class="chip" data-s="met">Energy crisis</button>
+        <button class="chip" data-s="rep">Repeated stress</button>
+      </div>
+      <div class="t">Architecture</div>
+      <div class="toggle" id="arch">
+        <button data-a="0">Absent</button>
+        <button data-a="1" class="on">Present</button>
+      </div>
+      <div class="meter">
+        <div class="lbl"><span>Cell function</span><b id="fnv">100%</b></div>
+        <div class="bar"><i id="fnbar"></i></div>
+      </div>
+      <div class="tl" id="tl"><span>Challenge 1</span><span>Recovery</span><span>Challenge 2</span></div>
+      <button class="cta run" id="run">Run</button>
+      <p class="disc">Illustrative animation of the hypothesis under test. Not experimental data.</p>
+    </div>
+
+    <div class="stage-ui">
+      <div class="step-copy">
+        <span class="n" id="sn">Step 01 / 08</span>
+        <h3 id="st">A pool nobody thinks of as a habitat</h3>
+        <p id="sp">Water that cools spent nuclear fuel is clean, cold and intensely irradiated. It is one of the harshest places on Earth, and it is not sterile.</p>
+      </div>
+      <div class="steps-nav">
+        <div class="dots" id="dots"></div>
+        <button class="nbtn" id="prev" disabled>Back</button>
+        <button class="nbtn" id="next">Next</button>
+      </div>
+    </div>
+  </div>
+  <p class="small" style="margin-top:.9rem">
+    A schematic of the concept and of the question we are testing, not a picture of a finished technology. It leaves out the chemistry we are developing.
+  </p>
+</div></section>
+
+<!-- ================= VISION ================= -->
+<section id="vision" style="background:var(--bg-2);border-top:1px solid var(--line)"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">What it could mean</p>
+    <h2>What would actually change</h2>
+    <p>None of this is proven. This is simply what it would mean if it works.</p>
+  </div>
+
+  <style>
+    .vs{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg-3)}
+    .vs-row{display:grid;grid-template-columns:62px 1fr 34px 1fr;align-items:center;gap:1rem;
+      padding:1.25rem clamp(1rem,3vw,1.6rem);border-top:1px solid var(--line)}
+    .vs-row:first-of-type{border-top:0}
+    .vs-head{display:grid;grid-template-columns:62px 1fr 34px 1fr;gap:1rem;
+      padding:.85rem clamp(1rem,3vw,1.6rem);background:var(--bg-2);
+      font-family:var(--f-dis);font-size:.64rem;font-weight:700;letter-spacing:.18em;
+      text-transform:uppercase;color:var(--ink-3)}
+    .vs-head .b{color:var(--green)}
+    .vs ico{display:block}
+    .vs .now{color:var(--ink-3);font-size:clamp(.95rem,2vw,1.08rem);line-height:1.35}
+    .vs .then{color:var(--ink);font-size:clamp(1rem,2.1vw,1.18rem);line-height:1.35;
+      font-family:var(--f-dis);font-weight:600;letter-spacing:-.015em}
+    .vs .arrow{color:var(--green);text-align:center;font-size:1.2rem;line-height:1}
+    @media(max-width:720px){
+      .vs-head{display:none}
+      .vs-row{grid-template-columns:44px 1fr;gap:.9rem;row-gap:.35rem;padding-block:1.1rem}
+      .vs-row .ic{grid-row:span 3}
+      .vs .arrow{display:none}
+      .vs .now::before{content:"Now: ";color:var(--ink-3);font-weight:600}
+      .vs .then::before{content:"If this works: ";color:var(--green);font-weight:600;
+        font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;display:block;margin-bottom:.1rem}
+    }
+    .bigidea{margin-top:1.2rem;border:1px solid var(--line-2);border-radius:14px;
+      padding:clamp(1.4rem,4vw,2.4rem);background:var(--bg-3)}
+    .bigidea .q{font-family:var(--f-dis);font-weight:600;letter-spacing:-.025em;
+      font-size:clamp(1.25rem,3vw,1.85rem);line-height:1.25;margin:0;max-width:44rem}
+    .bigidea .q b{color:var(--green);font-weight:600}
+    .bigidea p.s{color:var(--ink-2);margin:1rem 0 0;max-width:44rem;font-size:.97rem}
+  </style>
+
+  <div class="vs">
+    <div class="vs-head"><span></span><span>Now</span><span></span><span class="b">If this works</span></div>
+
+    <div class="vs-row">
+      <span class="ic"><svg width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+        <path d="M4 24h9l4-9 6 18 4-9h13" stroke="#55E06A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="now">The cell is alive.</span>
+      <span class="arrow">&rarr;</span>
+      <span class="then">The cell works again.</span>
+    </div>
+
+    <div class="vs-row">
+      <span class="ic"><svg width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+        <path d="M22 5l14 5v11c0 9-6 15-14 18-8-3-14-9-14-18V10z" stroke="#55E06A" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M15 22h14" stroke="#55E06A" stroke-width="2.4" stroke-linecap="round"/></svg></span>
+      <span class="now">Block the damage as hard as you can.</span>
+      <span class="arrow">&rarr;</span>
+      <span class="then">Block it, then get out of the way so the cell can repair itself.</span>
+    </div>
+
+    <div class="vs-row">
+      <span class="ic"><svg width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+        <path d="M24 4L10 24h10l-2 16 16-22H23z" stroke="#55E06A" stroke-width="2.4" stroke-linejoin="round"/></svg></span>
+      <span class="now">Survive one hit.</span>
+      <span class="arrow">&rarr;</span>
+      <span class="then">Still standing when the next one arrives.</span>
+    </div>
+
+    <div class="vs-row">
+      <span class="ic"><svg width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+        <rect x="5" y="14" width="34" height="16" rx="3" stroke="#55E06A" stroke-width="2.4"/>
+        <path d="M13 14v6M21 14v9M29 14v6" stroke="#55E06A" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+      <span class="now">Every lab measures it differently.</span>
+      <span class="arrow">&rarr;</span>
+      <span class="then">One shared test, published openly, that anyone can use.</span>
+    </div>
+  </div>
+
+  <div class="bigidea">
+    <p class="q">Medicine is already good at keeping damaged tissue <b>alive</b>.
+      It is not good at giving that tissue back the ability to <b>work</b>.
+      That gap is the whole opportunity.</p>
+    <p class="s">It shows up wherever healthy tissue has to survive something and then carry on doing its job: a transplant, an intensive care bed, the healthy tissue caught in the blast radius of a cancer treatment, a brain asked to keep working for eighty years.</p>
+  </div>
+
+  <div class="grid2" style="margin-top:1.2rem">
+    <div class="card"><span class="num">A thought</span>
+      <h3>Maybe getting old is not just damage</h3>
+      <p>We usually picture ageing as damage piling up. Here is another way to see it: what runs out is the ability to bounce back from damage that was always there. If that is closer to the truth, then the thing to fix is not the damage. It is the recovery system, and a system is something you can design.</p></div>
+    <div class="card" style="border-color:var(--line-2)"><span class="num">Honest limit</span>
+      <h3>What would make us stop</h3>
+      <p>If simply mixing the same ingredients works just as well, we are wrong. If the order turns out not to matter, we are wrong. If the molecule cannot be built so that one half stays asleep until the right moment, there is no technology here at all. We wrote those tests down in advance, and a negative result will be reported as a negative result.</p></div>
+  </div>
+</div></section>
+
+<!-- ================= PARTNERS ================= -->
+<section id="looking"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">What we are looking for</p>
+    <h2>Four capabilities, and why each one</h2>
+    <p>No single discipline can do this. We would rather say plainly what we need each partner for.</p>
+  </div>
+  <div class="grid2">
+    <div class="card"><span class="num">01 · Chemistry</span>
+      <h3>Synthesis with controlled kinetics</h3>
+      <p>The capability that decides whether any of this exists: one object that keeps an early function working while holding a second one inactive until the right moment, then declines. We want a group that will tell us honestly whether that is buildable, including if the answer is no.</p></div>
+    <div class="card"><span class="num">02 · Human model</span>
+      <h3>Neurons from stem cells, with a real readout</h3>
+      <p>Mitochondrial respiration measured properly, plus an independent measure of network activity. Our whole acceptance criterion rests on having both, so this cannot be an add-on.</p></div>
+    <div class="card"><span class="num">03 · Replication</span>
+      <h3>A second laboratory, blinded</h3>
+      <p>Frozen protocol, blinded material, analysis agreed in advance, run by a group with no stake in the result and no shared publications with the group that produced it.</p></div>
+    <div class="card"><span class="num">04 · Inference</span>
+      <h3>Reading the natural architecture</h3>
+      <p>Not descriptive sequencing. The real question is how you establish that an inferred order of functions is genuine rather than a coincidence, and how you would know if you were fooling yourself.</p></div>
+  </div>
+  <div style="margin-top:2.2rem"><button class="cta" data-open>Request the partner brief</button></div>
+</div></section>
+
+<!-- ================= TEAM ================= -->
+<section id="team"><div class="wrap">
+  <div class="sec-head"><p class="eyebrow">Team</p><h2>Founders</h2></div>
+  <div class="people">
+    <div class="person">
+      <img src="team-pino.webp" alt="Pino Díez Álvarez-Buylla" width="760" height="575" loading="lazy">
+      <div class="meta"><div class="nm">Pino Díez Álvarez-Buylla</div>
+        <div class="rl">Co-founder</div>
+        <div class="bio">Scientific direction: experimental design, the acceptance criterion, and the architecture being tested.</div></div>
+    </div>
+    <div class="person">
+      <img src="team-fernando.webp" alt="Fernando Raigoso Robledo" width="760" height="547" loading="lazy">
+      <div class="meta"><div class="nm">Fernando Raigoso Robledo</div>
+        <div class="rl">Co-founder</div>
+        <div class="bio">Programme and partnerships: consortium, provenance, evidence rules, and the route to exploitation.</div></div>
+    </div>
+  </div>
+  <div style="margin-top:2.4rem"><button class="cta" data-open>Contact us</button></div>
+</div></section>
+
+<footer><div class="wrap">
+  <img class="blend" src="lockup.webp" alt="TEXU Labs">
+  <p>© 2026 TEXU Labs · Early-stage research · No clinical claim is made on this page.</p>
+</div></footer>
+
+<!-- ================= CONTACT MODAL ================= -->
+<div id="ov" role="dialog" aria-modal="true" aria-labelledby="dlgt">
+  <div id="dlg">
+    <button id="xbtn" aria-label="Close">&times;</button>
+    <p class="eyebrow">Get in touch</p>
+    <h2 id="dlgt">Tell us which capability you bring</h2>
+    <p class="small" style="margin-top:.8rem;color:var(--ink-2)">
+      We share a detailed partner brief under confidentiality. If you think the chemistry cannot be built the way we describe it, that is a conversation we especially want to have.
+    </p>
+    <div class="mailrow">
+      <code id="mail">hello@texulabs.com</code>
+      <button class="copybtn" id="cp">Copy</button>
+    </div>
+    <form id="f" novalidate>
+      <label for="n2">Name</label><input id="n2" name="name" autocomplete="name">
+      <label for="o2">Organisation</label><input id="o2" name="org" autocomplete="organization">
+      <label for="c2">Capability</label>
+      <select id="c2" name="cap">
+        <option>Chemistry, synthesis and kinetics</option>
+        <option>Human neuronal model and readout</option>
+        <option>Independent replication</option>
+        <option>Reading the natural architecture</option>
+        <option>Other or not sure</option>
+      </select>
+      <label for="e2">Email</label><input id="e2" name="email" type="email" autocomplete="email">
+      <label for="m2">Message</label><textarea id="m2" name="msg"></textarea>
+      <button class="cta" type="submit" style="width:100%">Send</button>
+      <div class="formmsg" id="fm" role="status"></div>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ======== contact modal ======== */
+  var ov=document.getElementById('ov'), lastFocus=null;
+  function openOv(){ lastFocus=document.activeElement; ov.classList.add('on');
+    document.body.style.overflow='hidden'; setTimeout(function(){document.getElementById('n2').focus();},40); }
+  function closeOv(){ ov.classList.remove('on'); document.body.style.overflow='';
+    if(lastFocus&&lastFocus.focus) lastFocus.focus(); }
+  [].forEach.call(document.querySelectorAll('[data-open]'),function(b){ b.addEventListener('click',openOv); });
+  document.getElementById('xbtn').addEventListener('click',closeOv);
+  ov.addEventListener('mousedown',function(e){ if(e.target===ov) closeOv(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&ov.classList.contains('on')) closeOv(); });
+
+  document.getElementById('f').addEventListener('submit',function(e){
+    e.preventDefault();
+    var em=document.getElementById('e2').value.trim(), msg=document.getElementById('fm');
+    if(!em || em.indexOf('@')<1){ msg.style.color='#FF6B5A'; msg.textContent='Please add a valid email address.'; return; }
+    msg.style.color='#55E06A';
+    msg.textContent='Thanks. This form is not connected to a backend yet, so please email us directly for now.';
+  });
+  document.getElementById('cp').addEventListener('click',function(){
+    var el=document.getElementById('mail'), b=this;
+    function ok(){ b.textContent='Copied'; setTimeout(function(){b.textContent='Copy';},1600); }
+    function sel(){ var r=document.createRange(); r.selectNodeContents(el);
+      var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); ok(); }
+    if(navigator.clipboard&&navigator.clipboard.writeText)
+      navigator.clipboard.writeText(el.textContent).then(ok).catch(sel);
+    else sel();
+  });
+
+  /* ======== story player ======== */
+  (function(){
+    var beats=[].slice.call(document.querySelectorAll('.beat'));
+    var pbar=document.getElementById('pbar'), i=0, playing=!reduce, timer=null, DUR=7000;
+    beats.forEach(function(_,k){
+      var b=document.createElement('button'); b.className='pseg'; b.innerHTML='<i></i>';
+      b.setAttribute('aria-label','Chapter '+(k+1));
+      b.addEventListener('click',function(){ show(k); });
+      pbar.appendChild(b);
+    });
+    var segs=[].slice.call(pbar.children);
+    function show(k){
+      i=(k+beats.length)%beats.length;
+      beats.forEach(function(b,n){ b.classList.toggle('on',n===i); });
+      segs.forEach(function(s,n){ s.classList.toggle('done',n<i);
+        s.firstChild.style.transition='none'; s.firstChild.style.width = n<i?'100%':'0'; });
+      if(playing) arm();
+    }
+    function arm(){
+      clearTimeout(timer);
+      var fill=segs[i].firstChild;
+      fill.style.transition='none'; fill.style.width='0';
+      void fill.offsetWidth;
+      fill.style.transition='width '+DUR+'ms linear'; fill.style.width='100%';
+      timer=setTimeout(function(){ show(i+1); }, DUR);
+    }
+    document.getElementById('snext').addEventListener('click',function(){ show(i+1); });
+    document.getElementById('sprev').addEventListener('click',function(){ show(i-1); });
+    var pb=document.getElementById('splay');
+    pb.addEventListener('click',function(){
+      playing=!playing; pb.textContent=playing?'Pause':'Play';
+      if(playing) arm(); else { clearTimeout(timer);
+        var f=segs[i].firstChild, w=getComputedStyle(f).width;
+        f.style.transition='none'; f.style.width=w; }
+    });
+    if(reduce){ pb.textContent='Play'; }
+    if('IntersectionObserver' in window){
+      new IntersectionObserver(function(en){
+        if(en[0].isIntersecting && playing) arm(); else clearTimeout(timer);
+      },{threshold:.25}).observe(document.getElementById('frame'));
+    } else if(playing) arm();
+    show(0);
+  })();
+
+  if(typeof THREE==='undefined'){
+    document.getElementById('scene').style.display='none';
+    document.getElementById('fallback').style.display='block';
+    document.querySelector('.hint').style.display='none';
+    document.getElementById('mark3d').style.display='none';
+    document.getElementById('markfall').style.display='flex';
+    return;
+  }
+
+  /* ======== 3D rotating mark ======== */
+  (function(){
+    var cv=document.getElementById('mark3d'), r;
+    try{ r=new THREE.WebGLRenderer({canvas:cv, antialias:true, alpha:true}); }catch(e){}
+    if(!r){ cv.style.display='none'; document.getElementById('markfall').style.display='flex'; return; }
+    r.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+    r.setClearColor(0x000000,0);
+    var sc=new THREE.Scene();
+    var cam=new THREE.PerspectiveCamera(34,1,0.1,100); cam.position.set(0,0,12.2);
+    var root=new THREE.Group(); root.scale.setScalar(0.74); sc.add(root);
+
+    sc.add(new THREE.AmbientLight(0x404a44,1.1));
+    var l1=new THREE.DirectionalLight(0xffffff,1.5); l1.position.set(4,6,7); sc.add(l1);
+    var l2=new THREE.DirectionalLight(0x9fe6b0,1.0); l2.position.set(-6,-2,4); sc.add(l2);
+    var l3=new THREE.PointLight(0x55e06a,2.0,18); l3.position.set(0,0,2.5); sc.add(l3);
+
+    // Phong with a dark base and a hard specular reads as chrome without an env map;
+    // a light base just goes flat white.
+    var chrome=new THREE.MeshPhongMaterial({color:0x6d7873, specular:0xffffff, shininess:220, emissive:0x0d1210});
+    var glass=new THREE.MeshPhongMaterial({color:0x3fbf63, specular:0xeaffee, shininess:140,
+      transparent:true, opacity:.42});
+    var neon=new THREE.MeshBasicMaterial({color:0x5bff85});
+    var neonSoft=new THREE.MeshBasicMaterial({color:0x2bd855, transparent:true, opacity:.20,
+      blending:THREE.AdditiveBlending, depthWrite:false});
+
+    // double helix
+    function strand(phase){
+      var pts=[];
+      for(var i=0;i<=120;i++){
+        var t=i/120, ang=t*Math.PI*4.1+phase, y=(t-0.5)*5.6;
+        pts.push(new THREE.Vector3(Math.cos(ang)*1.12, y, Math.sin(ang)*1.12));
+      }
+      var curve=new THREE.CatmullRomCurve3(pts);
+      var g=new THREE.Mesh(new THREE.TubeGeometry(curve,150,0.17,14,false), glass);
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(curve,150,0.062,8,false), neon));
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(curve,90,0.27,8,false), neonSoft));
+      return g;
+    }
+    root.add(strand(0)); root.add(strand(Math.PI));
+
+    // rungs
+    for(var i=1;i<12;i++){
+      var t=i/12, ang=t*Math.PI*4.1, y=(t-0.5)*5.6;
+      var a=new THREE.Vector3(Math.cos(ang)*1.12,y,Math.sin(ang)*1.12);
+      var b=new THREE.Vector3(Math.cos(ang+Math.PI)*1.12,y,Math.sin(ang+Math.PI)*1.12);
+      var rung=new THREE.Mesh(new THREE.CylinderGeometry(0.042,0.042,a.distanceTo(b),8), neon);
+      rung.position.copy(a).add(b).multiplyScalar(0.5);
+      rung.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),
+        b.clone().sub(a).normalize());
+      root.add(rung);
+    }
+
+    // open chrome ring
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(3.05,0.125,16,120,Math.PI*1.60), chrome);
+    ring.rotation.z=Math.PI*0.14; ring.rotation.y=0.16; root.add(ring);
+    // thin orbit
+    var orb=new THREE.Mesh(new THREE.TorusGeometry(3.3,0.026,8,130), neon);
+    orb.rotation.x=Math.PI*0.455; orb.rotation.z=-0.14; root.add(orb);
+    var orbHalo=new THREE.Mesh(new THREE.TorusGeometry(3.3,0.075,8,90), neonSoft);
+    orbHalo.rotation.copy(orb.rotation); root.add(orbHalo);
+    // chrome bead
+    var bead=new THREE.Mesh(new THREE.SphereGeometry(0.30,26,20), chrome);
+    bead.position.set(2.24,2.42,0.25); root.add(bead);
+
+    function size(){
+      var w=cv.clientWidth||cv.parentNode.clientWidth, h=cv.clientHeight||w;
+      if(!w||!h) return;
+      r.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix();
+    }
+    window.addEventListener('resize',size); size();
+
+    var vis=true;
+    if('IntersectionObserver' in window){
+      new IntersectionObserver(function(e){ vis=e[0].isIntersecting; },{threshold:.05})
+        .observe(cv.parentNode);
+    }
+    var t0=0, ck=new THREE.Clock();
+    function tick(){
+      requestAnimationFrame(tick);
+      if(!vis) return;
+      var dt=Math.min(ck.getDelta(),0.05); t0+=dt;
+      root.rotation.y += dt*0.30;
+      root.rotation.x = Math.sin(t0*0.42)*0.13;
+      root.rotation.z = Math.sin(t0*0.31)*0.07;
+      orb.rotation.z += dt*0.22; orbHalo.rotation.z = orb.rotation.z;
+      r.render(sc,cam);
+    }
+    if(reduce){ size(); r.render(sc,cam); } else tick();
+    setTimeout(size,80);
+  })();
+
+  /* ======== 8-step journey ======== */
+  var STEPS = [
+    {t:"A pool nobody thinks of as a habitat",
+     p:"Water that cools spent nuclear fuel is clean, cold and intensely irradiated. It is one of the harshest places on Earth, and it is not sterile."},
+    {t:"Go in, and keep going",
+     p:"Below the surface the dose rises and almost nothing organic should hold together. Proteins come apart long before the genome does."},
+    {t:"Something is living here",
+     p:"Radiation-tolerant bacteria persist in water like this. They are not shielded and they are not inert. They take the same damage as anything else."},
+    {t:"Not a better antioxidant. An architecture.",
+     p:"Their advantage is organisation. Small metal-metabolite complexes keep the protein machinery intact while the damage happens, so the repair systems still work afterwards, and the response switches itself off when the stress ends."},
+    {t:"We take the design, not the organism",
+     p:"What we want is not the bacterium and not its molecules. It is the rule: which functions act, in what order, and for how long."},
+    {t:"Rebuilt, then installed in a human cell",
+     p:"We rebuild that order with our own chemistry as one defined object, and test it where it would have to work: a human neuron, with its mitochondria and its network activity."},
+    {t:"Your turn. Break the cell.",
+     p:"Choose a challenge and decide whether the architecture is present. Watch what happens after the exposure ends, and what happens when the next hit arrives."},
+    {t:"What it would unlock",
+     p:"If an order of functions can be encoded in one molecule and verified by recovery, it changes how protective candidates are selected and what they are expected to deliver."}
+  ];
+
+  var sn=document.getElementById('sn'), st=document.getElementById('st'), sp=document.getElementById('sp');
+  var dots=document.getElementById('dots'), prev=document.getElementById('prev'), next=document.getElementById('next');
+  var panel=document.getElementById('panel'), mask=document.getElementById('mask');
+  var step=0;
+  STEPS.forEach(function(_,i){
+    var b=document.createElement('button'); b.className='dot'+(i===0?' on':'');
+    b.setAttribute('aria-label','Step '+(i+1)); b.onclick=function(){go(i);}; dots.appendChild(b);
+  });
+  function pad(n){return n<10?'0'+n:''+n;}
+  function go(i){
+    step=Math.max(0,Math.min(STEPS.length-1,i));
+    sn.textContent='Step '+pad(step+1)+' / '+pad(STEPS.length);
+    st.textContent=STEPS[step].t; sp.textContent=STEPS[step].p;
+    [].forEach.call(dots.children,function(d,k){d.classList.toggle('on',k===step);});
+    prev.disabled=(step===0); next.disabled=(step===STEPS.length-1);
+    panel.classList.toggle('on', step===6);
+    mask.classList.toggle('on', step>=5 && step<=6);
+    setStage(step);
+  }
+  prev.onclick=function(){go(step-1);}; next.onclick=function(){go(step+1);};
+
+  var cv=document.getElementById('scene'), renderer, labels=[];
+  try{ renderer=new THREE.WebGLRenderer({canvas:cv, antialias:true}); }catch(e){}
+  if(!renderer){
+    cv.style.display='none'; document.getElementById('fallback').style.display='block';
+    document.querySelector('.hint').style.display='none'; return;
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.setClearColor(0x040605,1);
+  var scene=new THREE.Scene();
+  scene.fog=new THREE.FogExp2(0x04131a,0.0);
+  var camera=new THREE.PerspectiveCamera(48,16/9,0.1,600);
+
+  var amb=new THREE.AmbientLight(0x4a5e6b,0.9); scene.add(amb);
+  var keyLight=new THREE.DirectionalLight(0xbfe8ff,0.8); keyLight.position.set(6,14,8); scene.add(keyLight);
+  var glowLight=new THREE.PointLight(0x4fc3f7,2.2,90); glowLight.position.set(0,-6,0); scene.add(glowLight);
+  var greenLight=new THREE.PointLight(0x7af08c,0.0,22); greenLight.position.set(1.5,1.5,5); scene.add(greenLight);
+  var rimLight=new THREE.DirectionalLight(0x8fd8ff,0.0); rimLight.position.set(-5,2,-6); scene.add(rimLight);
+
+  function M(c,o){ var m=new THREE.MeshStandardMaterial(c); if(o) for(var k in o) m[k]=o[k]; return m; }
+
+  var pool=new THREE.Group(); scene.add(pool);
+  var glowG=new THREE.Group(); scene.add(glowG);
+  (function(){
+    var rackMat=M({color:0x2a3138,roughness:.75,metalness:.55});
+    var topMat=M({color:0x151b20,roughness:.5,metalness:.7});
+    for(var x=-2;x<=2;x++) for(var z=-2;z<=2;z++){
+      var g=new THREE.Group();
+      var body=new THREE.Mesh(new THREE.BoxGeometry(2.4,16,2.4),rackMat); body.position.y=-8; g.add(body);
+      var top=new THREE.Mesh(new THREE.BoxGeometry(2.6,.35,2.6),topMat); top.position.y=.1; g.add(top);
+      var pins=new THREE.Mesh(new THREE.BoxGeometry(1.9,.08,1.9),M({color:0x0d1114,roughness:.9}));
+      pins.position.y=.3; g.add(pins);
+      g.position.set(x*3.1,0,z*3.1); pool.add(g);
+    }
+    for(var i=0;i<7;i++){
+      var p=new THREE.Mesh(new THREE.PlaneGeometry(26,26),
+        new THREE.MeshBasicMaterial({color:0x2fa8e0,transparent:true,opacity:.055,
+          blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+      p.rotation.x=-Math.PI/2; p.position.y=-1.2-i*1.9; glowG.add(p);
+    }
+    var floor=new THREE.Mesh(new THREE.PlaneGeometry(60,60),M({color:0x0a1218,roughness:1}));
+    floor.rotation.x=-Math.PI/2; floor.position.y=-17; pool.add(floor);
+  })();
+
+  var water=new THREE.Mesh(new THREE.PlaneGeometry(90,90,48,48),
+    new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,
+      uniforms:{uT:{value:0},uO:{value:0.42}},
+      vertexShader:['uniform float uT; varying vec2 vU; varying float vH;',
+        'void main(){ vU=uv; vec3 p=position;',
+        ' float h=sin(p.x*0.6+uT*0.9)*0.12+cos(p.y*0.47-uT*0.7)*0.12+sin((p.x+p.y)*0.3+uT*1.3)*0.07;',
+        ' p.z+=h; vH=h;',
+        ' gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0); }'].join('\n'),
+      fragmentShader:['uniform float uT; uniform float uO; varying vec2 vU; varying float vH;',
+        'void main(){ vec2 q=vU*22.0;',
+        ' float c=sin(q.x+uT)*sin(q.y*1.3-uT*0.8)+sin((q.x+q.y)*0.7+uT*1.4);',
+        ' c=smoothstep(0.55,1.9,c);',
+        ' vec3 base=vec3(0.04,0.21,0.30);',
+        ' vec3 col=base+vec3(0.30,0.70,0.85)*c*0.55+vec3(0.1,0.35,0.5)*(vH+0.2);',
+        ' gl_FragColor=vec4(col,uO);}'].join('\n')}));
+  water.rotation.x=-Math.PI/2; water.position.y=2.2; scene.add(water);
+
+  var motes;
+  (function(){
+    var n=420,pos=new Float32Array(n*3);
+    for(var i=0;i<n;i++){ pos[i*3]=(Math.random()-.5)*34; pos[i*3+1]=(Math.random()-.5)*26-2; pos[i*3+2]=(Math.random()-.5)*34; }
+    var g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    motes=new THREE.Points(g,new THREE.PointsMaterial({color:0x9fd8ee,size:.085,transparent:true,
+      opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));
+    scene.add(motes);
+  })();
+
+  var bact=new THREE.Group(); bact.position.set(0,-2,0); bact.visible=false;
+  bact.scale.setScalar(1.5); scene.add(bact);
+  var mnPoints, respShell;
+  (function(){
+    var memb=new THREE.MeshPhysicalMaterial({color:0xe8a48c,roughness:.3,metalness:0,
+      transparent:true,opacity:.30,emissive:0x2a1410,side:THREE.DoubleSide});
+    var rim=new THREE.MeshBasicMaterial({color:0xffb79b,transparent:true,opacity:.20,
+      blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.BackSide});
+    var off=[[-.52,.52,0],[.52,.52,0],[-.52,-.52,0],[.52,-.52,0]];
+    for(var i=0;i<4;i++){
+      var c=new THREE.Group();
+      c.add(new THREE.Mesh(new THREE.SphereGeometry(.55,30,22),memb));
+      c.add(new THREE.Mesh(new THREE.SphereGeometry(.60,24,16),rim));
+      var ring=new THREE.Mesh(new THREE.TorusGeometry(.30,.065,10,40),
+        new THREE.MeshBasicMaterial({color:0x8fd8f5,transparent:true,opacity:.8}));
+      ring.rotation.x=Math.random()*1.2-.6; ring.rotation.y=Math.random()*1.2-.6; c.add(ring);
+      c.position.set(off[i][0],off[i][1],off[i][2]); bact.add(c);
+    }
+    var n=260,pos=new Float32Array(n*3),k=0;
+    for(var j=0;j<n;j++){
+      var o=off[j%4],rr=.30+Math.random()*.22,th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1);
+      pos[k++]=o[0]+rr*Math.sin(ph)*Math.cos(th);
+      pos[k++]=o[1]+rr*Math.sin(ph)*Math.sin(th);
+      pos[k++]=o[2]+rr*Math.cos(ph);
+    }
+    var gg=new THREE.BufferGeometry(); gg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    mnPoints=new THREE.Points(gg,new THREE.PointsMaterial({color:0x8dff9f,size:.075,transparent:true,
+      opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false}));
+    bact.add(mnPoints);
+    respShell=new THREE.Mesh(new THREE.SphereGeometry(1,28,20),
+      new THREE.MeshBasicMaterial({color:0x55e06a,transparent:true,opacity:0,
+        blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.BackSide}));
+    bact.add(respShell);
+  })();
+
+  var cellG=new THREE.Group(); cellG.position.set(0,-2,0); cellG.visible=false; scene.add(cellG);
+  var mitos=[],motifs=[],damage;
+  (function(){
+    cellG.add(new THREE.Mesh(new THREE.SphereGeometry(3.0,40,28),
+      new THREE.MeshPhysicalMaterial({color:0x8fb8c8,roughness:.3,transparent:true,opacity:.13,side:THREE.DoubleSide})));
+    cellG.add(new THREE.Mesh(new THREE.SphereGeometry(1.05,30,22),
+      M({color:0x5f7f93,roughness:.6,emissive:0x101c24,transparent:true,opacity:.75})));
+    for(var i=0;i<16;i++){
+      var m=new THREE.Mesh(new THREE.SphereGeometry(.30,18,12),
+        M({color:0x3f6150,roughness:.72,emissive:0x10241a}));
+      m.scale.set(2.3,.85,.85);
+      var th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1),r2=1.75+Math.random()*.75;
+      m.position.set(r2*Math.sin(ph)*Math.cos(th),r2*Math.sin(ph)*Math.sin(th),r2*Math.cos(ph));
+      m.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);
+      m.userData.base=m.position.clone(); mitos.push(m); cellG.add(m);
+    }
+    for(var j=0;j<12;j++){
+      var mo=new THREE.Mesh(new THREE.OctahedronGeometry(.26,0),
+        new THREE.MeshBasicMaterial({color:0x8dff9f,transparent:true,opacity:.95}));
+      mo.add(new THREE.Mesh(new THREE.SphereGeometry(.42,12,8),
+        new THREE.MeshBasicMaterial({color:0x55e06a,transparent:true,opacity:.18,
+          blending:THREE.AdditiveBlending,depthWrite:false})));
+      mo.visible=false; motifs.push(mo); cellG.add(mo);
+    }
+    var n=300,pos=new Float32Array(n*3);
+    for(var q=0;q<n;q++){
+      var t2=Math.random()*Math.PI*2,p2=Math.acos(2*Math.random()-1),rr=1.2+Math.random()*1.7;
+      pos[q*3]=rr*Math.sin(p2)*Math.cos(t2); pos[q*3+1]=rr*Math.sin(p2)*Math.sin(t2); pos[q*3+2]=rr*Math.cos(p2);
+    }
+    var dg=new THREE.BufferGeometry(); dg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    damage=new THREE.Points(dg,new THREE.PointsMaterial({color:0xff6b5a,size:.07,transparent:true,
+      opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));
+    cellG.add(damage);
+  })();
+
+  var apps=new THREE.Group(); apps.position.set(0,-2,0); apps.visible=false; scene.add(apps);
+  (function(){
+    var at=[[-4.6,.4,0],[0,.4,0],[4.6,.4,0]];
+    for(var i=0;i<3;i++){
+      var ring=new THREE.Mesh(new THREE.TorusGeometry(1.25,.028,8,64),
+        new THREE.MeshBasicMaterial({color:0x55e06a,transparent:true,opacity:.5}));
+      ring.position.set(at[i][0],at[i][1],at[i][2]);
+      ring.userData.sp=.28+i*.1; ring.userData.ax=i%3; apps.add(ring);
+      var ring2=new THREE.Mesh(new THREE.TorusGeometry(.92,.02,8,56),
+        new THREE.MeshBasicMaterial({color:0x8dff9f,transparent:true,opacity:.3}));
+      ring2.position.copy(ring.position); ring2.rotation.x=Math.PI/2.4;
+      ring2.userData.sp=-.42-i*.08; ring2.userData.ax=1; apps.add(ring2);
+      var core=new THREE.Mesh(new THREE.IcosahedronGeometry(.46,1),
+        new THREE.MeshBasicMaterial({color:0x55e06a,wireframe:true,transparent:true,opacity:.85}));
+      core.position.copy(ring.position); core.userData.sp=.2; core.userData.ax=1; apps.add(core);
+      var seed=new THREE.Mesh(new THREE.IcosahedronGeometry(.2,1),
+        M({color:0x123021,roughness:.4,emissive:0x2c7a3e}));
+      seed.position.copy(ring.position); apps.add(seed);
+    }
+    var pts=[];
+    for(var s=0;s<=60;s++){ var u=s/60; pts.push(new THREE.Vector3(-4.6+u*9.2,.4+Math.sin(u*Math.PI)*1.0,0)); }
+    apps.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
+      new THREE.LineBasicMaterial({color:0x2e8e3e,transparent:true,opacity:.5})));
+  })();
+
+  function mkLabel(html,anchor){
+    var el=document.createElement('div'); el.className='lab'; el.innerHTML=html;
+    cv.parentNode.appendChild(el);
+    var o={el:el,anchor:anchor,on:false}; labels.push(o); return o;
+  }
+  var L={
+    mn:mkLabel('<b>Metal-metabolite complexes</b> · keep proteins intact',new THREE.Vector3(-1.1,.9,.6)),
+    ring:mkLabel('<b>Genome</b> · takes the same damage',new THREE.Vector3(1.15,-.85,.4)),
+    wave:mkLabel('<b>Response</b> · ordered, then switches off',new THREE.Vector3(0,1.5,0)),
+    mito:mkLabel('<b>Mitochondria</b> · the function we measure',new THREE.Vector3(2.3,1.9,.8)),
+    arch:mkLabel('<b>Architecture installed</b>',new THREE.Vector3(-2.4,1.2,.6)),
+    a1:mkLabel('Resilience to repeated stress',new THREE.Vector3(-4.6,1.95,0)),
+    a2:mkLabel('Protecting healthy tissue',new THREE.Vector3(0,1.95,0)),
+    a3:mkLabel('A shared selection standard',new THREE.Vector3(4.6,1.95,0))
+  };
+  function showLabels(list){
+    labels.forEach(function(o){o.on=false;o.el.classList.remove('on');});
+    (list||[]).forEach(function(o){o.on=true;});
+  }
+
+  var CAM=[
+    {p:[0,19,24],l:[0,-1,0]}, {p:[0,5.5,11],l:[0,-2,0]},
+    {p:[0,-1.5,8.6],l:[0,-2,0]}, {p:[3.4,-0.9,7.0],l:[0,-2,0]},
+    {p:[0,-1.8,7.8],l:[0,-2,0]}, {p:[0,-1.1,9.4],l:[0,-2,0]},
+    {p:[0,-1.3,8.6],l:[0,-2,0]}, {p:[0,-1.4,13.5],l:[0,-2,0]}
+  ];
+  var camPos=new THREE.Vector3().fromArray(CAM[0].p), camLook=new THREE.Vector3().fromArray(CAM[0].l);
+  var tgtPos=camPos.clone(), tgtLook=camLook.clone();
+  var orbit={x:0,y:0},drag=false,px=0,py=0;
+
+  function setStage(i){
+    pool.visible=i<=1; glowG.visible=i<=2; water.visible=i<=1;
+    bact.visible=i>=2&&i<=4; cellG.visible=i>=5&&i<=6; apps.visible=i===7;
+    greenLight.intensity=(i>=3&&i<=6)?0.6:0.0;
+    rimLight.intensity=(i>=2)?1.1:0.0;
+    keyLight.intensity=(i<=1)?0.8:0.9;
+    amb.intensity=(i<=1)?0.9:1.6;
+    scene.fog.density=(i<=1)?0.026:0.0;
+    tgtPos.fromArray(CAM[i].p); tgtLook.fromArray(CAM[i].l);
+    if(i===3) showLabels([L.mn,L.ring,L.wave]);
+    else if(i===5) showLabels([L.mito,L.arch]);
+    else if(i===7) showLabels([L.a1,L.a2,L.a3]);
+    else showLabels([]);
+    if(i===5) installMotifs();
+    if(i!==6) resetSim();
+  }
+
+  cv.addEventListener('pointerdown',function(e){drag=true;px=e.clientX;py=e.clientY;
+    if(cv.setPointerCapture) cv.setPointerCapture(e.pointerId);});
+  cv.addEventListener('pointerup',function(){drag=false;});
+  cv.addEventListener('pointerleave',function(){drag=false;});
+  cv.addEventListener('pointermove',function(e){
+    if(!drag) return;
+    orbit.y+=(e.clientX-px)*0.005; orbit.x+=(e.clientY-py)*0.0032;
+    orbit.x=Math.max(-0.6,Math.min(0.6,orbit.x)); px=e.clientX; py=e.clientY;
+  });
+
+  var sim={running:false,t:0,dur:9.0,stress:'ox',arch:1,fn:100};
+  var fnbar=document.getElementById('fnbar'),fnv=document.getElementById('fnv'),tlEl=document.getElementById('tl');
+  document.getElementById('chips').addEventListener('click',function(e){
+    var b=e.target.closest('.chip'); if(!b) return;
+    [].forEach.call(this.children,function(c){c.classList.remove('on');});
+    b.classList.add('on'); sim.stress=b.dataset.s; resetSim();
+  });
+  document.getElementById('arch').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    [].forEach.call(this.children,function(c){c.classList.remove('on');});
+    b.classList.add('on'); sim.arch=+b.dataset.a; resetSim();
+  });
+  document.getElementById('run').onclick=function(){ sim.running=true; sim.t=0; };
+  function resetSim(){ sim.running=false; sim.t=0; sim.fn=100; paintSim(100,-1); }
+  function curve(t){
+    var a=sim.arch,s=sim.stress;
+    var depth=s==='ox'?42:s==='met'?34:38;
+    var rec=a?(s==='met'?0.93:0.95):0.62;
+    var hit2=s==='rep'?(a?18:56):(a?14:44);
+    var f=100;
+    if(t<0.18){ f=100-depth*(t/0.18); }
+    else if(t<0.62){
+      var u=(t-0.18)/0.44, fl=100-depth, ce=100*rec;
+      f=fl+(ce-fl)*(1-Math.pow(1-u,2.0)); if(!a) f-=4*Math.sin(u*Math.PI);
+    } else if(t<0.74){ var v=(t-0.62)/0.12; f=100*rec-hit2*v; }
+    else { var w=(t-0.74)/0.26, s0=100*rec-hit2;
+      var c2=a?100*rec*0.97:s0+(100*rec-s0)*0.25; f=s0+(c2-s0)*(1-Math.pow(1-w,2.0)); }
+    return Math.max(4,Math.min(100,f));
+  }
+  function paintSim(f,phase){
+    fnbar.style.width=f.toFixed(0)+'%';
+    fnbar.style.background=f>78?'#55E06A':f>45?'#C9D86A':'#FF6B5A';
+    fnv.textContent=f.toFixed(0)+'%';
+    [].forEach.call(tlEl.children,function(c,i){c.classList.toggle('on',i===phase);});
+  }
+  function installMotifs(){
+    motifs.forEach(function(mo,i){
+      mo.visible=true;
+      var tgt=mitos[i%mitos.length].position;
+      mo.userData.from=new THREE.Vector3(tgt.x*3.2,tgt.y*3.2,tgt.z*3.2);
+      mo.userData.to=tgt.clone().multiplyScalar(1.06);
+      mo.userData.k=-i*0.08; mo.position.copy(mo.userData.from);
+    });
+  }
+
+  function resize(){
+    var w=cv.clientWidth||cv.parentNode.clientWidth,h=cv.clientHeight||420;
+    if(!w||!h) return;
+    renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize',resize);
+  var visible=true;
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(en){visible=en[0].isIntersecting;},{threshold:0.02})
+      .observe(cv.parentNode);
+  }
+
+  var clock=new THREE.Clock(),t0=0;
+  function frame(){
+    requestAnimationFrame(frame);
+    if(!visible) return;
+    var dt=Math.min(clock.getDelta(),0.05); t0+=dt;
+    camPos.lerp(tgtPos,1-Math.pow(0.0025,dt));
+    camLook.lerp(tgtLook,1-Math.pow(0.004,dt));
+    var rr=camPos.length(),base=camPos.clone();
+    var cy=Math.cos(orbit.y),sy=Math.sin(orbit.y);
+    camera.position.set(base.x*cy-base.z*sy, base.y+orbit.x*rr*0.5, base.x*sy+base.z*cy);
+    camera.lookAt(camLook);
+
+    water.material.uniforms.uT.value=t0;
+    water.material.uniforms.uO.value=step<=1?.42:.18;
+    motes.material.opacity=(step>=1&&step<=4)?.55:0;
+    motes.rotation.y=t0*0.012;
+    glowLight.intensity=1.6+Math.sin(t0*1.3)*0.35;
+
+    if(bact.visible){
+      bact.rotation.y+=dt*0.22;
+      mnPoints.material.opacity=(step>=3)?.72+0.26*Math.sin(t0*2.2):.45;
+      mnPoints.material.size=(step>=3)?.09:.07;
+      if(step>=3){
+        var ph=(t0*0.42)%1;
+        respShell.scale.setScalar(0.80+ph*0.55);
+        respShell.material.opacity=0.16*(1-ph);
+      } else respShell.material.opacity=0;
+    }
+
+    if(cellG.visible){
+      cellG.rotation.y+=dt*0.12;
+      motifs.forEach(function(mo){
+        if(!mo.visible||!mo.userData.to) return;
+        mo.userData.k=Math.min(1,(mo.userData.k||0)+dt*0.55);
+        var k=Math.max(0,mo.userData.k);
+        mo.position.lerpVectors(mo.userData.from,mo.userData.to,k*k*(3-2*k));
+        mo.rotation.y+=dt*2.4; mo.rotation.x+=dt*1.6;
+        mo.material.opacity=0.35+0.6*k;
+      });
+      if(step===6){
+        var f,phase=-1;
+        if(sim.running){
+          sim.t+=dt/sim.dur;
+          if(sim.t>=1){ sim.t=1; sim.running=false; }
+          f=curve(sim.t); phase=sim.t<0.18?0:sim.t<0.62?1:2;
+        } else f=sim.fn===100?100:curve(sim.t);
+        sim.fn=f; paintSim(f,phase);
+        var hurt=1-(f/100);
+        damage.material.opacity=Math.max(0,hurt*1.5-0.08);
+        damage.rotation.y+=dt*0.5;
+        mitos.forEach(function(m,i){
+          var s=0.55+0.45*(f/100);
+          m.scale.set(2.3*s,.85*s,.85*s);
+          m.material.emissive.setHex(f>70?0x10241a:f>45?0x4a4a16:0x5a2018);
+          m.position.copy(m.userData.base).multiplyScalar(1+0.06*Math.sin(t0*1.4+i));
+        });
+      }
+    }
+
+    if(apps.visible){
+      apps.children.forEach(function(o){
+        if(!o.userData.sp) return;
+        if(o.userData.ax===1) o.rotation.y+=dt*o.userData.sp; else o.rotation.z+=dt*o.userData.sp;
+      });
+    }
+
+    labels.forEach(function(o){
+      if(!o.on){ o.el.classList.remove('on'); return; }
+      var v=o.anchor.clone();
+      var host=(o===L.mito||o===L.arch)?cellG:(o===L.a1||o===L.a2||o===L.a3)?apps:bact;
+      host.localToWorld(v); v.project(camera);
+      if(v.z>1){ o.el.classList.remove('on'); return; }
+      o.el.style.left=((v.x*0.5+0.5)*cv.clientWidth)+'px';
+      o.el.style.top=((-v.y*0.5+0.5)*cv.clientHeight)+'px';
+      o.el.classList.add('on');
+    });
+
+    renderer.render(scene,camera);
+  }
+  resize(); go(0);
+  if(reduce) renderer.render(scene,camera); else frame();
+  setTimeout(resize,80);
+})();
+</script>
+
+<style>
+/* story beat micro-animations, scoped so they only run on the visible beat */
+.beat.on .b0-bolt path{stroke-dasharray:120;stroke-dashoffset:120;animation:dash .5s ease forwards}
+.beat.on .b0-bolt path:nth-child(2){animation-delay:.12s}
+.beat.on .b0-bolt path:nth-child(3){animation-delay:.24s}
+.beat.on .b0-org ellipse{animation:pulse 2.2s ease-in-out infinite}
+.beat.on .b1-tick{animation:pop .5s cubic-bezier(.3,1.5,.5,1) forwards;transform-origin:612px 150px}
+.beat.on .b2-flat path:last-child{stroke-dasharray:160;stroke-dashoffset:160;animation:dash .9s ease forwards}
+.beat.on .b2-dead ellipse{animation:fadeDim 1.4s ease forwards}
+.beat.on .b3-bolt path{stroke-dasharray:120;stroke-dashoffset:120;animation:dash .4s ease forwards}
+.beat.on .b3-cell{animation:shake .5s ease 2}
+.beat.on .b4-glow rect{animation:glowUp 2.6s ease-in-out infinite}
+.beat.on .b4-bac circle{animation:pulse 3s ease-in-out infinite}
+.beat.on .b5-s1{animation:rise .5s ease forwards;opacity:0}
+.beat.on .b5-s2{animation:rise .5s ease .45s forwards;opacity:0}
+.beat.on .b5-s3{animation:rise .5s ease .9s forwards;opacity:0}
+.beat.on .b6-neuron path{stroke-dasharray:300;stroke-dashoffset:300;animation:dash 1.4s ease forwards}
+.beat.on .b6-mol{animation:spin 14s linear infinite;transform-origin:400px 210px}
+@keyframes dash{to{stroke-dashoffset:0}}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes pulse{0%,100%{opacity:.95}50%{opacity:.5}}
+@keyframes fadeDim{from{opacity:.9}to{opacity:.35}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes glowUp{0%,100%{opacity:.22}50%{opacity:.75}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){
+  .beat.on *{animation:none !important;opacity:1 !important;stroke-dashoffset:0 !important}
+}
+</style>
