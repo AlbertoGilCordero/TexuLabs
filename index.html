@@ -946,6 +946,181 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     else sel();
   });
 
+  /* ======== shared microscopy textures ========
+     Everything the cells are made of is generated here once and shared by the
+     story and the walkthrough: colour maps at 1024, height maps at 512 and a
+     Sobel-derived normal map for each, so the lattices and folds catch light
+     instead of being painted on. Scales are honest: the S-layer lattice is
+     drawn at roughly its real 18 nm pitch across a 2 um cell.            */
+  window.__texu = (function(){
+    var cache=null;
+    function cvs(w,h,fn){ var c=document.createElement('canvas'); c.width=w; c.height=h;
+      fn(c.getContext('2d'),c); return c; }
+    function normalFrom(src,strength){
+      var w=src.width,h=src.height;
+      var sd=src.getContext('2d').getImageData(0,0,w,h).data;
+      var o=document.createElement('canvas'); o.width=w; o.height=h;
+      var ox=o.getContext('2d'), out=ox.createImageData(w,h), d=out.data;
+      function L(x,y){ x=(x+w)%w; y=(y+h)%h; var i=(y*w+x)<<2;
+        return (sd[i]*0.299+sd[i+1]*0.587+sd[i+2]*0.114)/255; }
+      for(var y=0;y<h;y++) for(var x=0;x<w;x++){
+        var dx=(L(x-1,y-1)+2*L(x-1,y)+L(x-1,y+1))-(L(x+1,y-1)+2*L(x+1,y)+L(x+1,y+1));
+        var dy=(L(x-1,y-1)+2*L(x,y-1)+L(x+1,y-1))-(L(x-1,y+1)+2*L(x,y+1)+L(x+1,y+1));
+        var nx=dx*strength, ny=dy*strength, iv=1/Math.sqrt(nx*nx+ny*ny+1), i=(y*w+x)<<2;
+        d[i]=(nx*iv*0.5+0.5)*255; d[i+1]=(ny*iv*0.5+0.5)*255; d[i+2]=(iv*0.5+0.5)*255; d[i+3]=255;
+      }
+      ox.putImageData(out,0,0); return o;
+    }
+    function hexPts(cx,cy,r){
+      var p=[]; for(var k=0;k<6;k++){ var a=Math.PI/3*k; p.push([cx+r*Math.cos(a),cy+r*Math.sin(a)]); }
+      return p;
+    }
+    function blob(x,px,py,r,c0,c1){
+      var g=x.createRadialGradient(px,py,0,px,py,r);
+      g.addColorStop(0,c0); g.addColorStop(1,c1);
+      x.fillStyle=g; x.beginPath(); x.arc(px,py,r,0,7); x.fill();
+    }
+    function build(R){
+      var maxA=R.capabilities.getMaxAnisotropy();
+      function T(c,rx,ry){ var t=new THREE.CanvasTexture(c);
+        t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=maxA;
+        if(rx) t.repeat.set(rx,ry===undefined?rx:ry); return t; }
+
+      /* ---- S-layer: a p6 lattice of hexameric protein units with a central
+             pore, drawn with real disorder and a couple of grain boundaries ---- */
+      function sLayer(size,mode){
+        return cvs(size,size,function(x,c){
+          var S=size/512;
+          x.fillStyle = mode==='h' ? '#1b1b1b' : '#7a4030';
+          x.fillRect(0,0,size,size);
+          var R0=13*S, hh=Math.sqrt(3)/2*R0;
+          // dos dominios con orientaciones distintas, como en un cristal real
+          for(var dom=0;dom<2;dom++){
+            x.save();
+            if(dom){ x.translate(size*0.62,size*0.18); x.rotate(0.22); }
+            for(var col=-3;col*R0*1.5<size*1.1;col++) for(var row=-3;row*hh*2<size*1.15;row++){
+              var cx=col*R0*1.5, cy=row*hh*2+(col&1?hh:0);
+              if(dom && (cx<-20||cy<-20)) continue;
+              var jx=(Math.sin(col*12.9898+row*78.233)*43758.5453)%1;
+              var jy=(Math.sin(col*39.3468+row*11.135)*24634.6345)%1;
+              cx+=jx*1.1*S; cy+=jy*1.1*S;
+              // seis subunidades proteicas por nodo
+              var P=hexPts(cx,cy,R0*0.62);
+              for(var k=0;k<6;k++){
+                var sr=R0*0.30*(0.86+((k*7+col*3+row)%5)/16);
+                if(mode==='h') blob(x,P[k][0],P[k][1],sr,'rgba(236,236,236,.95)','rgba(40,40,40,0)');
+                else blob(x,P[k][0],P[k][1],sr,'rgba(232,160,124,.92)','rgba(118,62,44,.05)');
+              }
+              // el poro central
+              if(mode==='h') blob(x,cx,cy,R0*0.26,'rgba(0,0,0,.95)','rgba(60,60,60,0)');
+              else blob(x,cx,cy,R0*0.26,'rgba(52,22,16,.95)','rgba(110,58,42,0)');
+            }
+            x.restore();
+          }
+          // una grieta en la red, que es lo que delata una textura real
+          x.globalCompositeOperation='destination-out';
+          x.lineWidth=2.4*S; x.strokeStyle='rgba(0,0,0,.6)';
+          x.beginPath(); x.moveTo(size*0.58,0); x.quadraticCurveTo(size*0.66,size*0.5,size*0.52,size);
+          x.stroke();
+          x.globalCompositeOperation='source-over';
+        });
+      }
+      var slC=sLayer(1024,'c'), slH=sLayer(512,'h');
+
+      /* ---- inner mitochondrial membrane: lamellar cristae, variable pitch,
+             with matrix granules between them ---- */
+      function cris(size,mode){
+        var w=size, h=size>>2;
+        return cvs(w,h,function(x){
+          x.fillStyle = mode==='h' ? '#141414' : '#15332a';
+          x.fillRect(0,0,w,h);
+          var n=26, px=0;
+          for(var i=0;i<n;i++){
+            px += w/n*(0.78+((i*13)%7)/14);
+            if(px>w) break;
+            var th=w/n*0.26;
+            var g=x.createLinearGradient(px-th,0,px+th,0);
+            if(mode==='h'){ g.addColorStop(0,'rgba(20,20,20,0)'); g.addColorStop(.5,'rgba(240,240,240,.95)');
+                            g.addColorStop(1,'rgba(20,20,20,0)'); }
+            else { g.addColorStop(0,'rgba(21,51,42,0)'); g.addColorStop(.5,'rgba(176,246,220,.92)');
+                   g.addColorStop(1,'rgba(21,51,42,0)'); }
+            x.fillStyle=g;
+            x.fillRect(px-th,h*0.07+((i*5)%3)*2,th*2,h*0.86-((i*3)%4)*3);
+          }
+          // gránulos de la matriz
+          for(var q=0;q<120;q++){
+            var gx=Math.random()*w, gy=Math.random()*h, gr=(0.6+Math.random()*1.4)*(size/512);
+            blob(x,gx,gy,gr, mode==='h'?'rgba(190,190,190,.5)':'rgba(140,220,196,.45)',
+                 mode==='h'?'rgba(20,20,20,0)':'rgba(21,51,42,0)');
+          }
+        });
+      }
+      var crC=cris(1024,'c'), crH=cris(512,'h');
+
+      /* ---- cytoplasm: coarse vesicles, a fine ribosome speckle and a few
+             cytoskeletal filaments ---- */
+      function cyto(size,mode,tint){
+        return cvs(size,size,function(x){
+          x.fillStyle = mode==='h' ? '#1c1c1c' : (tint||'#0a1f1c');
+          x.fillRect(0,0,size,size);
+          var S=size/512;
+          for(var i=0;i<260;i++){
+            var cx=Math.random()*size, cy=Math.random()*size, r=(5+Math.random()*26)*S;
+            blob(x,cx,cy,r, mode==='h'?'rgba(150,150,150,.14)':'rgba(120,230,205,.11)',
+                 mode==='h'?'rgba(28,28,28,0)':'rgba(120,230,205,0)');
+          }
+          // filamentos
+          x.lineWidth=1.1*S;
+          x.strokeStyle = mode==='h' ? 'rgba(200,200,200,.28)' : 'rgba(150,240,220,.16)';
+          for(var f=0;f<34;f++){
+            var ax=Math.random()*size, ay=Math.random()*size;
+            x.beginPath(); x.moveTo(ax,ay);
+            x.bezierCurveTo(ax+(Math.random()-.5)*160*S,ay+(Math.random()-.5)*160*S,
+                            ax+(Math.random()-.5)*220*S,ay+(Math.random()-.5)*220*S,
+                            ax+(Math.random()-.5)*300*S,ay+(Math.random()-.5)*300*S);
+            x.stroke();
+          }
+          // ribosomas: el detalle fino que fija la escala
+          for(var rb=0;rb<2600;rb++){
+            var bx=Math.random()*size, by=Math.random()*size, br=(0.5+Math.random()*0.8)*S;
+            x.fillStyle = mode==='h' ? 'rgba(235,235,235,.55)' : 'rgba(196,255,236,.4)';
+            x.beginPath(); x.arc(bx,by,br,0,7); x.fill();
+          }
+        });
+      }
+      var cyC=cyto(1024,'c'), cyH=cyto(512,'h');
+
+      /* ---- plasma membrane: the two leaflets of the bilayer plus embedded
+             proteins, for the human cells ---- */
+      function bil(size,mode){
+        return cvs(size,size,function(x){
+          x.fillStyle = mode==='h' ? '#1a1a1a' : '#123a36';
+          x.fillRect(0,0,size,size);
+          var S=size/512, p=5*S;
+          x.strokeStyle = mode==='h' ? 'rgba(225,225,225,.45)' : 'rgba(150,240,220,.3)';
+          x.lineWidth=1.2*S;
+          for(var y=0;y<size;y+=p){
+            x.beginPath(); x.moveTo(0,y); x.lineTo(size,y); x.stroke();
+          }
+          for(var i=0;i<170;i++){
+            var cx=Math.random()*size, cy=Math.random()*size, r=(3+Math.random()*9)*S;
+            blob(x,cx,cy,r, mode==='h'?'rgba(245,245,245,.85)':'rgba(190,255,238,.55)',
+                 mode==='h'?'rgba(26,26,26,0)':'rgba(18,58,54,0)');
+          }
+        });
+      }
+      var biC=bil(1024,'c'), biH=bil(512,'h');
+
+      return {
+        slay:T(slC,6,3),   slayN:T(normalFrom(slH,2.6),6,3),
+        cris:T(crC,1,1),   crisN:T(normalFrom(crH,2.2),1,1),
+        cyto:T(cyC,2,1),   cytoN:T(normalFrom(cyH,1.5),2,1),
+        bil :T(biC,3,2),   bilN :T(normalFrom(biH,1.8),3,2)
+      };
+    }
+    return function(R){ if(!cache) cache=build(R); return cache; };
+  })();
+
   /* ======== the story, in 3D ======== */
   (function(){
     var cv=document.getElementById('sscene');
@@ -987,43 +1162,8 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
       var t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping;
       t.anisotropy=R.capabilities.getMaxAnisotropy(); return t;
     }
-    var SLAY=tx(512,512,function(x){
-      x.fillStyle='#7d4132'; x.fillRect(0,0,512,512);
-      var r=9,h=Math.sqrt(3)/2*r; x.lineWidth=1.3;
-      for(var c0=-1;c0*r*1.5<530;c0++) for(var r0=-1;r0*h*2<545;r0++){
-        var cx=c0*r*1.5, cy=r0*h*2+(c0%2?h:0);
-        x.beginPath();
-        for(var k=0;k<6;k++){ var a=Math.PI/3*k, qx=cx+r*0.93*Math.cos(a), qy=cy+r*0.93*Math.sin(a);
-          k?x.lineTo(qx,qy):x.moveTo(qx,qy); }
-        x.closePath();
-        x.fillStyle='rgba(226,150,116,'+(0.5+Math.random()*0.3)+')'; x.fill();
-        x.strokeStyle='rgba(58,24,16,.85)'; x.stroke();
-      }
-    }); SLAY.repeat.set(6,3);
-
-    var CRIS=tx(512,128,function(x){
-      x.fillStyle='#16342a'; x.fillRect(0,0,512,128);
-      x.strokeStyle='rgba(168,240,216,.85)'; x.lineWidth=9; x.lineCap='round';
-      for(var i=0;i<17;i++){
-        var px=16+i*30;
-        x.beginPath(); x.moveTo(px,14); x.lineTo(px,114); x.stroke();
-      }
-      x.strokeStyle='rgba(120,210,186,.4)'; x.lineWidth=4;
-      for(var j=0;j<17;j++){ var qx=31+j*30;
-        x.beginPath(); x.moveTo(qx,30); x.lineTo(qx,98); x.stroke(); }
-    }); CRIS.repeat.set(1,1);
-
-    var CYTO=tx(512,512,function(x){
-      x.fillStyle='#0a1f1c'; x.fillRect(0,0,512,512);
-      for(var i=0;i<420;i++){
-        var cx=Math.random()*512, cy=Math.random()*512, rr=4+Math.random()*26;
-        var g=x.createRadialGradient(cx,cy,0,cx,cy,rr);
-        g.addColorStop(0,'rgba(120,230,205,'+(0.05+Math.random()*0.13)+')');
-        g.addColorStop(1,'rgba(120,230,205,0)');
-        x.fillStyle=g; x.beginPath(); x.arc(cx,cy,rr,0,7); x.fill();
-      }
-    }); CYTO.repeat.set(2,1);
-
+    var TX=window.__texu(R);
+    var SLAY=TX.slay, CRIS=TX.cris, CYTO=TX.cyto;
     var SCAN=tx(8,64,function(x){
       x.fillStyle='rgba(0,0,0,0)'; x.fillRect(0,0,8,64);
       x.fillStyle='rgba(180,255,210,.5)';
@@ -1122,17 +1262,19 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
 
     /* ---- the human cell ---- */
     var hcell=new THREE.Group(); hcell.position.y=0.5; sc.add(hcell);
-    var memSmooth=lumpy(new THREE.SphereGeometry(2.6,96,64),0.055,1.2,2.4);
-    var memBleb =lumpy(new THREE.SphereGeometry(2.6,96,64),0.26,3.1,1.4);
+    var memSmooth=lumpy(new THREE.SphereGeometry(2.6,140,96),0.055,1.2,2.4);
+    var memBleb =lumpy(new THREE.SphereGeometry(2.6,140,96),0.26,3.1,1.4);
     var memMat=new THREE.MeshPhysicalMaterial({color:0x58c7b4,roughness:.22,metalness:0,
       transparent:true,opacity:.17,side:THREE.FrontSide,depthWrite:false,
       clearcoat:1,clearcoatRoughness:.2,envMapIntensity:1.0,
-      map:CYTO,bumpMap:CYTO,bumpScale:.04,emissive:0x0d3a33,emissiveIntensity:.35});
+      map:TX.bil,normalMap:TX.bilN,normalScale:new THREE.Vector2(.85,.85),
+      emissive:0x0d3a33,emissiveIntensity:.35});
     var mem=new THREE.Mesh(memSmooth,memMat); mem.renderOrder=2; hcell.add(mem);
     var memRim=new THREE.Mesh(memSmooth,fres(0x8ff0dd,2.4,1.05)); memRim.scale.setScalar(1.012);
     memRim.renderOrder=3; hcell.add(memRim);
     var nucMat=new THREE.MeshStandardMaterial({color:0x223d4c,roughness:.78,
-      map:CYTO,bumpMap:CYTO,bumpScale:.03,emissive:0x0a1620,envMapIntensity:.4});
+      map:TX.cyto,normalMap:TX.cytoN,normalScale:new THREE.Vector2(.5,.5),
+      emissive:0x0a1620,envMapIntensity:.4});
     var nuc=new THREE.Mesh(lumpy(new THREE.SphereGeometry(0.92,48,32),0.05,2.2,0.7),nucMat);
     nuc.position.set(0.25,0.1,0.2); hcell.add(nuc);
     var nucl=new THREE.Mesh(new THREE.SphereGeometry(0.3,20,14),
@@ -1151,7 +1293,8 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
       for(var i=0;i<6;i++){
         var grp=new THREE.Group();
         var mat=new THREE.MeshStandardMaterial({color:0x56a890,roughness:.46,
-          map:CRIS,emissive:0x18443a,emissiveIntensity:.85,envMapIntensity:.8,
+          map:TX.cris,normalMap:TX.crisN,normalScale:new THREE.Vector2(.9,.9),
+          emissive:0x18443a,emissiveIntensity:.85,envMapIntensity:.8,
           side:THREE.DoubleSide});
         var capMat=new THREE.MeshStandardMaterial({color:0x2d5a4e,roughness:.55,
           emissive:0x12332b,emissiveIntensity:.5,envMapIntensity:.7});
@@ -1209,13 +1352,13 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
       var memb=new THREE.MeshPhysicalMaterial({color:0xd98a66,roughness:.32,metalness:0,
         transparent:true,opacity:.30,emissive:0x40180f,emissiveIntensity:.3,
         clearcoat:.9,clearcoatRoughness:.25,envMapIntensity:1.1,
-        map:SLAY,bumpMap:SLAY,bumpScale:.05,roughnessMap:SLAY,
-        side:THREE.FrontSide,depthWrite:false});
+        map:TX.slay,normalMap:TX.slayN,normalScale:new THREE.Vector2(1.2,1.2),
+        roughnessMap:TX.slay,side:THREE.FrontSide,depthWrite:false});
       var halo=fres(0xffb089,3.2,0.45);
       var r=1.25,k=r*0.88, off=[[-k,k,0],[k,k,0],[-k,-k,0],[k,-k,0]];
       for(var i=0;i<4;i++){
         var c=new THREE.Group();
-        var sh=new THREE.Mesh(lumpy(new THREE.SphereGeometry(r,72,48),r*0.03,i*2.1+.7,i*1.3+2.2),memb);
+        var sh=new THREE.Mesh(lumpy(new THREE.SphereGeometry(r,112,76),r*0.03,i*2.1+.7,i*1.3+2.2),memb);
         sh.renderOrder=2; c.add(sh);
         var hg=new THREE.Mesh(new THREE.SphereGeometry(r*1.03,36,22),halo);
         hg.renderOrder=3; c.add(hg);
@@ -1333,7 +1476,8 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     (function(){
       var bodyMat=new THREE.MeshPhysicalMaterial({color:0x3fae72,roughness:.3,
         transparent:true,opacity:.34,clearcoat:1,clearcoatRoughness:.2,
-        envMapIntensity:1.2,map:CYTO,emissive:0x0d3320,emissiveIntensity:.55,
+        envMapIntensity:1.2,map:TX.cyto,normalMap:TX.cytoN,
+        normalScale:new THREE.Vector2(.55,.55),emissive:0x0d3320,emissiveIntensity:.55,
         side:THREE.FrontSide,depthWrite:false});
       var sg=lumpy(new THREE.SphereGeometry(1.35,80,56),0.06,1.9,3.2,{h:2.7,a:0.42,b:1.08,p:1.7});
       var soma=new THREE.Mesh(sg,bodyMat); soma.renderOrder=2; neuron.add(soma);
@@ -1964,7 +2108,8 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     t.anisotropy=renderer.capabilities.getMaxAnisotropy();
     return t;
   }
-  var SLAYER=sLayerTex();
+  var TEX=window.__texu(renderer);
+  var SLAYER=TEX.slay;
 
   // ── el borde translúcido: Fresnel, para que la célula se lea retroiluminada ──
   function fresnelMat(col,power,inten){
@@ -2001,8 +2146,9 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
       transparent:true, opacity:fine?.56:.72, emissive:0x40180f, emissiveIntensity:.28,
       clearcoat:fine?.85:.35, clearcoatRoughness:.28, envMapIntensity:fine?1.0:0.7,
       side:THREE.FrontSide, depthWrite:false});
-    if(fine){ memb.map=SLAYER; memb.bumpMap=SLAYER; memb.bumpScale=.055;
-              memb.roughnessMap=SLAYER; }
+    if(fine){ memb.map=TEX.slay; memb.normalMap=TEX.slayN;
+              memb.normalScale=new THREE.Vector2(1.15,1.15);
+              memb.roughnessMap=TEX.slay; }
     var halo=fresnelMat(0xffb089, fine?3.4:3.8, fine?.42:.28);
     var nuc=new THREE.MeshStandardMaterial({color:0x17566e, roughness:.45, metalness:.1,
       emissive:0x2ea6d6, emissiveIntensity:fine?1.0:0.8, transparent:true, opacity:.85});
@@ -2153,17 +2299,46 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
   var cellG=new THREE.Group(); cellG.position.set(0,-2,0); cellG.visible=false; scene.add(cellG);
   var mitos=[],motifs=[],damage,cellMem,cellNuc;
   (function(){
-    cellMem=new THREE.Mesh(new THREE.SphereGeometry(3.0,40,28),
-      new THREE.MeshPhysicalMaterial({color:0x8fb8c8,roughness:.45,transparent:true,
-        opacity:.12,side:THREE.DoubleSide,envMapIntensity:.18,depthWrite:false}));
+    cellMem=new THREE.Mesh(new THREE.SphereGeometry(3.0,96,64),
+      new THREE.MeshPhysicalMaterial({color:0x8fb8c8,roughness:.42,transparent:true,
+        opacity:.13,side:THREE.DoubleSide,envMapIntensity:.2,depthWrite:false,
+        map:TEX.bil,normalMap:TEX.bilN,normalScale:new THREE.Vector2(.7,.7)}));
     cellG.add(cellMem);
-    cellNuc=new THREE.Mesh(new THREE.SphereGeometry(1.05,30,22),
-      M({color:0x3f5566,roughness:.75,emissive:0x101c24,transparent:true,opacity:.8,
-        envMapIntensity:.2}));
+    cellNuc=new THREE.Mesh(new THREE.SphereGeometry(1.05,64,44),
+      M({color:0x3f5566,roughness:.78,emissive:0x101c24,transparent:true,opacity:.82,
+        envMapIntensity:.2,map:TEX.cyto,normalMap:TEX.cytoN,
+        normalScale:new THREE.Vector2(.5,.5)}));
     cellG.add(cellNuc);
+    // poros nucleares: anillos proteicos sobre la envoltura
+    (function(){
+      var pg=new THREE.TorusGeometry(0.075,0.022,6,16);
+      var pm=M({color:0x6f93a6,roughness:.5,emissive:0x16303c,envMapIntensity:.4});
+      for(var q=0;q<34;q++){
+        var y=1-2*(q+0.5)/34, rr=Math.sqrt(1-y*y), th=q*2.3999632;
+        var v=new THREE.Vector3(Math.cos(th)*rr,y,Math.sin(th)*rr);
+        var pr=new THREE.Mesh(pg,pm);
+        pr.position.copy(v).multiplyScalar(1.05);
+        pr.lookAt(v.clone().multiplyScalar(2));
+        cellNuc.add(pr);
+      }
+    })();
+    // ribosomas libres en el citoplasma
+    (function(){
+      var n=900,pos=new Float32Array(n*3);
+      for(var q=0;q<n;q++){
+        var th=Math.random()*Math.PI*2, ph=Math.acos(2*Math.random()-1);
+        var rr=1.3+Math.pow(Math.random(),.6)*1.55;
+        pos[q*3]=rr*Math.sin(ph)*Math.cos(th); pos[q*3+1]=rr*Math.cos(ph);
+        pos[q*3+2]=rr*Math.sin(ph)*Math.sin(th);
+      }
+      var g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+      cellG.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xa8d8e8,size:.035,
+        transparent:true,opacity:.5,depthWrite:false})));
+    })();
     for(var i=0;i<16;i++){
-      var m=new THREE.Mesh(new THREE.SphereGeometry(.30,18,12),
-        M({color:0x2c4a3c,roughness:.85,emissive:0x10241a,envMapIntensity:.22}));
+      var m=new THREE.Mesh(new THREE.SphereGeometry(.30,40,26),
+        M({color:0x2c4a3c,roughness:.8,emissive:0x10241a,envMapIntensity:.22,
+          map:TEX.cris,normalMap:TEX.crisN,normalScale:new THREE.Vector2(.85,.85)}));
       m.scale.set(2.3,.85,.85);
       var th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1),r2=1.75+Math.random()*.75;
       m.position.set(r2*Math.sin(ph)*Math.cos(th),r2*Math.sin(ph)*Math.sin(th),r2*Math.cos(ph));
@@ -2334,8 +2509,9 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
         var g=new THREE.Group(); g.position.set(q[0],q[1],q[2]); g.scale.setScalar(q[3]);
         var mm=new THREE.MeshPhysicalMaterial({color:0x6fcfc0,roughness:.25,metalness:0,
           transparent:true,opacity:.26,side:THREE.FrontSide,depthWrite:false,
-          clearcoat:1,clearcoatRoughness:.2,envMapIntensity:1.0});
-        var sh=new THREE.Mesh(new THREE.SphereGeometry(1.5,48,32),mm); sh.renderOrder=2; g.add(sh);
+          clearcoat:1,clearcoatRoughness:.2,envMapIntensity:1.0,
+          map:TEX.bil,normalMap:TEX.bilN,normalScale:new THREE.Vector2(.8,.8)});
+        var sh=new THREE.Mesh(new THREE.SphereGeometry(1.5,80,52),mm); sh.renderOrder=2; g.add(sh);
         var rimM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,
           blending:THREE.AdditiveBlending,
           uniforms:{uC:{value:new THREE.Color(0x8ff0dd)},uI:{value:1.1}},
@@ -2345,12 +2521,14 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
             'void main(){float f=pow(1.-abs(dot(normalize(vN),normalize(vV))),2.6);'+
             'gl_FragColor=vec4(uC*f*uI,f*uI);}'});
         var rm=new THREE.Mesh(new THREE.SphereGeometry(1.52,36,24),rimM); rm.renderOrder=3; g.add(rm);
-        g.add(new THREE.Mesh(new THREE.SphereGeometry(0.5,28,18),
-          M({color:0x2b4a5a,roughness:.75,emissive:0x0a1620,envMapIntensity:.4})));
+        g.add(new THREE.Mesh(new THREE.SphereGeometry(0.5,44,30),
+          M({color:0x2b4a5a,roughness:.78,emissive:0x0a1620,envMapIntensity:.4,
+            map:TEX.cyto,normalMap:TEX.cytoN,normalScale:new THREE.Vector2(.45,.45)})));
         var mts=[];
         for(var k=0;k<4;k++){
-          var mt=new THREE.Mesh(new THREE.SphereGeometry(0.2,16,12),
-            M({color:0x356a5c,roughness:.7,emissive:0x0e2a22,envMapIntensity:.4}));
+          var mt=new THREE.Mesh(new THREE.SphereGeometry(0.2,34,22),
+            M({color:0x356a5c,roughness:.7,emissive:0x0e2a22,envMapIntensity:.4,
+              map:TEX.cris,normalMap:TEX.crisN,normalScale:new THREE.Vector2(.8,.8)}));
           mt.scale.set(2.1,.85,.85);
           var th=k/4*Math.PI*2+i;
           mt.position.set(Math.cos(th)*0.92,Math.sin(th*1.4)*0.55,Math.sin(th)*0.6);
@@ -2392,8 +2570,8 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     var o={el:el,anchor:anchor,on:false}; labels.push(o); return o;
   }
   var L={
-    dr:mkLabel('<b><i>Deinococcus radiodurans</i></b> \u00b7 survives doses that sterilise almost anything',new THREE.Vector3(-3.1,2.6,4.6)),
-    sl:mkLabel('<b>S-layer</b> \u00b7 hexagonal protein lattice',new THREE.Vector3(-6.0,1.6,4.6)),
+    dr:mkLabel('<b><i>Deinococcus radiodurans</i></b> \u00b7 cocci of about 2 \u00b5m, in tetrads',new THREE.Vector3(-3.1,2.6,4.6)),
+    sl:mkLabel('<b>S-layer</b> \u00b7 hexagonal protein lattice, roughly 18 nm across',new THREE.Vector3(-6.0,1.6,4.6)),
     nu:mkLabel('<b>Toroidal nucleoid</b> \u00b7 the genome held in a ring',new THREE.Vector3(0.4,-3.0,4.6)),
     fh:mkLabel('<b>Candidate families</b> \u00b7 what the analysis looks for',new THREE.Vector3(0,2.6,0)),
     f1:mkLabel('Mn(II) transport',new THREE.Vector3(Math.cos(152*Math.PI/180)*2.45,Math.sin(152*Math.PI/180)*2.45,.1)),
