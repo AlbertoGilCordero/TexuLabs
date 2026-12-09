@@ -146,9 +146,9 @@ section{padding-block:clamp(4rem,9vw,7rem)}
 .dot{width:100%;max-width:38px;height:3px;border-radius:2px;background:var(--line-2);border:0;
   padding:0;cursor:pointer;transition:background .3s ease}
 .dot.on{background:var(--green)}
-.hint{position:absolute;top:.9rem;right:.9rem;font-family:var(--f-dis);font-size:.64rem;
+.hint{position:absolute;top:.9rem;left:.9rem;font-family:var(--f-dis);font-size:.64rem;
   letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);pointer-events:none}
-.panel{position:absolute;top:.9rem;left:.9rem;width:min(260px,calc(100% - 1.8rem));
+.panel{position:absolute;top:.9rem;right:.9rem;width:min(272px,calc(100% - 1.8rem));
   background:rgba(7,8,7,.9);border:1px solid var(--line-2);border-radius:10px;padding:.85rem;
   opacity:0;pointer-events:none;transition:opacity .4s ease}
 .panel.on{opacity:1;pointer-events:auto}
@@ -583,6 +583,7 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
         <div class="bar"><i id="fnbar"></i></div>
       </div>
       <div class="tl" id="tl"><span>Challenge 1</span><span>Withdrawal &amp; recovery</span><span>Challenge 2</span><span>Recovery 2</span></div>
+      <div class="oc"><span>State</span><b id="regv">Healthy</b></div>
       <div class="oc"><span>Outcome</span><b id="ocv">&mdash;</b></div>
       <button class="cta run" id="run">Compare scenarios</button>
       <p class="disc">A visual hypothesis, not a result. No experimental data or efficacy prediction.</p>
@@ -1421,16 +1422,45 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     bact.add(respShell);
   })();
 
-  var cellG=new THREE.Group(); cellG.position.set(0,-2,0); cellG.visible=false; scene.add(cellG);
-  var mitos=[],motifs=[],damage;
+  // ── las familias de genes que el análisis metagenómico busca ──
+  var fams=new THREE.Group(); fams.position.set(0,-2,0); fams.scale.setScalar(1.5);
+  fams.visible=false; scene.add(fams);
+  var famLines=[], FAMN=6;
   (function(){
-    cellG.add(new THREE.Mesh(new THREE.SphereGeometry(3.0,40,28),
-      new THREE.MeshPhysicalMaterial({color:0x8fb8c8,roughness:.3,transparent:true,opacity:.13,side:THREE.DoubleSide})));
-    cellG.add(new THREE.Mesh(new THREE.SphereGeometry(1.05,30,22),
-      M({color:0x5f7f93,roughness:.6,emissive:0x101c24,transparent:true,opacity:.75})));
+    var mat=new THREE.LineBasicMaterial({color:0x8dff9f,transparent:true,opacity:.75,
+      blending:THREE.AdditiveBlending,depthWrite:false});
+    var ANG=[152,104,58,14,-34,-78];
+    for(var i=0;i<FAMN;i++){
+      var a=ANG[i]*Math.PI/180, n=26, pos=new Float32Array(n*3);
+      for(var k=0;k<n;k++){
+        var r=1.18+(2.30-1.18)*k/(n-1);
+        pos[k*3]=Math.cos(a)*r; pos[k*3+1]=Math.sin(a)*r; pos[k*3+2]=0.1;
+      }
+      var g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+      var ln=new THREE.Line(g,mat.clone()); ln.userData.n=n; ln.userData.k=0;
+      g.setDrawRange(0,0); famLines.push(ln); fams.add(ln);
+      var tip=new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),
+        new THREE.MeshBasicMaterial({color:0xd9ffe4,transparent:true,opacity:0,
+          blending:THREE.AdditiveBlending,depthWrite:false}));
+      tip.position.set(Math.cos(a)*2.30,Math.sin(a)*2.30,0.1);
+      ln.userData.tip=tip; fams.add(tip);
+    }
+  })();
+
+  var cellG=new THREE.Group(); cellG.position.set(0,-2,0); cellG.visible=false; scene.add(cellG);
+  var mitos=[],motifs=[],damage,cellMem,cellNuc;
+  (function(){
+    cellMem=new THREE.Mesh(new THREE.SphereGeometry(3.0,40,28),
+      new THREE.MeshPhysicalMaterial({color:0x8fb8c8,roughness:.45,transparent:true,
+        opacity:.12,side:THREE.DoubleSide,envMapIntensity:.18,depthWrite:false}));
+    cellG.add(cellMem);
+    cellNuc=new THREE.Mesh(new THREE.SphereGeometry(1.05,30,22),
+      M({color:0x3f5566,roughness:.75,emissive:0x101c24,transparent:true,opacity:.8,
+        envMapIntensity:.2}));
+    cellG.add(cellNuc);
     for(var i=0;i<16;i++){
       var m=new THREE.Mesh(new THREE.SphereGeometry(.30,18,12),
-        M({color:0x3f6150,roughness:.72,emissive:0x10241a}));
+        M({color:0x2c4a3c,roughness:.85,emissive:0x10241a,envMapIntensity:.22}));
       m.scale.set(2.3,.85,.85);
       var th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1),r2=1.75+Math.random()*.75;
       m.position.set(r2*Math.sin(ph)*Math.cos(th),r2*Math.sin(ph)*Math.sin(th),r2*Math.cos(ph));
@@ -1454,6 +1484,83 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     damage=new THREE.Points(dg,new THREE.PointsMaterial({color:0xff6b5a,size:.07,transparent:true,
       opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));
     cellG.add(damage);
+  })();
+
+  // ── la arquitectura funcionando: tres ventanas sobre un reloj ──
+  var archTL=new THREE.Group(); archTL.position.set(0,-2,0); archTL.visible=false; scene.add(archTL);
+  var archArcs=[], archCur, ARCW=[[0.00,0.40],[0.26,0.56],[0.58,1.00]];
+  (function(){
+    var R=2.45;
+    archTL.add(new THREE.Mesh(new THREE.TorusGeometry(R,0.012,6,120),
+      new THREE.MeshBasicMaterial({color:0x2f4a38,transparent:true,opacity:.9})));
+    var COL=[0x55e06a,0x9fd8ef,0xffc08a];
+    for(var i=0;i<3;i++){
+      var a0=ARCW[i][0]*Math.PI*2, len=(ARCW[i][1]-ARCW[i][0])*Math.PI*2;
+      var m=new THREE.MeshBasicMaterial({color:COL[i],transparent:true,opacity:.18,
+        blending:THREE.AdditiveBlending,depthWrite:false});
+      var arc=new THREE.Mesh(new THREE.TorusGeometry(R,0.062,8,80,len),m);
+      arc.rotation.z=a0; archTL.add(arc); archArcs.push(arc);
+    }
+    archCur=new THREE.Mesh(new THREE.SphereGeometry(.13,14,10),
+      new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.95,
+        blending:THREE.AdditiveBlending,depthWrite:false}));
+    archTL.add(archCur);
+  })();
+
+  // ── mismos ingredientes, otra lógica ──
+  var cmp=new THREE.Group(); cmp.position.set(0,-2,0); cmp.visible=false; scene.add(cmp);
+  var cmpA=[],cmpB=[],cmpOA,cmpOB;
+  (function(){
+    var COL=[0x55e06a,0x9fd8ef,0xffc08a];
+    function row(y,store){
+      for(var i=0;i<3;i++){
+        var m=new THREE.Mesh(new THREE.BoxGeometry(.86,.5,.16),
+          new THREE.MeshBasicMaterial({color:COL[i],transparent:true,opacity:.18}));
+        m.position.set(2.5+i*1.05,y,0); cmp.add(m); store.push(m);
+        var eg=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),
+          new THREE.LineBasicMaterial({color:COL[i],transparent:true,opacity:.5}));
+        eg.position.copy(m.position); cmp.add(eg);
+      }
+      cmp.add(new THREE.Mesh(new THREE.BoxGeometry(3.2,.012,.02),
+        new THREE.MeshBasicMaterial({color:0x2f4a38,transparent:true,opacity:.9})
+      )).position.set(3.55,y-0.42,0);
+    }
+    row(0.55,cmpA); row(-1.65,cmpB);
+    function mark(y,col){
+      var o=new THREE.Mesh(new THREE.TorusGeometry(.26,.05,8,24),
+        new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0,
+          blending:THREE.AdditiveBlending,depthWrite:false}));
+      o.position.set(5.5,y,0); cmp.add(o); return o;
+    }
+    cmpOA=mark(0.55,0xff6b5a); cmpOB=mark(-1.65,0x55e06a);
+  })();
+
+  // ── cada reto tiene su propia física ──
+  var ros, pall, shocks=[];
+  (function(){
+    var n=320,pos=new Float32Array(n*3),dirs=[];
+    for(var i=0;i<n;i++){
+      var th=Math.random()*Math.PI*2, ph=Math.acos(2*Math.random()-1), r=5.2+Math.random()*2.6;
+      var v=new THREE.Vector3(r*Math.sin(ph)*Math.cos(th),r*Math.sin(ph)*Math.sin(th),r*Math.cos(ph));
+      pos[i*3]=v.x; pos[i*3+1]=v.y; pos[i*3+2]=v.z;
+      dirs.push({home:v.clone(),sp:0.6+Math.random()*0.8});
+    }
+    var g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    ros=new THREE.Points(g,new THREE.PointsMaterial({color:0xffb45a,size:.12,transparent:true,
+      opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));
+    ros.userData.d=dirs; cellG.add(ros);
+
+    pall=new THREE.Mesh(new THREE.SphereGeometry(3.2,28,20),
+      new THREE.MeshBasicMaterial({color:0x4f7fd8,transparent:true,opacity:0,
+        blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.BackSide}));
+    cellG.add(pall);
+
+    for(var k=0;k<3;k++){
+      var sh=new THREE.Mesh(new THREE.TorusGeometry(3.1,0.05,8,64),
+        new THREE.MeshBasicMaterial({color:0xff8f7f,transparent:true,opacity:0,
+          blending:THREE.AdditiveBlending,depthWrite:false}));
+      sh.rotation.x=Math.PI/2; sh.userData.t=-1; shocks.push(sh); cellG.add(sh);
+    }
   })();
 
   var apps=new THREE.Group(); apps.position.set(0,-2,0); apps.visible=false; scene.add(apps);
@@ -1490,6 +1597,18 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     dr:mkLabel('<b><i>Deinococcus radiodurans</i></b> \u00b7 survives doses that sterilise almost anything',new THREE.Vector3(-3.1,2.6,4.6)),
     sl:mkLabel('<b>S-layer</b> \u00b7 hexagonal protein lattice',new THREE.Vector3(-6.0,1.6,4.6)),
     nu:mkLabel('<b>Toroidal nucleoid</b> \u00b7 the genome held in a ring',new THREE.Vector3(0.4,-3.0,4.6)),
+    fh:mkLabel('<b>Candidate families</b> \u00b7 what the analysis looks for',new THREE.Vector3(0,2.6,0)),
+    f1:mkLabel('Mn(II) transport',new THREE.Vector3(Math.cos(152*Math.PI/180)*2.45,Math.sin(152*Math.PI/180)*2.45,.1)),
+    f2:mkLabel('Antioxidant enzymes',new THREE.Vector3(Math.cos(104*Math.PI/180)*2.45,Math.sin(104*Math.PI/180)*2.45,.1)),
+    f3:mkLabel('DNA repair &amp; recombination',new THREE.Vector3(Math.cos(58*Math.PI/180)*2.45,Math.sin(58*Math.PI/180)*2.45,.1)),
+    f4:mkLabel('Stress-response regulators',new THREE.Vector3(Math.cos(14*Math.PI/180)*2.45,Math.sin(14*Math.PI/180)*2.45,.1)),
+    f5:mkLabel('Carotenoid biosynthesis',new THREE.Vector3(Math.cos(-34*Math.PI/180)*2.45,Math.sin(-34*Math.PI/180)*2.45,.1)),
+    f6:mkLabel('Envelope &amp; S-layer',new THREE.Vector3(Math.cos(-78*Math.PI/180)*2.45,Math.sin(-78*Math.PI/180)*2.45,.1)),
+    w1:mkLabel('<b>Preserve</b> \u00b7 keep the machinery working',new THREE.Vector3(1.02,3.15,0)),
+    w2:mkLabel('<b>Contain</b> \u00b7 briefly',new THREE.Vector3(-2.78,1.76,0)),
+    w3:mkLabel('<b>Withdraw</b> \u00b7 let repair finish',new THREE.Vector3(0.80,-3.20,0)),
+    cA:mkLabel('Any other order',new THREE.Vector3(3.55,1.35,0)),
+    cB:mkLabel('The designed order',new THREE.Vector3(3.55,-0.85,0)),
     mn:mkLabel('<b>Metal-metabolite complexes</b> · keep proteins intact',new THREE.Vector3(-1.1,.9,.6)),
     ring:mkLabel('<b>Genome</b> · takes the same damage',new THREE.Vector3(1.15,-.85,.4)),
     wave:mkLabel('<b>Response</b> · ordered, then switches off',new THREE.Vector3(0,1.5,0)),
@@ -1506,9 +1625,9 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
 
   var CAM=[
     {p:[1.0,1.2,13.2],l:[-2.2,-1.4,3.2]}, {p:[-1.5,0.3,12.8],l:[-3.1,-1.2,4.6]},
-    {p:[0,-1.5,8.6],l:[0,-2,0]}, {p:[3.4,-0.9,7.0],l:[0,-2,0]},
-    {p:[0,-1.8,7.8],l:[0,-2,0]}, {p:[0,-1.1,9.4],l:[0,-2,0]},
-    {p:[0,-1.3,8.6],l:[0,-2,0]}, {p:[0,-1.4,13.5],l:[0,-2,0]}
+    {p:[0,-1.5,10.6],l:[0,-2,0]}, {p:[0,-1.2,10.2],l:[0,-2,0]},
+    {p:[2.6,-1.9,10.4],l:[2.2,-2.4,0]}, {p:[0,-1.2,12.2],l:[0,-2,0]},
+    {p:[0,-1.4,12.6],l:[0,-2,0]}, {p:[0,-1.4,13.5],l:[0,-2,0]}
   ];
   var camPos=new THREE.Vector3().fromArray(CAM[0].p), camLook=new THREE.Vector3().fromArray(CAM[0].l);
   var tgtPos=camPos.clone(), tgtLook=camLook.clone();
@@ -1517,6 +1636,8 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
   function setStage(i){
     field.visible=i<=1; beam.visible=i<=1; rays.visible=i<=2;
     bact.visible=i>=2&&i<=4; cellG.visible=i>=5&&i<=6; apps.visible=i===7;
+    fams.visible=(i===2); archTL.visible=(i===3); cmp.visible=(i===4);
+    if(i===2) famLines.forEach(function(l){ l.userData.k=0; l.geometry.setDrawRange(0,0); });
     greenLight.intensity=(i>=3&&i<=6)?0.6:0.0;
     rimLight.intensity=(i>=1)?1.1:0.0;
     keyLight.intensity=(i<=1)?1.15:0.9;
@@ -1528,7 +1649,9 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     tgtPos.fromArray(CAM[i].p); tgtLook.fromArray(CAM[i].l);
     if(i===0) showLabels([L.dr]);
     else if(i===1) showLabels([L.dr,L.sl,L.nu]);
-    else if(i===3) showLabels([L.mn,L.ring,L.wave]);
+    else if(i===2) showLabels([L.fh,L.f1,L.f2,L.f3,L.f4,L.f5,L.f6]);
+    else if(i===3) showLabels([L.mn,L.w1,L.w2,L.w3]);
+    else if(i===4) showLabels([L.cA,L.cB]);
     else if(i===5) showLabels([L.mito,L.arch]);
     else if(i===7) showLabels([L.a1,L.a2,L.a3]);
     else showLabels([]);
@@ -1546,7 +1669,7 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     orbit.x=Math.max(-0.6,Math.min(0.6,orbit.x)); px=e.clientX; py=e.clientY;
   });
 
-  var sim={running:false,t:0,dur:9.0,stress:'ox',arch:1,fn:100};
+  var sim={running:false,t:0,dur:9.0,stress:'ox',arch:1,fn:100,ph:-1};
   var fnbar=document.getElementById('fnbar'),fnv=document.getElementById('fnv'),tlEl=document.getElementById('tl');
   document.getElementById('chips').addEventListener('click',function(e){
     var b=e.target.closest('.chip'); if(!b) return;
@@ -1583,10 +1706,15 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
       var c2=a?100*rec*0.97:s0+(100*rec-s0)*0.25; f=s0+(c2-s0)*(1-Math.pow(1-w,2.0)); }
     return Math.max(4,Math.min(100,f));
   }
+  var regv=document.getElementById('regv');
+  var REGN=['Healthy','Strained','Impaired','Critical'];
+  var REGC=['', '', 'bad', 'bad'];
+  function region(f){ return f>80?0:f>55?1:f>30?2:3; }
   function paintSim(f,phase){
     fnbar.style.width=f.toFixed(0)+'%';
     fnbar.style.background=f>78?'#55E06A':f>45?'#C9D86A':'#FF6B5A';
     fnv.textContent=f.toFixed(0)+'%';
+    if(regv){ var rg=region(f); regv.textContent=REGN[rg]; regv.className=rg===0?'good':REGC[rg]; }
     [].forEach.call(tlEl.children,function(c,i){c.classList.toggle('on',i===phase);});
   }
   function installMotifs(){
@@ -1674,6 +1802,48 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
       } else respShell.material.opacity=0;
     }
 
+    if(fams.visible){
+      for(var fi=0;fi<famLines.length;fi++){
+        var ln=famLines[fi];
+        ln.userData.k=(ln.userData.k||0)+dt*0.55;
+        var kk=Math.max(0,Math.min(1,(ln.userData.k-fi*0.18)/0.5));
+        ln.geometry.setDrawRange(0,Math.round(kk*ln.userData.n));
+        ln.material.opacity=.25+.55*kk;
+        ln.userData.tip.material.opacity=kk>0.98?(.55+.45*Math.sin(t0*3.2+fi)):0;
+      }
+    }
+
+    if(archTL.visible){
+      var au=(t0*0.17)%1, aa=au*Math.PI*2;
+      archCur.position.set(Math.cos(aa)*2.45,Math.sin(aa)*2.45,0.03);
+      for(var ai=0;ai<3;ai++){
+        var on=au>=ARCW[ai][0]&&au<ARCW[ai][1], mm=archArcs[ai].material;
+        mm.opacity+=((on?0.72:0.12)-mm.opacity)*Math.min(1,dt*7);
+        var el=[L.w1,L.w2,L.w3][ai].el; if(el) el.classList.toggle('hot',on);
+      }
+      mnPoints.material.opacity=(au<ARCW[0][1])?0.95:0.30;
+      mnPoints.material.size=(au<ARCW[0][1])?0.11:0.07;
+      respShell.material.opacity=(au>=ARCW[1][0]&&au<ARCW[1][1])?0.20:0;
+      respShell.scale.setScalar(0.95+0.25*Math.sin(t0*2.4));
+      greenLight.intensity=(au<ARCW[2][0])?0.85:0.25;
+    }
+
+    if(cmp.visible){
+      var cu=(t0*0.16)%1;
+      var onA=cu>0.08&&cu<0.38;
+      for(var ca=0;ca<3;ca++){
+        var ma=cmpA[ca].material;
+        ma.opacity+=((onA?0.95:0.15)-ma.opacity)*Math.min(1,dt*7);
+      }
+      cmpOA.material.opacity=(cu>0.46&&cu<0.90)?0.85:0;
+      var WIN=[[0.05,0.34],[0.24,0.52],[0.48,0.80]];
+      for(var cb=0;cb<3;cb++){
+        var onB=cu>=WIN[cb][0]&&cu<WIN[cb][1], mb=cmpB[cb].material;
+        mb.opacity+=((onB?0.95:0.15)-mb.opacity)*Math.min(1,dt*7);
+      }
+      cmpOB.material.opacity=(cu>0.84)?0.9:0;
+    }
+
     if(cellG.visible){
       cellG.rotation.y+=dt*0.12;
       motifs.forEach(function(mo){
@@ -1693,14 +1863,69 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
           if(!sim.running) showOutcome();
         } else f=sim.fn===100?100:curve(sim.t);
         sim.fn=f; paintSim(f,phase);
-        var hurt=1-(f/100);
+        var hurt=1-(f/100), rg=region(f);
+        var chall=sim.running&&((sim.t<0.18)||(sim.t>=0.62&&sim.t<0.74));
+
+        // la membrana cuenta en qué región está
+        var MC=[0x8fb8c8,0xcfc392,0xe0a173,0xff8f7f];
+        cellMem.material.color.setHex(MC[rg]);
+        cellMem.material.opacity=0.13+rg*0.035;
+        cellNuc.material.emissive.setHex(rg<2?0x101c24:0x2a1410);
+        cellG.position.x=rg>=2?Math.sin(t0*31)*0.035*(rg-1):0;
+        cellG.position.y=-2+(rg>=3?Math.sin(t0*27)*0.03:0);
+
         damage.material.opacity=Math.max(0,hurt*1.5-0.08);
-        damage.rotation.y+=dt*0.5;
+        damage.material.color.setHex(sim.stress==='met'?0x7fa8ff:0xff6b5a);
+        damage.rotation.y+=dt*(0.5+rg*0.25);
+
+        // 1 · estallido oxidativo: especies reactivas que colapsan sobre la célula
+        if(sim.stress==='ox'){
+          var A=ros.geometry.attributes.position.array, D=ros.userData.d;
+          var pull=chall?0.30:1.0;
+          for(var q=0;q<D.length;q++){
+            var hm=D[q].home, sp=Math.min(1,dt*D[q].sp*(chall?3.2:1.1));
+            A[q*3]  +=(hm.x*pull-A[q*3])*sp;
+            A[q*3+1]+=(hm.y*pull-A[q*3+1])*sp;
+            A[q*3+2]+=(hm.z*pull-A[q*3+2])*sp;
+          }
+          ros.geometry.attributes.position.needsUpdate=true;
+          ros.material.opacity+=(((sim.running?(chall?0.95:0.22):0))-ros.material.opacity)*Math.min(1,dt*4);
+          ros.material.size=chall?0.16:0.11;
+        } else ros.material.opacity=Math.max(0,ros.material.opacity-dt*1.6);
+
+        // 2 · crisis energética: la célula se apaga desde dentro
+        pall.material.opacity+=(((sim.stress==='met'&&sim.running)?hurt*0.26:0)-pall.material.opacity)*Math.min(1,dt*3);
+
+        // 3 · estrés repetido: cada golpe lanza su onda
+        if(phase!==sim.ph){
+          if(sim.stress==='rep'&&(phase===0||phase===2)){
+            for(var sh=0;sh<shocks.length;sh++){
+              if(shocks[sh].userData.t<0){ shocks[sh].userData.t=0; break; }
+            }
+          }
+          sim.ph=phase;
+        }
+        for(var sj=0;sj<shocks.length;sj++){
+          var S=shocks[sj]; if(S.userData.t<0){ S.material.opacity=0; continue; }
+          S.userData.t+=dt*0.75;
+          if(S.userData.t>=1){ S.userData.t=-1; S.material.opacity=0; continue; }
+          var sv=S.userData.t;
+          S.scale.setScalar(0.4+sv*1.5);
+          S.material.opacity=0.85*(1-sv);
+          S.rotation.z+=dt*0.6;
+        }
+
         mitos.forEach(function(m,i){
-          var s=0.55+0.45*(f/100);
-          m.scale.set(2.3*s,.85*s,.85*s);
-          m.material.emissive.setHex(f>70?0x10241a:f>45?0x4a4a16:0x5a2018);
-          m.position.copy(m.userData.base).multiplyScalar(1+0.06*Math.sin(t0*1.4+i));
+          var sc=0.55+0.45*(f/100);
+          if(sim.stress==='met') sc*=0.78+0.22*(f/100);
+          m.scale.set(2.3*sc,.85*sc,.85*sc);
+          var em=(sim.stress==='met')
+            ? (f>70?0x10241a:f>45?0x14243a:0x101a2e)
+            : (f>70?0x10241a:f>45?0x4a4a16:0x5a2018);
+          m.material.emissive.setHex(em);
+          var jit=rg>=2?(1+0.05*rg*Math.sin(t0*9+i*2)):1;
+          m.position.copy(m.userData.base)
+            .multiplyScalar((1+0.06*Math.sin(t0*1.4+i))*jit);
         });
       }
     }
@@ -1716,7 +1941,10 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
       if(!o.on){ o.el.classList.remove('on'); return; }
       var v=o.anchor.clone();
       var host=(o===L.mito||o===L.arch)?cellG:(o===L.a1||o===L.a2||o===L.a3)?apps:
-               (o===L.dr||o===L.sl||o===L.nu)?field:bact;
+               (o===L.dr||o===L.sl||o===L.nu)?field:
+               (o===L.w1||o===L.w2||o===L.w3)?archTL:
+               (o===L.fh||o===L.f1||o===L.f2||o===L.f3||o===L.f4||o===L.f5||o===L.f6)?fams:
+               (o===L.cA||o===L.cB)?cmp:bact;
       host.localToWorld(v); v.project(camera);
       if(v.z>1){ o.el.classList.remove('on'); return; }
       o.el.style.left=((v.x*0.5+0.5)*cv.clientWidth)+'px';
@@ -1725,7 +1953,7 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     });
 
     if(composer){
-      composer.bloom.strength=(step<=2)?0.62:0.45;
+      composer.bloom.strength=(step<=2)?0.62:(step<=4?0.42:0.26);
       composer.render();
     } else renderer.render(scene,camera);
   }
@@ -2167,7 +2395,7 @@ body > *:not(#bgfx){position:relative;z-index:1}
 .panel .pt{font-family:var(--f-dis);font-weight:700;font-size:1rem;letter-spacing:-.015em;
   color:var(--ink);margin-bottom:.7rem}
 .panel .oc{display:flex;align-items:center;justify-content:space-between;gap:.6rem;
-  margin:.7rem 0 .2rem;font-size:.76rem;color:var(--ink-3);
+  margin:.5rem 0 .1rem;font-size:.76rem;color:var(--ink-3);
   border-top:1px solid var(--line);padding-top:.7rem}
 .panel .oc b{font-family:var(--f-dis);font-size:.84rem;color:var(--ink-2)}
 .panel .oc b.good{color:var(--green)}
@@ -2190,6 +2418,12 @@ body > *:not(#bgfx){position:relative;z-index:1}
   filter:drop-shadow(0 0 6px rgba(85,224,106,.8))}
 .femark{font-family:var(--f-dis);font-size:25px;font-weight:700;fill:#dfffe9;
   letter-spacing:-.01em}
+
+/* la ventana activa de la arquitectura */
+.lab.hot{border-color:var(--green);background:rgba(10,32,17,.94);
+  box-shadow:0 0 18px -4px rgba(85,224,106,.8)}
+.lab.hot b{color:#bdffd0}
+.panel .oc b.good{color:var(--green)}
 
 /* ══════════ 04 · absorbe, repara, y la reserva vuelve a subir ══════════ */
 .lesions .ls{opacity:0;transform-box:fill-box;transform-origin:center}
