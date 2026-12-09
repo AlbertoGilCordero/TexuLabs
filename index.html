@@ -1243,6 +1243,13 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/MaskPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script>
 (function(){
   "use strict";
@@ -1508,70 +1515,135 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
   var camera=new THREE.PerspectiveCamera(48,16/9,0.1,600);
 
   var amb=new THREE.AmbientLight(0x4a5e6b,0.9); scene.add(amb);
-  var keyLight=new THREE.DirectionalLight(0xbfe8ff,0.8); keyLight.position.set(6,14,8); scene.add(keyLight);
+  var keyLight=new THREE.DirectionalLight(0xdcefff,0.8); keyLight.position.set(5,16,7); scene.add(keyLight);
+  var fillLight=new THREE.DirectionalLight(0xff9a6a,0.0); fillLight.position.set(-9,-4,4); scene.add(fillLight);
   var glowLight=new THREE.PointLight(0xff9a74,2.2,90); glowLight.position.set(0,-4,3); scene.add(glowLight);
   var greenLight=new THREE.PointLight(0x7af08c,0.0,22); greenLight.position.set(1.5,1.5,5); scene.add(greenLight);
   var rimLight=new THREE.DirectionalLight(0x8fd8ff,0.0); rimLight.position.set(-5,2,-6); scene.add(rimLight);
 
   function M(c,o){ var m=new THREE.MeshStandardMaterial(c); if(o) for(var k in o) m[k]=o[k]; return m; }
 
+  // ── entorno PBR: lo que la membrana refleja ──
+  (function(){
+    var pm=new THREE.PMREMGenerator(renderer); pm.compileEquirectangularShader();
+    var es=new THREE.Scene(); es.background=new THREE.Color(0x05080b);
+    function panel(c,inten,x,y,z,sx,sy){
+      var m=new THREE.Mesh(new THREE.PlaneGeometry(sx,sy),
+        new THREE.MeshBasicMaterial({color:c}));
+      m.material.color.multiplyScalar(inten);
+      m.position.set(x,y,z); m.lookAt(0,0,0); es.add(m);
+    }
+    panel(0xcfe6ff,1.35,  0, 9, 1, 16,16);   // cenital fría, la fuente
+    panel(0xff9c6a,0.6, -7,-2, 5, 12,12);   // rebote cálido del medio
+    panel(0x4fb6d8,0.45,  8,-1,-6, 12,12);   // contraluz
+    panel(0x101418,1.0,  0,-9, 0, 20,20);   // suelo oscuro
+    scene.environment=pm.fromScene(es,0.04).texture;
+    pm.dispose();
+  })();
+
   // ── la capa S: el enrejado hexagonal de proteína que recubre la célula ──
   function sLayerTex(){
-    var c=document.createElement('canvas'); c.width=c.height=256;
+    var c=document.createElement('canvas'); c.width=c.height=512;
     var x=c.getContext('2d');
-    x.fillStyle='#7d4132'; x.fillRect(0,0,256,256);
-    x.strokeStyle='#e4ab92'; x.lineWidth=2.2; x.globalAlpha=.85;
-    var R=15, h=Math.sqrt(3)/2*R;
-    for(var col=-1;col*R*1.5<280;col++) for(var row=-1;row*h*2<290;row++){
+    x.fillStyle='#8a4a38'; x.fillRect(0,0,512,512);
+    var R=9, h=Math.sqrt(3)/2*R;
+    x.lineWidth=1.3;
+    for(var col=-1;col*R*1.5<530;col++) for(var row=-1;row*h*2<545;row++){
       var cx=col*R*1.5, cy=row*h*2+(col%2?h:0);
       x.beginPath();
       for(var k=0;k<6;k++){
-        var a=Math.PI/3*k, qx=cx+R*0.94*Math.cos(a), qy=cy+R*0.94*Math.sin(a);
+        var a=Math.PI/3*k, qx=cx+R*0.93*Math.cos(a), qy=cy+R*0.93*Math.sin(a);
         if(k) x.lineTo(qx,qy); else x.moveTo(qx,qy);
       }
-      x.closePath(); x.stroke();
+      x.closePath();
+      x.fillStyle='rgba(226,150,116,'+(0.5+Math.random()*0.32)+')'; x.fill();
+      x.strokeStyle='rgba(58,24,16,.85)'; x.stroke();
     }
     var t=new THREE.CanvasTexture(c);
-    t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(6,3);
+    t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(9,4.5);
+    t.anisotropy=renderer.capabilities.getMaxAnisotropy();
     return t;
   }
   var SLAYER=sLayerTex();
 
-  // ── una tétrada: cuatro cocos y su nucleoide toroidal ──
+  // ── el borde translúcido: Fresnel, para que la célula se lea retroiluminada ──
+  function fresnelMat(col,power,inten){
+    return new THREE.ShaderMaterial({transparent:true,depthWrite:false,
+      blending:THREE.AdditiveBlending,side:THREE.FrontSide,
+      uniforms:{uC:{value:new THREE.Color(col)},uP:{value:power},uI:{value:inten}},
+      vertexShader:['varying vec3 vN; varying vec3 vV;',
+        'void main(){ vN=normalize(normalMatrix*normal);',
+        ' vec4 mv=modelViewMatrix*vec4(position,1.0); vV=normalize(-mv.xyz);',
+        ' gl_Position=projectionMatrix*mv; }'].join('\n'),
+      fragmentShader:['uniform vec3 uC; uniform float uP; uniform float uI;',
+        'varying vec3 vN; varying vec3 vV;',
+        'void main(){ float f=pow(1.0-abs(dot(normalize(vN),normalize(vV))),uP);',
+        ' gl_FragColor=vec4(uC*f*uI, f*uI); }'].join('\n')});
+  }
+
+  // ── ningún coco es una esfera perfecta ──
+  function lumpy(geo,amp,sa,sb){
+    var a=geo.attributes.position, v=new THREE.Vector3(), nn=new THREE.Vector3();
+    for(var i=0;i<a.count;i++){
+      v.fromBufferAttribute(a,i); nn.copy(v).normalize();
+      var d1=Math.sin(nn.x*4.7+sa)*Math.cos(nn.y*4.1+sb)*Math.sin(nn.z*5.3+sa*0.6);
+      var d2=Math.sin(nn.x*10.9+sb)*Math.cos(nn.z*9.1+sa)*Math.sin(nn.y*8.3+sb*0.4);
+      v.addScaledVector(nn, amp*(d1*0.72+d2*0.28));
+      a.setXYZ(i,v.x,v.y,v.z);
+    }
+    geo.computeVertexNormals(); return geo;
+  }
+
+  // ── una tétrada: cuatro cocos aplastados donde se tocan, y su nucleoide toroidal ──
   function mkTetrad(r, fine){
     var g=new THREE.Group();
-    var memb=new THREE.MeshPhysicalMaterial({color:0xe39878, roughness:.42, metalness:0,
-      transparent:true, opacity:fine?.27:.55, emissive:0x3a1a12, emissiveIntensity:.9,
-      clearcoat:fine?.7:0, side:THREE.FrontSide, depthWrite:false});
-    if(fine){ memb.map=SLAYER; memb.bumpMap=SLAYER; memb.bumpScale=.016; }
-    var rim=new THREE.MeshBasicMaterial({color:0xffc0a2, transparent:true, opacity:.11,
-      blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.BackSide});
-    var nuc=new THREE.MeshBasicMaterial({color:0x8fdcf5, transparent:true, opacity:.5});
-    var seg=fine?28:12, k=r*0.96;
+    var memb=new THREE.MeshPhysicalMaterial({color:0xd98a66, roughness:.34, metalness:0,
+      transparent:true, opacity:fine?.56:.72, emissive:0x40180f, emissiveIntensity:.28,
+      clearcoat:fine?.85:.35, clearcoatRoughness:.28, envMapIntensity:fine?1.0:0.7,
+      side:THREE.FrontSide, depthWrite:false});
+    if(fine){ memb.map=SLAYER; memb.bumpMap=SLAYER; memb.bumpScale=.055;
+              memb.roughnessMap=SLAYER; }
+    var halo=fresnelMat(0xffb089, fine?3.4:3.8, fine?.42:.28);
+    var nuc=new THREE.MeshStandardMaterial({color:0x17566e, roughness:.45, metalness:.1,
+      emissive:0x2ea6d6, emissiveIntensity:fine?1.0:0.8, transparent:true, opacity:.85});
+    var seg=fine?72:16, k=r*0.88;
     var off=[[-k,k,0],[k,k,0],[-k,-k,0],[k,-k,0]];
     for(var i=0;i<4;i++){
       var c=new THREE.Group();
-      var sh=new THREE.Mesh(new THREE.SphereGeometry(r,seg,Math.round(seg*.7)),memb);
-      sh.renderOrder=1; c.add(sh);
-      c.add(new THREE.Mesh(new THREE.SphereGeometry(r*1.09,Math.max(10,seg>>1),10),rim));
-      var ring=new THREE.Mesh(new THREE.TorusGeometry(r*.46,r*.07,8,fine?40:14),nuc);
-      ring.rotation.x=(fine?0.42:0.5)+Math.random()*0.3; ring.rotation.y=(i%2?1:-1)*(0.3+Math.random()*0.25);
-      ring.renderOrder=2; c.add(ring);
+      var geo=new THREE.SphereGeometry(r,seg,Math.round(seg*.72));
+      lumpy(geo, r*(fine?.035:.05), i*2.1+0.7, i*1.3+2.2);
+      var sh=new THREE.Mesh(geo,memb); sh.renderOrder=2; c.add(sh);
+      var hg=new THREE.Mesh(new THREE.SphereGeometry(r*1.035,Math.max(16,seg>>1),14),halo);
+      hg.renderOrder=3; c.add(hg);
+      var ring=new THREE.Mesh(new THREE.TorusGeometry(r*.46,r*.085,10,fine?48:16),nuc);
+      ring.rotation.x=(fine?0.42:0.5)+Math.random()*0.3;
+      ring.rotation.y=(i%2?1:-1)*(0.3+Math.random()*0.25);
+      ring.renderOrder=1; c.add(ring);
       c.position.set(off[i][0],off[i][1],off[i][2]);
       g.add(c);
     }
+    // el septo de división, donde cada par se ha separado
+    var sepM=new THREE.MeshBasicMaterial({color:0xf0b48e,transparent:true,opacity:fine?.11:.06,
+      blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+    var sg=new THREE.TorusGeometry(r*Math.sqrt(1-0.88*0.88),r*.022,6,36);
+    [[0,k,0,'y'],[0,-k,0,'y'],[-k,0,0,'x'],[k,0,0,'x']].forEach(function(q){
+      var m=new THREE.Mesh(sg,sepM);
+      m.position.set(q[0],q[1],q[2]);
+      if(q[3]==='y') m.rotation.y=Math.PI/2; else m.rotation.x=Math.PI/2;
+      m.renderOrder=4; g.add(m);
+    });
     return g;
   }
 
   // ── el campo: colonias suspendidas en el medio ──
   var field=new THREE.Group(); scene.add(field);
-  var hero;
+  var hero, sparks=[];
   (function(){
-    for(var i=0;i<18;i++){
-      var r=.46+Math.random()*.30;
+    for(var i=0;i<26;i++){
+      var r=.40+Math.random()*.34;
       var t=mkTetrad(r,false);
-      var a=Math.random()*Math.PI*2, rad=8+Math.random()*12;
-      t.position.set(Math.cos(a)*rad, -2+(Math.random()-.5)*11, -10-Math.random()*16);
+      var a=Math.random()*Math.PI*2, rad=7+Math.random()*15;
+      t.position.set(Math.cos(a)*rad, -2+(Math.random()-.5)*12, -9-Math.random()*20);
       t.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);
       t.userData.sp=(Math.random()-.5)*0.25;
       field.add(t);
@@ -1579,30 +1651,46 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     hero=mkTetrad(1.45,true);
     hero.position.set(-3.1,-1.4,4.6); hero.rotation.set(.26,-.42,.08);
     hero.userData.sp=0.09; field.add(hero);
+
+    // sucesos de ionización sobre la superficie del primer plano
+    var sm=new THREE.MeshBasicMaterial({color:0xeaf6ff,transparent:true,opacity:0,
+      blending:THREE.AdditiveBlending,depthWrite:false});
+    var sgeo=new THREE.SphereGeometry(0.1,10,8);
+    for(var q=0;q<9;q++){
+      var sp=new THREE.Mesh(sgeo,sm.clone());
+      var th=Math.random()*Math.PI*2, ph=Math.acos(2*Math.random()-1), rr=1.5;
+      sp.position.set(
+        (q%2?1:-1)*1.28 + rr*Math.sin(ph)*Math.cos(th)*0.55,
+        (q<5?1:-1)*1.28 + rr*Math.sin(ph)*Math.sin(th)*0.55,
+        rr*Math.cos(ph)*0.75);
+      sp.userData.t0=Math.random()*6; sp.userData.gap=2.4+Math.random()*4;
+      hero.add(sp); sparks.push(sp);
+    }
   })();
 
   // ── las trazas de radiación que atraviesan el medio ──
-  var rays, rayDir=new THREE.Vector3(-0.34,-1,-0.18).normalize();
-  (function(){
-    var n=150, pos=new Float32Array(n*6), k=0;
+  var rays, raysHeavy, rayDir=new THREE.Vector3(-0.34,-1,-0.18).normalize();
+  function mkRays(n,minL,maxL,col,w,op){
+    var pos=new Float32Array(n*6),k=0;
     for(var i=0;i<n;i++){
-      var x=(Math.random()-.5)*46, y=(Math.random()-.5)*40, z=(Math.random()-.5)*46;
-      var len=1.6+Math.random()*4.2;
+      var x=(Math.random()-.5)*52, y=(Math.random()-.5)*44, z=(Math.random()-.5)*52;
+      var len=minL+Math.random()*(maxL-minL);
       pos[k++]=x; pos[k++]=y; pos[k++]=z;
       pos[k++]=x+rayDir.x*len; pos[k++]=y+rayDir.y*len; pos[k++]=z+rayDir.z*len;
     }
     var g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3));
-    rays=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xdcefff,transparent:true,
-      opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false}));
-    scene.add(rays);
-  })();
+    var o=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:col,transparent:true,
+      opacity:op,blending:THREE.AdditiveBlending,depthWrite:false,linewidth:w}));
+    scene.add(o); return o;
+  }
+  rays=mkRays(190,1.4,4.0,0xbcd8ff,1,.42);
+  raysHeavy=mkRays(16,6,13,0xffffff,2,.85);
 
   // ── el haz que entra desde arriba ──
   var beam=new THREE.Mesh(new THREE.ConeGeometry(17,42,28,1,true),
     new THREE.MeshBasicMaterial({color:0x8fb6d8,transparent:true,opacity:.045,
       blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
   beam.position.set(2,15,0); beam.rotation.z=0.14; scene.add(beam);
-
 
   var motes;
   (function(){
@@ -1618,32 +1706,19 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
   bact.scale.setScalar(1.5); scene.add(bact);
   var mnPoints, respShell;
   (function(){
-    var memb=new THREE.MeshPhysicalMaterial({color:0xe39878,roughness:.42,metalness:0,
-      transparent:true,opacity:.34,emissive:0x3a1a12,emissiveIntensity:.9,clearcoat:.7,
-      map:SLAYER,bumpMap:SLAYER,bumpScale:.014,side:THREE.FrontSide,depthWrite:false});
-    var rim=new THREE.MeshBasicMaterial({color:0xffb79b,transparent:true,opacity:.20,
-      blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.BackSide});
-    var off=[[-.52,.52,0],[.52,.52,0],[-.52,-.52,0],[.52,-.52,0]];
-    for(var i=0;i<4;i++){
-      var c=new THREE.Group();
-      c.add(new THREE.Mesh(new THREE.SphereGeometry(.55,30,22),memb));
-      c.add(new THREE.Mesh(new THREE.SphereGeometry(.60,24,16),rim));
-      var ring=new THREE.Mesh(new THREE.TorusGeometry(.30,.065,10,40),
-        new THREE.MeshBasicMaterial({color:0x8fd8f5,transparent:true,opacity:.8}));
-      ring.rotation.x=Math.random()*1.2-.6; ring.rotation.y=Math.random()*1.2-.6; c.add(ring);
-      c.position.set(off[i][0],off[i][1],off[i][2]); bact.add(c);
-    }
-    var n=260,pos=new Float32Array(n*3),k=0;
+    bact.add(mkTetrad(.55,true));
+    var k=.55*0.88, off=[[-k,k,0],[k,k,0],[-k,-k,0],[k,-k,0]];
+    var n=300,pos=new Float32Array(n*3),q=0;
     for(var j=0;j<n;j++){
-      var o=off[j%4],rr=.30+Math.random()*.22,th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1);
-      pos[k++]=o[0]+rr*Math.sin(ph)*Math.cos(th);
-      pos[k++]=o[1]+rr*Math.sin(ph)*Math.sin(th);
-      pos[k++]=o[2]+rr*Math.cos(ph);
+      var o=off[j%4],rr=.26+Math.random()*.24,th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1);
+      pos[q++]=o[0]+rr*Math.sin(ph)*Math.cos(th);
+      pos[q++]=o[1]+rr*Math.sin(ph)*Math.sin(th);
+      pos[q++]=o[2]+rr*Math.cos(ph);
     }
     var gg=new THREE.BufferGeometry(); gg.setAttribute('position',new THREE.BufferAttribute(pos,3));
     mnPoints=new THREE.Points(gg,new THREE.PointsMaterial({color:0x8dff9f,size:.075,transparent:true,
       opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false}));
-    bact.add(mnPoints);
+    mnPoints.renderOrder=5; bact.add(mnPoints);
     respShell=new THREE.Mesh(new THREE.SphereGeometry(1,28,20),
       new THREE.MeshBasicMaterial({color:0x55e06a,transparent:true,opacity:0,
         blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.BackSide}));
@@ -1734,7 +1809,7 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
   }
 
   var CAM=[
-    {p:[1.6,1.4,15.5],l:[-1.6,-1.4,2.4]}, {p:[-1.5,0.3,12.8],l:[-3.1,-1.2,4.6]},
+    {p:[1.0,1.2,13.2],l:[-2.2,-1.4,3.2]}, {p:[-1.5,0.3,12.8],l:[-3.1,-1.2,4.6]},
     {p:[0,-1.5,8.6],l:[0,-2,0]}, {p:[3.4,-0.9,7.0],l:[0,-2,0]},
     {p:[0,-1.8,7.8],l:[0,-2,0]}, {p:[0,-1.1,9.4],l:[0,-2,0]},
     {p:[0,-1.3,8.6],l:[0,-2,0]}, {p:[0,-1.4,13.5],l:[0,-2,0]}
@@ -1751,6 +1826,8 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     keyLight.intensity=(i<=1)?1.15:0.9;
     amb.intensity=(i<=1)?0.62:1.6;
     glowLight.color.setHex(i<=1?0xff9a74:0x4fc3f7);
+    fillLight.intensity=(i<=2)?0.75:0.0;
+    raysHeavy.visible=rays.visible;
     scene.fog.density=(i<=1)?0.058:0.0;
     tgtPos.fromArray(CAM[i].p); tgtLook.fromArray(CAM[i].l);
     if(i===0) showLabels([L.dr]);
@@ -1826,10 +1903,24 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     });
   }
 
+  var composer=null;
+  (function(){
+    if(!(THREE.EffectComposer&&THREE.RenderPass&&THREE.UnrealBloomPass&&THREE.ShaderPass
+         &&THREE.CopyShader&&THREE.LuminosityHighPassShader)) return;
+    try{
+      composer=new THREE.EffectComposer(renderer);
+      composer.addPass(new THREE.RenderPass(scene,camera));
+      var bl=new THREE.UnrealBloomPass(new THREE.Vector2(512,288),0.55,0.5,0.74);
+      composer.addPass(bl);
+      composer.bloom=bl;
+    }catch(e){ composer=null; }
+  })();
+
   function resize(){
     var w=cv.clientWidth||cv.parentNode.clientWidth,h=cv.clientHeight||420;
     if(!w||!h) return;
     renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
+    if(composer) composer.setSize(w,h);
   }
   window.addEventListener('resize',resize);
   var visible=true;
@@ -1859,13 +1950,21 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
       beam.material.opacity=.038+Math.sin(t0*0.7)*0.012;
     }
     if(rays.visible){
-      var a=rays.geometry.attributes.position, A=a.array, sp=dt*7.5;
-      for(var q=0;q<A.length;q+=3){
-        A[q]+=rayDir.x*sp; A[q+1]+=rayDir.y*sp; A[q+2]+=rayDir.z*sp;
-        if(A[q+1]<-22){ A[q]+= -rayDir.x*42; A[q+1]+= 42; A[q+2]+= -rayDir.z*42; }
+      [[rays,7.5],[raysHeavy,15]].forEach(function(pair){
+        var a=pair[0].geometry.attributes.position, A=a.array, sp=dt*pair[1];
+        for(var q=0;q<A.length;q+=3){
+          A[q]+=rayDir.x*sp; A[q+1]+=rayDir.y*sp; A[q+2]+=rayDir.z*sp;
+          if(A[q+1]<-24){ A[q]+= -rayDir.x*46; A[q+1]+= 46; A[q+2]+= -rayDir.z*46; }
+        }
+        a.needsUpdate=true;
+      });
+      rays.material.opacity=(step===0?.4:step===1?.62:.26)+Math.sin(t0*5.0)*0.05;
+      raysHeavy.material.opacity=(step<=1?.8:.35)*(0.6+0.4*Math.sin(t0*3.1));
+      for(var q2=0;q2<sparks.length;q2++){
+        var sk=sparks[q2], u=((t0+sk.userData.t0)%sk.userData.gap)/sk.userData.gap;
+        var f=u<0.06?(1-u/0.06):0;
+        sk.material.opacity=f*0.95; sk.scale.setScalar(1+f*3.2);
       }
-      a.needsUpdate=true;
-      rays.material.opacity=(step===0?.42:step===1?.72:.3)+Math.sin(t0*5.0)*0.06;
     }
 
     if(bact.visible){
@@ -1929,10 +2028,13 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
       o.el.classList.add('on');
     });
 
-    renderer.render(scene,camera);
+    if(composer){
+      composer.bloom.strength=(step<=2)?0.62:0.45;
+      composer.render();
+    } else renderer.render(scene,camera);
   }
   resize(); go(0);
-  if(reduce) renderer.render(scene,camera); else frame();
+  if(reduce){ if(composer) composer.render(); else renderer.render(scene,camera); } else frame();
   setTimeout(resize,80);
 })();
 </script>
