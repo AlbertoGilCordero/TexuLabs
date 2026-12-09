@@ -265,16 +265,26 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
         <circle cx="18"  cy="56"  r="16"/><circle cx="-4"  cy="30"  r="14"/>
         <circle cx="44"  cy="-48" r="14"/><circle cx="-48" cy="48"  r="14"/>
       </g>
-      <clipPath id="poolclip"><rect x="40" y="76" width="1120" height="420"/></clipPath>
-      <linearGradient id="waterCol" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%"   stop-color="#0e3b4e"/>
-        <stop offset="55%"  stop-color="#072532"/>
-        <stop offset="100%" stop-color="#04161f"/>
-      </linearGradient>
-      <linearGradient id="shaft" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%"   stop-color="#6fd8f7" stop-opacity=".30"/>
-        <stop offset="100%" stop-color="#6fd8f7" stop-opacity="0"/>
-      </linearGradient>
+      <pattern id="slayer" width="39" height="22.52" patternUnits="userSpaceOnUse">
+        <g fill="none" stroke="#ffd6bd" stroke-width="1.15" stroke-opacity=".55">
+          <path d="M22.75 11.26 L16.25 22.52 L3.25 22.52 L-3.25 11.26 L3.25 0 L16.25 0 Z"/>
+          <path d="M42.25 0 L35.75 11.26 L22.75 11.26 L16.25 0 L22.75 -11.26 L35.75 -11.26 Z"/>
+          <path d="M42.25 22.52 L35.75 33.78 L22.75 33.78 L16.25 22.52 L22.75 11.26 L35.75 11.26 Z"/>
+        </g>
+      </pattern>
+      <radialGradient id="cocco" cx="38%" cy="33%" r="68%">
+        <stop offset="0%"   stop-color="#ffc9ab" stop-opacity=".92"/>
+        <stop offset="45%"  stop-color="#e08a66" stop-opacity=".78"/>
+        <stop offset="82%"  stop-color="#8a3d28" stop-opacity=".82"/>
+        <stop offset="100%" stop-color="#3a1510" stop-opacity=".95"/>
+      </radialGradient>
+      <radialGradient id="dfield">
+        <stop offset="0%"   stop-color="#123040" stop-opacity=".55"/>
+        <stop offset="100%" stop-color="#040a0d" stop-opacity="0"/>
+      </radialGradient>
+      <filter id="defocus" x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur stdDeviation="7"/>
+      </filter>
       <linearGradient id="cardFill" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%"   stop-color="#55e06a" stop-opacity=".14"/>
         <stop offset="100%" stop-color="#55e06a" stop-opacity=".03"/>
@@ -512,45 +522,243 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
           <div class="s">The next challenge may expose a loss of functional reserve.</div></div>
       </div>
 
-      <!-- 05 : the pool -->
+      <!-- 05 : Deinococcus radiodurans -->
       <div class="beat" data-b="4">
-        <div class="artwrap"><svg viewBox="0 0 1200 560" role="img" aria-label="A deep water column with light shafts and a cluster of resilient microorganisms">
-          <rect x="40" y="76" width="1120" height="420" fill="url(#waterCol)"/>
-          <g class="caustics" clip-path="url(#poolclip)">
-            <path d="M40 96 q45 -16 90 0 t90 0 t90 0 t90 0 t90 0 t90 0 t90 0 t90 0 t90 0 t90 0 t90 0 t90 0 t90 0"/>
-            <path class="c2" d="M40 110 q60 12 120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0"/>
+        <div class="artwrap"><svg viewBox="0 0 1200 560" role="img" aria-label="A dark-field view of a Deinococcus radiodurans tetrad, its hexagonal S-layer and ring-shaped nucleoid, crossed by radiation tracks">
+          <rect x="0" y="0" width="1200" height="560" fill="#040a0d"/>
+          <ellipse cx="420" cy="280" rx="520" ry="320" fill="url(#dfield)"/>
+          <g class="tet far" transform="translate(944 150) scale(0.4)">
+            <g class="dcell" transform="translate(-82 -82)">
+              <circle class="dbody" r="86"/>
+              <circle class="dhex" r="86"/>
+              <circle class="drim" r="86"/>
+              <ellipse class="dnuc" rx="45" ry="17" transform="rotate(-22)"/>
+              <path class="dspec" d="M-52 -44 A68 68 0 0 1 -4 -70"/>
+            </g>
+            <g class="dcell" transform="translate(82 -82)">
+              <circle class="dbody" r="86"/>
+              <circle class="dhex" r="86"/>
+              <circle class="drim" r="86"/>
+              <ellipse class="dnuc" rx="45" ry="17" transform="rotate(16)"/>
+              <path class="dspec" d="M-52 -44 A68 68 0 0 1 -4 -70"/>
+            </g>
+            <g class="dcell" transform="translate(-82 82)">
+              <circle class="dbody" r="86"/>
+              <circle class="dhex" r="86"/>
+              <circle class="drim" r="86"/>
+              <ellipse class="dnuc" rx="45" ry="17" transform="rotate(8)"/>
+              <path class="dspec" d="M-52 -44 A68 68 0 0 1 -4 -70"/>
+            </g>
+            <g class="dcell" transform="translate(82 82)">
+              <circle class="dbody" r="86"/>
+              <circle class="dhex" r="86"/>
+              <circle class="drim" r="86"/>
+              <ellipse class="dnuc" rx="45" ry="17" transform="rotate(-12)"/>
+              <path class="dspec" d="M-52 -44 A68 68 0 0 1 -4 -70"/>
+            </g>
           </g>
-          <g class="shafts" clip-path="url(#poolclip)">
-            <path class="sh1" d="M250 96 L200 496 L330 496 L320 96 z" fill="url(#shaft)"/>
-            <path class="sh2" d="M570 96 L520 496 L656 496 L638 96 z" fill="url(#shaft)"/>
-            <path class="sh3" d="M900 96 L860 496 L992 496 L976 96 z" fill="url(#shaft)"/>
+          <g class="tet far" transform="translate(1072 392) scale(0.32)">
+            <g class="dcell" transform="translate(-82 -82)">
+              <circle class="dbody" r="86"/>
+              <circle class="dhex" r="86"/>
+              <circle class="drim" r="86"/>
+              <ellipse class="dnuc" rx="45" ry="17" transform="rotate(-22)"/>
+              <path class="dspec" d="M-52 -44 A68 68 0 0 1 -4 -70"/>
+            </g>
+            <g class="dcell" transform="translate(82 -82)">
+              <circle class="dbody" r="86"/>
+              <circle class="dhex" r="86"/>
+              <circle class="drim" r="86"/>
+              <ellipse class="dnuc" rx="45" ry="17" transform="rotate(16)"/>
+              <path class="dspec" d="M-52 -44 A68 68 0 0 1 -4 -70"/>
+            </g>
+            <g class="dcell" transform="translate(-82 82)">
+              <circle class="dbody" r="86"/>
+              <circle class="dhex" r="86"/>
+              <circle class="drim" r="86"/>
+              <ellipse class="dnuc" rx="45" ry="17" transform="rotate(8)"/>
+              <path class="dspec" d="M-52 -44 A68 68 0 0 1 -4 -70"/>
+            </g>
+            <g class="dcell" transform="translate(82 82)">
+              <circle class="dbody" r="86"/>
+              <circle class="dhex" r="86"/>
+              <circle class="drim" r="86"/>
+              <ellipse class="dnuc" rx="45" ry="17" transform="rotate(-12)"/>
+              <path class="dspec" d="M-52 -44 A68 68 0 0 1 -4 -70"/>
+            </g>
           </g>
-          <g class="racks">
-            <g class="rk" transform="translate(238 0)"><rect class="rbox" x="0" y="248" width="64" height="220"/>
-              <path class="rfin" d="M11 248 v220 M23 248 v220 M35 248 v220 M47 248 v220"/>
-              <rect class="rtop" x="0" y="248" width="64" height="7"/></g>
-            <g class="rk" transform="translate(320 0)"><rect class="rbox" x="0" y="248" width="64" height="220"/>
-              <path class="rfin" d="M11 248 v220 M23 248 v220 M35 248 v220 M47 248 v220"/>
-              <rect class="rtop" x="0" y="248" width="64" height="7"/></g>
-            <g class="rk" transform="translate(402 0)"><rect class="rbox" x="0" y="248" width="64" height="220"/>
-              <path class="rfin" d="M11 248 v220 M23 248 v220 M35 248 v220 M47 248 v220"/>
-              <rect class="rtop" x="0" y="248" width="64" height="7"/></g>
-            <g class="rk" transform="translate(484 0)"><rect class="rbox" x="0" y="248" width="64" height="220"/>
-              <path class="rfin" d="M11 248 v220 M23 248 v220 M35 248 v220 M47 248 v220"/>
-              <rect class="rtop" x="0" y="248" width="64" height="7"/></g>
+          <g class="tet far" transform="translate(772 474) scale(0.28)">
+            <g class="dcell" transform="translate(-82 -82)">
+              <circle class="dbody" r="86"/>
+              <circle class="dhex" r="86"/>
+              <circle class="drim" r="86"/>
+              <ellipse class="dnuc" rx="45" ry="17" transform="rotate(-22)"/>
+              <path class="dspec" d="M-52 -44 A68 68 0 0 1 -4 -70"/>
+            </g>
+            <g class="dcell" transform="translate(82 -82)">
+              <circle class="dbody" r="86"/>
+              <circle class="dhex" r="86"/>
+              <circle class="drim" r="86"/>
+              <ellipse class="dnuc" rx="45" ry="17" transform="rotate(16)"/>
+              <path class="dspec" d="M-52 -44 A68 68 0 0 1 -4 -70"/>
+            </g>
+            <g class="dcell" transform="translate(-82 82)">
+              <circle class="dbody" r="86"/>
+              <circle class="dhex" r="86"/>
+              <circle class="drim" r="86"/>
+              <ellipse class="dnuc" rx="45" ry="17" transform="rotate(8)"/>
+              <path class="dspec" d="M-52 -44 A68 68 0 0 1 -4 -70"/>
+            </g>
+            <g class="dcell" transform="translate(82 82)">
+              <circle class="dbody" r="86"/>
+              <circle class="dhex" r="86"/>
+              <circle class="drim" r="86"/>
+              <ellipse class="dnuc" rx="45" ry="17" transform="rotate(-12)"/>
+              <path class="dspec" d="M-52 -44 A68 68 0 0 1 -4 -70"/>
+            </g>
           </g>
-          <text class="lbl cyan" x="238" y="222">MICROBIAL RESILIENCE</text>
-          <g class="tetrad">
-            <g class="cellg grn" transform="translate(872 252) scale(.32)"><circle class="cbody" r="100"/>
-              <use href="#foam"/><circle class="crim" r="100"/></g>
-            <g class="cellg grn" transform="translate(936 252) scale(.32)"><circle class="cbody" r="100"/>
-              <use href="#foam"/><circle class="crim" r="100"/></g>
-            <g class="cellg grn" transform="translate(872 316) scale(.32)"><circle class="cbody" r="100"/>
-              <use href="#foam"/><circle class="crim" r="100"/></g>
-            <g class="cellg grn" transform="translate(936 316) scale(.32)"><circle class="cbody" r="100"/>
-              <use href="#foam"/><circle class="crim" r="100"/></g>
+          <g class="tet far" transform="translate(176 126) scale(0.26)">
+            <g class="dcell" transform="translate(-82 -82)">
+              <circle class="dbody" r="86"/>
+              <circle class="dhex" r="86"/>
+              <circle class="drim" r="86"/>
+              <ellipse class="dnuc" rx="45" ry="17" transform="rotate(-22)"/>
+              <path class="dspec" d="M-52 -44 A68 68 0 0 1 -4 -70"/>
+            </g>
+            <g class="dcell" transform="translate(82 -82)">
+              <circle class="dbody" r="86"/>
+              <circle class="dhex" r="86"/>
+              <circle class="drim" r="86"/>
+              <ellipse class="dnuc" rx="45" ry="17" transform="rotate(16)"/>
+              <path class="dspec" d="M-52 -44 A68 68 0 0 1 -4 -70"/>
+            </g>
+            <g class="dcell" transform="translate(-82 82)">
+              <circle class="dbody" r="86"/>
+              <circle class="dhex" r="86"/>
+              <circle class="drim" r="86"/>
+              <ellipse class="dnuc" rx="45" ry="17" transform="rotate(8)"/>
+              <path class="dspec" d="M-52 -44 A68 68 0 0 1 -4 -70"/>
+            </g>
+            <g class="dcell" transform="translate(82 82)">
+              <circle class="dbody" r="86"/>
+              <circle class="dhex" r="86"/>
+              <circle class="drim" r="86"/>
+              <ellipse class="dnuc" rx="45" ry="17" transform="rotate(-12)"/>
+              <path class="dspec" d="M-52 -44 A68 68 0 0 1 -4 -70"/>
+            </g>
           </g>
-          <text class="lbl green fade-up" x="904" y="388" text-anchor="middle">PROTEIN PROTECTION</text>
+          <g class="tet far" transform="translate(224 486) scale(0.3)">
+            <g class="dcell" transform="translate(-82 -82)">
+              <circle class="dbody" r="86"/>
+              <circle class="dhex" r="86"/>
+              <circle class="drim" r="86"/>
+              <ellipse class="dnuc" rx="45" ry="17" transform="rotate(-22)"/>
+              <path class="dspec" d="M-52 -44 A68 68 0 0 1 -4 -70"/>
+            </g>
+            <g class="dcell" transform="translate(82 -82)">
+              <circle class="dbody" r="86"/>
+              <circle class="dhex" r="86"/>
+              <circle class="drim" r="86"/>
+              <ellipse class="dnuc" rx="45" ry="17" transform="rotate(16)"/>
+              <path class="dspec" d="M-52 -44 A68 68 0 0 1 -4 -70"/>
+            </g>
+            <g class="dcell" transform="translate(-82 82)">
+              <circle class="dbody" r="86"/>
+              <circle class="dhex" r="86"/>
+              <circle class="drim" r="86"/>
+              <ellipse class="dnuc" rx="45" ry="17" transform="rotate(8)"/>
+              <path class="dspec" d="M-52 -44 A68 68 0 0 1 -4 -70"/>
+            </g>
+            <g class="dcell" transform="translate(82 82)">
+              <circle class="dbody" r="86"/>
+              <circle class="dhex" r="86"/>
+              <circle class="drim" r="86"/>
+              <ellipse class="dnuc" rx="45" ry="17" transform="rotate(-12)"/>
+              <path class="dspec" d="M-52 -44 A68 68 0 0 1 -4 -70"/>
+            </g>
+          </g>
+          <g class="tet far" transform="translate(1096 96) scale(0.22)">
+            <g class="dcell" transform="translate(-82 -82)">
+              <circle class="dbody" r="86"/>
+              <circle class="dhex" r="86"/>
+              <circle class="drim" r="86"/>
+              <ellipse class="dnuc" rx="45" ry="17" transform="rotate(-22)"/>
+              <path class="dspec" d="M-52 -44 A68 68 0 0 1 -4 -70"/>
+            </g>
+            <g class="dcell" transform="translate(82 -82)">
+              <circle class="dbody" r="86"/>
+              <circle class="dhex" r="86"/>
+              <circle class="drim" r="86"/>
+              <ellipse class="dnuc" rx="45" ry="17" transform="rotate(16)"/>
+              <path class="dspec" d="M-52 -44 A68 68 0 0 1 -4 -70"/>
+            </g>
+            <g class="dcell" transform="translate(-82 82)">
+              <circle class="dbody" r="86"/>
+              <circle class="dhex" r="86"/>
+              <circle class="drim" r="86"/>
+              <ellipse class="dnuc" rx="45" ry="17" transform="rotate(8)"/>
+              <path class="dspec" d="M-52 -44 A68 68 0 0 1 -4 -70"/>
+            </g>
+            <g class="dcell" transform="translate(82 82)">
+              <circle class="dbody" r="86"/>
+              <circle class="dhex" r="86"/>
+              <circle class="drim" r="86"/>
+              <ellipse class="dnuc" rx="45" ry="17" transform="rotate(-12)"/>
+              <path class="dspec" d="M-52 -44 A68 68 0 0 1 -4 -70"/>
+            </g>
+          </g>
+          <g class="rad">
+            <path d="M120 -40 L-16 500"/><path d="M300 -40 L164 500"/>
+            <path d="M470 -40 L334 500"/><path d="M640 -40 L504 500"/>
+            <path d="M812 -40 L676 500"/><path d="M980 -40 L844 500"/>
+            <path d="M1150 -40 L1014 500"/><path d="M1320 -40 L1184 500"/>
+          </g>
+          <g class="rad fast">
+            <path d="M210 -40 L74 500"/><path d="M556 -40 L420 500"/>
+            <path d="M900 -40 L764 500"/><path d="M1240 -40 L1104 500"/>
+          </g>
+          <g class="tet hero" transform="translate(400 280) scale(1.0)">
+            <g class="dcell" transform="translate(-82 -82)">
+              <circle class="dbody" r="86"/>
+              <circle class="dhex" r="86"/>
+              <circle class="drim" r="86"/>
+              <ellipse class="dnuc" rx="45" ry="17" transform="rotate(-22)"/>
+              <path class="dspec" d="M-52 -44 A68 68 0 0 1 -4 -70"/>
+            </g>
+            <g class="dcell" transform="translate(82 -82)">
+              <circle class="dbody" r="86"/>
+              <circle class="dhex" r="86"/>
+              <circle class="drim" r="86"/>
+              <ellipse class="dnuc" rx="45" ry="17" transform="rotate(16)"/>
+              <path class="dspec" d="M-52 -44 A68 68 0 0 1 -4 -70"/>
+            </g>
+            <g class="dcell" transform="translate(-82 82)">
+              <circle class="dbody" r="86"/>
+              <circle class="dhex" r="86"/>
+              <circle class="drim" r="86"/>
+              <ellipse class="dnuc" rx="45" ry="17" transform="rotate(8)"/>
+              <path class="dspec" d="M-52 -44 A68 68 0 0 1 -4 -70"/>
+            </g>
+            <g class="dcell" transform="translate(82 82)">
+              <circle class="dbody" r="86"/>
+              <circle class="dhex" r="86"/>
+              <circle class="drim" r="86"/>
+              <ellipse class="dnuc" rx="45" ry="17" transform="rotate(-12)"/>
+              <path class="dspec" d="M-52 -44 A68 68 0 0 1 -4 -70"/>
+            </g>
+          </g>
+          <g class="call">
+            <path class="ln" d="M566 196 L676 196"/>
+            <path class="ln" d="M520 364 L676 404"/>
+          </g>
+          <text class="lbl sp cyan" x="688" y="190">Deinococcus radiodurans</text>
+          <text class="sub" x="688" y="224">tetrad &#183; hexagonal S-layer &#183; ring-shaped nucleoid</text>
+          <text class="lbl green fade-up" x="688" y="410">PROTEIN PROTECTION</text>
+          <g class="sbar">
+            <path d="M84 506 h132"/>
+            <path d="M84 498 v16 M216 498 v16"/>
+            <text class="sb" x="150" y="488" text-anchor="middle">2 &#181;m</text>
+          </g>
         </svg><span class="aglow" aria-hidden="true"></span></div>
         <div class="cap"><span class="k">05</span>
           <div class="h">Life has tested the limits.</div>
@@ -1296,56 +1504,105 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
   renderer.setClearColor(0x040605,1);
   var scene=new THREE.Scene();
-  scene.fog=new THREE.FogExp2(0x04131a,0.0);
+  scene.fog=new THREE.FogExp2(0x060a0c,0.0);
   var camera=new THREE.PerspectiveCamera(48,16/9,0.1,600);
 
   var amb=new THREE.AmbientLight(0x4a5e6b,0.9); scene.add(amb);
   var keyLight=new THREE.DirectionalLight(0xbfe8ff,0.8); keyLight.position.set(6,14,8); scene.add(keyLight);
-  var glowLight=new THREE.PointLight(0x4fc3f7,2.2,90); glowLight.position.set(0,-6,0); scene.add(glowLight);
+  var glowLight=new THREE.PointLight(0xff9a74,2.2,90); glowLight.position.set(0,-4,3); scene.add(glowLight);
   var greenLight=new THREE.PointLight(0x7af08c,0.0,22); greenLight.position.set(1.5,1.5,5); scene.add(greenLight);
   var rimLight=new THREE.DirectionalLight(0x8fd8ff,0.0); rimLight.position.set(-5,2,-6); scene.add(rimLight);
 
   function M(c,o){ var m=new THREE.MeshStandardMaterial(c); if(o) for(var k in o) m[k]=o[k]; return m; }
 
-  var pool=new THREE.Group(); scene.add(pool);
-  var glowG=new THREE.Group(); scene.add(glowG);
+  // ── la capa S: el enrejado hexagonal de proteína que recubre la célula ──
+  function sLayerTex(){
+    var c=document.createElement('canvas'); c.width=c.height=256;
+    var x=c.getContext('2d');
+    x.fillStyle='#7d4132'; x.fillRect(0,0,256,256);
+    x.strokeStyle='#e4ab92'; x.lineWidth=2.2; x.globalAlpha=.85;
+    var R=15, h=Math.sqrt(3)/2*R;
+    for(var col=-1;col*R*1.5<280;col++) for(var row=-1;row*h*2<290;row++){
+      var cx=col*R*1.5, cy=row*h*2+(col%2?h:0);
+      x.beginPath();
+      for(var k=0;k<6;k++){
+        var a=Math.PI/3*k, qx=cx+R*0.94*Math.cos(a), qy=cy+R*0.94*Math.sin(a);
+        if(k) x.lineTo(qx,qy); else x.moveTo(qx,qy);
+      }
+      x.closePath(); x.stroke();
+    }
+    var t=new THREE.CanvasTexture(c);
+    t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(6,3);
+    return t;
+  }
+  var SLAYER=sLayerTex();
+
+  // ── una tétrada: cuatro cocos y su nucleoide toroidal ──
+  function mkTetrad(r, fine){
+    var g=new THREE.Group();
+    var memb=new THREE.MeshPhysicalMaterial({color:0xe39878, roughness:.42, metalness:0,
+      transparent:true, opacity:fine?.27:.55, emissive:0x3a1a12, emissiveIntensity:.9,
+      clearcoat:fine?.7:0, side:THREE.FrontSide, depthWrite:false});
+    if(fine){ memb.map=SLAYER; memb.bumpMap=SLAYER; memb.bumpScale=.016; }
+    var rim=new THREE.MeshBasicMaterial({color:0xffc0a2, transparent:true, opacity:.11,
+      blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.BackSide});
+    var nuc=new THREE.MeshBasicMaterial({color:0x8fdcf5, transparent:true, opacity:.5});
+    var seg=fine?28:12, k=r*0.96;
+    var off=[[-k,k,0],[k,k,0],[-k,-k,0],[k,-k,0]];
+    for(var i=0;i<4;i++){
+      var c=new THREE.Group();
+      var sh=new THREE.Mesh(new THREE.SphereGeometry(r,seg,Math.round(seg*.7)),memb);
+      sh.renderOrder=1; c.add(sh);
+      c.add(new THREE.Mesh(new THREE.SphereGeometry(r*1.09,Math.max(10,seg>>1),10),rim));
+      var ring=new THREE.Mesh(new THREE.TorusGeometry(r*.46,r*.07,8,fine?40:14),nuc);
+      ring.rotation.x=(fine?0.42:0.5)+Math.random()*0.3; ring.rotation.y=(i%2?1:-1)*(0.3+Math.random()*0.25);
+      ring.renderOrder=2; c.add(ring);
+      c.position.set(off[i][0],off[i][1],off[i][2]);
+      g.add(c);
+    }
+    return g;
+  }
+
+  // ── el campo: colonias suspendidas en el medio ──
+  var field=new THREE.Group(); scene.add(field);
+  var hero;
   (function(){
-    var rackMat=M({color:0x2a3138,roughness:.75,metalness:.55});
-    var topMat=M({color:0x151b20,roughness:.5,metalness:.7});
-    for(var x=-2;x<=2;x++) for(var z=-2;z<=2;z++){
-      var g=new THREE.Group();
-      var body=new THREE.Mesh(new THREE.BoxGeometry(2.4,16,2.4),rackMat); body.position.y=-8; g.add(body);
-      var top=new THREE.Mesh(new THREE.BoxGeometry(2.6,.35,2.6),topMat); top.position.y=.1; g.add(top);
-      var pins=new THREE.Mesh(new THREE.BoxGeometry(1.9,.08,1.9),M({color:0x0d1114,roughness:.9}));
-      pins.position.y=.3; g.add(pins);
-      g.position.set(x*3.1,0,z*3.1); pool.add(g);
+    for(var i=0;i<18;i++){
+      var r=.46+Math.random()*.30;
+      var t=mkTetrad(r,false);
+      var a=Math.random()*Math.PI*2, rad=8+Math.random()*12;
+      t.position.set(Math.cos(a)*rad, -2+(Math.random()-.5)*11, -10-Math.random()*16);
+      t.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);
+      t.userData.sp=(Math.random()-.5)*0.25;
+      field.add(t);
     }
-    for(var i=0;i<7;i++){
-      var p=new THREE.Mesh(new THREE.PlaneGeometry(26,26),
-        new THREE.MeshBasicMaterial({color:0x2fa8e0,transparent:true,opacity:.055,
-          blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
-      p.rotation.x=-Math.PI/2; p.position.y=-1.2-i*1.9; glowG.add(p);
-    }
-    var floor=new THREE.Mesh(new THREE.PlaneGeometry(60,60),M({color:0x0a1218,roughness:1}));
-    floor.rotation.x=-Math.PI/2; floor.position.y=-17; pool.add(floor);
+    hero=mkTetrad(1.45,true);
+    hero.position.set(-3.1,-1.4,4.6); hero.rotation.set(.26,-.42,.08);
+    hero.userData.sp=0.09; field.add(hero);
   })();
 
-  var water=new THREE.Mesh(new THREE.PlaneGeometry(90,90,48,48),
-    new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,
-      uniforms:{uT:{value:0},uO:{value:0.42}},
-      vertexShader:['uniform float uT; varying vec2 vU; varying float vH;',
-        'void main(){ vU=uv; vec3 p=position;',
-        ' float h=sin(p.x*0.6+uT*0.9)*0.12+cos(p.y*0.47-uT*0.7)*0.12+sin((p.x+p.y)*0.3+uT*1.3)*0.07;',
-        ' p.z+=h; vH=h;',
-        ' gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0); }'].join('\n'),
-      fragmentShader:['uniform float uT; uniform float uO; varying vec2 vU; varying float vH;',
-        'void main(){ vec2 q=vU*22.0;',
-        ' float c=sin(q.x+uT)*sin(q.y*1.3-uT*0.8)+sin((q.x+q.y)*0.7+uT*1.4);',
-        ' c=smoothstep(0.55,1.9,c);',
-        ' vec3 base=vec3(0.04,0.21,0.30);',
-        ' vec3 col=base+vec3(0.30,0.70,0.85)*c*0.55+vec3(0.1,0.35,0.5)*(vH+0.2);',
-        ' gl_FragColor=vec4(col,uO);}'].join('\n')}));
-  water.rotation.x=-Math.PI/2; water.position.y=2.2; scene.add(water);
+  // ── las trazas de radiación que atraviesan el medio ──
+  var rays, rayDir=new THREE.Vector3(-0.34,-1,-0.18).normalize();
+  (function(){
+    var n=150, pos=new Float32Array(n*6), k=0;
+    for(var i=0;i<n;i++){
+      var x=(Math.random()-.5)*46, y=(Math.random()-.5)*40, z=(Math.random()-.5)*46;
+      var len=1.6+Math.random()*4.2;
+      pos[k++]=x; pos[k++]=y; pos[k++]=z;
+      pos[k++]=x+rayDir.x*len; pos[k++]=y+rayDir.y*len; pos[k++]=z+rayDir.z*len;
+    }
+    var g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    rays=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xdcefff,transparent:true,
+      opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false}));
+    scene.add(rays);
+  })();
+
+  // ── el haz que entra desde arriba ──
+  var beam=new THREE.Mesh(new THREE.ConeGeometry(17,42,28,1,true),
+    new THREE.MeshBasicMaterial({color:0x8fb6d8,transparent:true,opacity:.045,
+      blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+  beam.position.set(2,15,0); beam.rotation.z=0.14; scene.add(beam);
+
 
   var motes;
   (function(){
@@ -1361,8 +1618,9 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
   bact.scale.setScalar(1.5); scene.add(bact);
   var mnPoints, respShell;
   (function(){
-    var memb=new THREE.MeshPhysicalMaterial({color:0xe8a48c,roughness:.3,metalness:0,
-      transparent:true,opacity:.30,emissive:0x2a1410,side:THREE.DoubleSide});
+    var memb=new THREE.MeshPhysicalMaterial({color:0xe39878,roughness:.42,metalness:0,
+      transparent:true,opacity:.34,emissive:0x3a1a12,emissiveIntensity:.9,clearcoat:.7,
+      map:SLAYER,bumpMap:SLAYER,bumpScale:.014,side:THREE.FrontSide,depthWrite:false});
     var rim=new THREE.MeshBasicMaterial({color:0xffb79b,transparent:true,opacity:.20,
       blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.BackSide});
     var off=[[-.52,.52,0],[.52,.52,0],[-.52,-.52,0],[.52,-.52,0]];
@@ -1458,6 +1716,9 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     var o={el:el,anchor:anchor,on:false}; labels.push(o); return o;
   }
   var L={
+    dr:mkLabel('<b><i>Deinococcus radiodurans</i></b> \u00b7 survives doses that sterilise almost anything',new THREE.Vector3(-3.1,2.6,4.6)),
+    sl:mkLabel('<b>S-layer</b> \u00b7 hexagonal protein lattice',new THREE.Vector3(-6.0,1.6,4.6)),
+    nu:mkLabel('<b>Toroidal nucleoid</b> \u00b7 the genome held in a ring',new THREE.Vector3(0.4,-3.0,4.6)),
     mn:mkLabel('<b>Metal-metabolite complexes</b> · keep proteins intact',new THREE.Vector3(-1.1,.9,.6)),
     ring:mkLabel('<b>Genome</b> · takes the same damage',new THREE.Vector3(1.15,-.85,.4)),
     wave:mkLabel('<b>Response</b> · ordered, then switches off',new THREE.Vector3(0,1.5,0)),
@@ -1473,7 +1734,7 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
   }
 
   var CAM=[
-    {p:[0,19,24],l:[0,-1,0]}, {p:[0,5.5,11],l:[0,-2,0]},
+    {p:[1.6,1.4,15.5],l:[-1.6,-1.4,2.4]}, {p:[-1.5,0.3,12.8],l:[-3.1,-1.2,4.6]},
     {p:[0,-1.5,8.6],l:[0,-2,0]}, {p:[3.4,-0.9,7.0],l:[0,-2,0]},
     {p:[0,-1.8,7.8],l:[0,-2,0]}, {p:[0,-1.1,9.4],l:[0,-2,0]},
     {p:[0,-1.3,8.6],l:[0,-2,0]}, {p:[0,-1.4,13.5],l:[0,-2,0]}
@@ -1483,15 +1744,18 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
   var orbit={x:0,y:0},drag=false,px=0,py=0;
 
   function setStage(i){
-    pool.visible=i<=1; glowG.visible=i<=2; water.visible=i<=1;
+    field.visible=i<=1; beam.visible=i<=1; rays.visible=i<=2;
     bact.visible=i>=2&&i<=4; cellG.visible=i>=5&&i<=6; apps.visible=i===7;
     greenLight.intensity=(i>=3&&i<=6)?0.6:0.0;
-    rimLight.intensity=(i>=2)?1.1:0.0;
-    keyLight.intensity=(i<=1)?0.8:0.9;
-    amb.intensity=(i<=1)?0.9:1.6;
-    scene.fog.density=(i<=1)?0.026:0.0;
+    rimLight.intensity=(i>=1)?1.1:0.0;
+    keyLight.intensity=(i<=1)?1.15:0.9;
+    amb.intensity=(i<=1)?0.62:1.6;
+    glowLight.color.setHex(i<=1?0xff9a74:0x4fc3f7);
+    scene.fog.density=(i<=1)?0.058:0.0;
     tgtPos.fromArray(CAM[i].p); tgtLook.fromArray(CAM[i].l);
-    if(i===3) showLabels([L.mn,L.ring,L.wave]);
+    if(i===0) showLabels([L.dr]);
+    else if(i===1) showLabels([L.dr,L.sl,L.nu]);
+    else if(i===3) showLabels([L.mn,L.ring,L.wave]);
     else if(i===5) showLabels([L.mito,L.arch]);
     else if(i===7) showLabels([L.a1,L.a2,L.a3]);
     else showLabels([]);
@@ -1586,11 +1850,23 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     camera.position.set(base.x*cy-base.z*sy, base.y+orbit.x*rr*0.5, base.x*sy+base.z*cy);
     camera.lookAt(camLook);
 
-    water.material.uniforms.uT.value=t0;
-    water.material.uniforms.uO.value=step<=1?.42:.18;
-    motes.material.opacity=(step>=1&&step<=4)?.55:0;
+    motes.material.opacity=(step<=4)?.5:0;
     motes.rotation.y=t0*0.012;
     glowLight.intensity=1.6+Math.sin(t0*1.3)*0.35;
+
+    if(field.visible){
+      field.children.forEach(function(o){ o.rotation.y+=dt*o.userData.sp; });
+      beam.material.opacity=.038+Math.sin(t0*0.7)*0.012;
+    }
+    if(rays.visible){
+      var a=rays.geometry.attributes.position, A=a.array, sp=dt*7.5;
+      for(var q=0;q<A.length;q+=3){
+        A[q]+=rayDir.x*sp; A[q+1]+=rayDir.y*sp; A[q+2]+=rayDir.z*sp;
+        if(A[q+1]<-22){ A[q]+= -rayDir.x*42; A[q+1]+= 42; A[q+2]+= -rayDir.z*42; }
+      }
+      a.needsUpdate=true;
+      rays.material.opacity=(step===0?.42:step===1?.72:.3)+Math.sin(t0*5.0)*0.06;
+    }
 
     if(bact.visible){
       bact.rotation.y+=dt*0.22;
@@ -1644,7 +1920,8 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     labels.forEach(function(o){
       if(!o.on){ o.el.classList.remove('on'); return; }
       var v=o.anchor.clone();
-      var host=(o===L.mito||o===L.arch)?cellG:(o===L.a1||o===L.a2||o===L.a3)?apps:bact;
+      var host=(o===L.mito||o===L.arch)?cellG:(o===L.a1||o===L.a2||o===L.a3)?apps:
+               (o===L.dr||o===L.sl||o===L.nu)?field:bact;
       host.localToWorld(v); v.project(camera);
       if(v.z>1){ o.el.classList.remove('on'); return; }
       o.el.style.left=((v.x*0.5+0.5)*cv.clientWidth)+'px';
@@ -1763,29 +2040,29 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
 .beat.on .xmark .x2{animation:strike .3s ease-out 1.15s both}
 @keyframes strike{from{stroke-dashoffset:130}to{stroke-dashoffset:0}}
 
-/* 05 : the pool */
-.caustics path{fill:none;stroke:#7fe3ff;stroke-width:3;opacity:.5;filter:url(#gl-m)}
-.caustics .c2{stroke:#bff2ff;stroke-width:1.6;opacity:.65;filter:none}
-.beat.on .caustics path:nth-child(1){animation:cau 13s linear infinite}
-.beat.on .caustics .c2{animation:cau2 9s linear infinite}
-@keyframes cau{from{transform:translateX(0)}to{transform:translateX(-180px)}}
-@keyframes cau2{from{transform:translateX(0)}to{transform:translateX(240px)}}
-.shafts path{opacity:.5}
-.beat.on .shafts .sh1{animation:shaft 6s ease-in-out infinite}
-.beat.on .shafts .sh2{animation:shaft 7.4s ease-in-out 1.1s infinite}
-.beat.on .shafts .sh3{animation:shaft 5.4s ease-in-out .5s infinite}
-@keyframes shaft{0%,100%{opacity:.26}50%{opacity:.8}}
-.rbox{fill:#0b2b39;stroke:#4fc3f7;stroke-width:2}
-.rfin{fill:none;stroke:#4fc3f7;stroke-width:1;stroke-opacity:.55}
-.rtop{fill:#9fe9ff;filter:url(#gl-m)}
-.beat.on .racks .rk:nth-child(1){animation:rk 4.6s ease-in-out infinite}
-.beat.on .racks .rk:nth-child(2){animation:rk 5.4s ease-in-out .5s infinite}
-.beat.on .racks .rk:nth-child(3){animation:rk 4.2s ease-in-out .9s infinite}
-.beat.on .racks .rk:nth-child(4){animation:rk 6s ease-in-out .2s infinite}
-@keyframes rk{0%,100%{opacity:.78}50%{opacity:1}}
-.tetrad{transform-box:view-box;transform-origin:904px 284px}
-.beat.on .tetrad{animation:tet 4.4s ease-in-out infinite}
-@keyframes tet{0%,100%{transform:scale(1);opacity:.92}50%{transform:scale(1.07);opacity:1}}
+/* 05 : Deinococcus radiodurans */
+.dbody{fill:url(#cocco)}
+.dhex{fill:url(#slayer);opacity:.5}
+.drim{fill:none;stroke:#ffd9c2;stroke-width:3;stroke-opacity:.9;filter:url(#gl-m)}
+.dnuc{fill:none;stroke:#8fe3ff;stroke-width:13;stroke-opacity:.6;filter:url(#gl-s)}
+.dspec{fill:none;stroke:#ffffff;stroke-width:9;stroke-opacity:.2;stroke-linecap:round}
+.tet.far{opacity:.3;filter:url(#defocus)}
+.tet{transform-box:fill-box;transform-origin:center}
+.beat.on .tet.hero{animation:tetspin 30s ease-in-out infinite alternate}
+@keyframes tetspin{from{rotate:-4deg}to{rotate:4deg}}
+.beat.on .tet.far:nth-of-type(odd){animation:drift2 14s ease-in-out infinite alternate}
+@keyframes drift2{from{translate:0 0}to{translate:0 14px}}
+.rad path{fill:none;stroke:#dcefff;stroke-width:1.6;stroke-opacity:.34;
+  stroke-dasharray:26 150}
+.rad.fast path{stroke:#ffffff;stroke-width:2.2;stroke-opacity:.5;stroke-dasharray:44 220}
+.beat.on .rad{animation:radfall 3.6s linear infinite}
+.beat.on .rad.fast{animation:radfall 1.9s linear infinite}
+@keyframes radfall{from{stroke-dashoffset:0}to{stroke-dashoffset:-176}}
+.call .ln{fill:none;stroke:#4fc3f7;stroke-width:1.4;stroke-opacity:.5}
+.lbl.sp{font-style:italic;letter-spacing:.04em;font-size:27px}
+.sub{font-family:var(--f-txt);font-size:16px;fill:#8d948c;letter-spacing:0}
+.sbar path{fill:none;stroke:#9aa39b;stroke-width:2;stroke-opacity:.7}
+.sbar .sb{font-family:var(--f-dis);font-size:15px;fill:#9aa39b;letter-spacing:.08em}
 
 /* 06 : the order */
 .sbox{fill:url(#cardFill);stroke:#55e06a;stroke-width:2.4;filter:url(#gl-m)}
