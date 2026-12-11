@@ -177,6 +177,18 @@ section{padding-block:clamp(4rem,9vw,7rem)}
 .panel .run{width:100%;margin-top:.6rem}
 .disc{font-size:.68rem;line-height:1.4;color:var(--ink-3);margin-top:.7rem;padding-top:.6rem;
   border-top:1px solid var(--line)}
+.disc.pin{position:sticky;top:-.85rem;z-index:2;margin:.1rem -.85rem .8rem;padding:.5rem .85rem;
+  border-top:0;border-bottom:1px solid var(--line);background:rgba(7,8,7,.97);
+  color:#e7d9a8;border-left:2px solid #c9b45a}
+.hyp3{border-radius:10px}
+.hyp3 button{font-size:.62rem;line-height:1.2;padding:.4rem .25rem}
+.hyp3 button+button{border-left:1px solid var(--line-2)}
+.hyp3 button[data-h="worse"].on{background:rgba(255,107,90,.12);color:#ff8f80}
+.hyp3 button[data-h="none"].on{background:rgba(220,230,225,.08);color:var(--ink)}
+.hyp3.off{opacity:.38;pointer-events:none}
+.panel{max-height:calc(100% - 5.4rem)}
+.panel .chips{margin-bottom:.65rem}
+.panel .toggle{margin-bottom:.65rem}
 
 /* cards */
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
@@ -535,6 +547,7 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
 
     <div class="panel" id="panel">
       <div class="pt">Test the idea, not a drug</div>
+      <p class="disc pin">A visual hypothesis, not a result. No experimental data or efficacy prediction.</p>
       <div class="t">Challenge</div>
       <div class="chips" id="chips">
         <button class="chip on" data-s="ox">Oxidative burst</button>
@@ -546,15 +559,20 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
         <button data-a="0">Reference</button>
         <button data-a="1" class="on">Hypothesised architecture</button>
       </div>
+      <div class="t">Hypothetical outcome</div>
+      <div class="toggle hyp3" id="hyp">
+        <button data-h="imp" class="on">Improved recovery</button>
+        <button data-h="none">No additional benefit</button>
+        <button data-h="worse">Impaired recovery</button>
+      </div>
       <div class="meter">
-        <div class="lbl"><span>Illustrative relative function</span><b id="fnv">100%</b></div>
+        <div class="lbl"><span>Illustrative relative function</span></div>
         <div class="bar"><i id="fnbar"></i></div>
       </div>
       <div class="tl" id="tl"><span>Challenge 1</span><span>Withdrawal &amp; recovery</span><span>Challenge 2</span><span>Recovery 2</span></div>
       <div class="oc"><span>State</span><b id="regv">Healthy</b></div>
       <div class="oc"><span>Outcome</span><b id="ocv">&mdash;</b></div>
-      <button class="cta run" id="run">Compare scenarios</button>
-      <p class="disc">A visual hypothesis, not a result. No experimental data or efficacy prediction.</p>
+      <button class="cta run" id="run">Run the scenario</button>
     </div>
 
     <div class="stage-ui">
@@ -3065,8 +3083,14 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     orbit.x=Math.max(-0.6,Math.min(0.6,orbit.x)); px=e.clientX; py=e.clientY;
   });
 
-  var sim={running:false,t:0,dur:9.0,stress:'ox',arch:1,fn:100,ph:-1};
-  var fnbar=document.getElementById('fnbar'),fnv=document.getElementById('fnv'),tlEl=document.getElementById('tl');
+  var sim={running:false,t:0,dur:9.0,stress:'ox',arch:1,hyp:'imp',fn:100,ph:-1};
+  var fnbar=document.getElementById('fnbar'),tlEl=document.getElementById('tl');
+  var hypEl=document.getElementById('hyp');
+  hypEl.addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    [].forEach.call(this.children,function(c){c.classList.remove('on');});
+    b.classList.add('on'); sim.hyp=b.dataset.h; resetSim();
+  });
   document.getElementById('chips').addEventListener('click',function(e){
     var b=e.target.closest('.chip'); if(!b) return;
     [].forEach.call(this.children,function(c){c.classList.remove('on');});
@@ -3075,23 +3099,25 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
   document.getElementById('arch').addEventListener('click',function(e){
     var b=e.target.closest('button'); if(!b) return;
     [].forEach.call(this.children,function(c){c.classList.remove('on');});
-    b.classList.add('on'); sim.arch=+b.dataset.a; resetSim();
+    b.classList.add('on'); sim.arch=+b.dataset.a;
+    hypEl.classList.toggle('off',!sim.arch); resetSim();
   });
   document.getElementById('run').onclick=function(){ sim.running=true; sim.t=0; };
   var ocv=document.getElementById('ocv');
+  // el resultado no sale de la animación: es la hipótesis que se ha elegido mostrar
   function showOutcome(){
-    var mine=curve(1), keep=sim.arch; sim.arch=0; var ref=curve(1); sim.arch=keep;
-    var dd=mine-ref;
-    ocv.textContent = dd>6 ? 'Better recovery' : dd<-6 ? 'Worse recovery' : 'Similar recovery';
-    ocv.className = dd>6 ? 'good' : dd<-6 ? 'bad' : '';
+    if(!sim.arch){ ocv.textContent='Reference'; ocv.className=''; return; }
+    var H={imp:['Improved recovery','good'],none:['No additional benefit',''],worse:['Impaired recovery','bad']}[sim.hyp];
+    ocv.textContent=H[0]+' (hypothetical)'; ocv.className=H[1];
   }
   function resetSim(){ sim.running=false; sim.t=0; sim.fn=100; paintSim(100,-1);
     if(ocv){ ocv.textContent='\u2014'; ocv.className=''; } }
   function curve(t){
-    var a=sim.arch,s=sim.stress;
+    var s=sim.stress, h=sim.arch?sim.hyp:'none';
+    var a=(h==='imp')?1:0;                                  // 'none' se comporta como la referencia
     var depth=s==='ox'?42:s==='met'?34:38;
-    var rec=a?(s==='met'?0.93:0.95):0.62;
-    var hit2=s==='rep'?(a?18:56):(a?14:44);
+    var rec=h==='imp'?(s==='met'?0.93:0.95):h==='worse'?0.46:0.62;
+    var hit2=s==='rep'?(h==='imp'?18:h==='worse'?60:56):(h==='imp'?14:h==='worse'?50:44);
     var f=100;
     if(t<0.18){ f=100-depth*(t/0.18); }
     else if(t<0.62){
@@ -3109,7 +3135,6 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
   function paintSim(f,phase){
     fnbar.style.width=f.toFixed(0)+'%';
     fnbar.style.background=f>78?'#55E06A':f>45?'#C9D86A':'#FF6B5A';
-    fnv.textContent=f.toFixed(0)+'%';
     if(regv){ var rg=region(f); regv.textContent=REGN[rg]; regv.className=rg===0?'good':REGC[rg]; }
     [].forEach.call(tlEl.children,function(c,i){c.classList.toggle('on',i===phase);});
   }
@@ -3244,8 +3269,10 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     if(cellG.visible){
       cellG.rotation.y=Math.sin(t0*0.12)*0.5;
       NEU.rotation.z=Math.sin(t0*0.21)*0.03;
+      var showM=(step===5)||(step===6&&sim.arch===1);
       motifs.forEach(function(mo){
-        if(!mo.visible||!mo.userData.to) return;
+        if(!mo.userData.to) return;
+        mo.visible=showM; if(!showM) return;
         mo.userData.k=Math.min(1,(mo.userData.k||0)+dt*0.55);
         var k=Math.max(0,mo.userData.k);
         mo.position.lerpVectors(mo.userData.from,mo.userData.to,k*k*(3-2*k));
