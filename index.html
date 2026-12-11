@@ -1196,13 +1196,37 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
       emissiveIntensity:(o.crisEm===undefined?.9:o.crisEm),side:THREE.DoubleSide,
       transparent:true,opacity:.96,envMapIntensity:env*.35});
     var cm=new THREE.InstancedMesh(cg,cMat,n), d=new THREE.Object3D();
+    // cada cresta guarda su forma sana y su forma alterada; el daño las mezcla
+    // una a una, así que un daño moderado altera sólo parte de ellas
+    var rs=(sd*7919+17)%233280;
+    function rr(){ rs=(rs*9301+49297)%233280; return rs/233280; }
+    var CR=[];
     for(var i=0;i<n;i++){
-      d.position.set(((i+.5)/n-.5)*L*.96,0,0);
-      d.rotation.set(Math.PI*2*((i*.37+sd*.11)%1), .24*Math.sin(i*1.7+sd), .2*Math.cos(i*2.3));
-      var s=.82+.18*Math.sin(i*2.1+sd);
-      d.scale.set(1,s,s*.96); d.updateMatrix(); cm.setMatrixAt(i,d.matrix);
+      var x0=((i+.5)/n-.5)*L*.96;
+      var b={x:x0, rx:Math.PI*2*((i*.37+sd*.11)%1), ry:.24*Math.sin(i*1.7+sd), rz:.2*Math.cos(i*2.3),
+             s:.82+.18*Math.sin(i*2.1+sd)};
+      var gone=rr()<0.26;                     // algunas se pierden, la mayoría sólo se desordena
+      var a={x:x0+(rr()-.5)*L*.08, rx:b.rx+(rr()-.5)*1.2, ry:b.ry+(rr()-.5)*1.1, rz:b.rz+(rr()-.5)*1.0,
+             s:b.s*(gone?0.06:0.42+rr()*0.38)};
+      CR.push({b:b,a:a,th:rr()*0.55});
     }
-    cm.instanceMatrix.needsUpdate=true; g.add(cm);
+    function place(dmg){
+      for(var i=0;i<n;i++){
+        var c=CR[i], k=Math.max(0,Math.min(1,(dmg-c.th)/0.42)), b=c.b, a=c.a;
+        d.position.set(b.x+(a.x-b.x)*k,0,0);
+        d.rotation.set(b.rx+(a.rx-b.rx)*k, b.ry+(a.ry-b.ry)*k, b.rz+(a.rz-b.rz)*k);
+        var s=b.s+(a.s-b.s)*k;
+        d.scale.set(1,s,s*.96); d.updateMatrix(); cm.setMatrixAt(i,d.matrix);
+      }
+      cm.instanceMatrix.needsUpdate=true;
+    }
+    place(0); g.add(cm);
+    var lastD=0;
+    g.userData.setDamage=function(dmg){
+      if(Math.abs(dmg-lastD)<0.004) return;
+      lastD=dmg; place(dmg);
+      cMat.opacity=0.96-0.22*dmg;
+    };
 
     // gránulos de la matriz
     (function(){
@@ -1446,10 +1470,11 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
         grp.position.set(Math.cos(th)*rr,Math.sin(th*1.3)*0.95,Math.sin(th)*rr*0.7);
         grp.rotation.set(Math.random()*0.8,th,Math.random()*1.0);
         grp.userData.base=grp.position.clone();
+        grp.userData.h=[0.55,1.0,0.72,0.9,0.62,0.84][i]; grp.userData.d=0;
         mitos.push(grp); hcell.add(grp);
       }
       var fg=new THREE.SphereGeometry(0.17,14,10);
-      for(var j=0;j<22;j++){
+      for(var j=0;j<6;j++){
         var f=new THREE.Mesh(fg,new THREE.MeshStandardMaterial({color:0x7b3a2c,roughness:.8,
           emissive:0x2a0e08,envMapIntensity:.4}));
         var t2=Math.random()*Math.PI*2, p2=Math.acos(2*Math.random()-1), r2=1.1+Math.random()*1.0;
@@ -1576,7 +1601,7 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
       x.fillStyle='#cfd6cd'; x.font=F(38); x.textAlign='center';
       x.fillText('FUNCTION IMPAIRED',c.width/2,c.height*0.84);
       x.fillStyle='#8d948c'; x.font=FT(26);
-      x.fillText('cristae lost · respiration down',c.width/2,c.height*0.94);
+      x.fillText('altered cristae · reduced respiration',c.width/2,c.height*0.94);
     });
     pFlat.position.set(5.4,0.45,0); pFlat.visible=false; sc.add(pFlat);
 
@@ -1593,7 +1618,7 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
       for(var i=1;i<4;i++){ var px=40+(c.width-80)*i/4;
         x.beginPath(); x.moveTo(px,104); x.lineTo(px,150); x.stroke(); }
       x.fillStyle='#8d948c'; x.font=FT(25);
-      x.fillText('damage absorbed · repair under way',40,200);
+      x.fillText('capacity to respond to additional demand',40,200);
     });
     pGauge.position.set(-5.6,0.3,0); pGauge.visible=false; sc.add(pGauge);
 
@@ -1737,8 +1762,8 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     var L={
       stress:mkL('<b>Cellular stress</b> · ionising radiation, oxidative stress, metabolic stress',hcell,new THREE.Vector3(-2.2,2.5,0)),
       mito1 :mkL('<b>Mitochondria</b> · cristae intact',hcell,new THREE.Vector3(1.9,1.5,1.1)),
-      mito2 :mkL('<b>Swollen</b> · cristae lost',hcell,new THREE.Vector3(1.9,1.5,1.1)),
-      mito3 :mkL('<b>Fragmented</b>',hcell,new THREE.Vector3(1.9,1.5,1.1)),
+      mito2 :mkL('<b>Swollen</b> · altered cristae',hcell,new THREE.Vector3(1.9,1.5,1.1)),
+      mito3 :mkL('<b>Partial recovery</b> · cristae reorganising between challenges',hcell,new THREE.Vector3(1.9,1.5,1.1)),
       dr    :mkL('<b><i>Deinococcus radiodurans</i></b> · tetrad, S-layer, compact nucleoids',dtet,new THREE.Vector3(0,2.9,0)),
       ph1   :mkL('<b>Extensive DNA fragmentation</b>',dtet,new THREE.Vector3(0,-2.25,0)),
       ph2   :mkL('<b>DNA repair and reassembly</b>',dtet,new THREE.Vector3(0,-2.25,0)),
@@ -1773,7 +1798,7 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
       rain.visible=(i===0||i===3||i===4); stressFX.visible=rain.visible;
       pTick.visible=i===1; pFlat.visible=i===2; pGauge.visible=i===3;
       frags.visible=i===3;
-      mitos.forEach(function(m){ m.visible=i<=2; });
+      mitos.forEach(function(m){ m.visible=i<=3; });
       mem.geometry = (i===3)?memBleb:memSmooth; memRim.geometry=mem.geometry;
       warm.intensity=(i===4)?1.6:0;
       sc.fog.density=(i===4)?0.03:0.012;
@@ -1853,13 +1878,17 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
         memRim.material.uniforms.uC.value.setHex(beat===3?0xff9d82:0x8ff0dd);
         nucMat.emissive.setHex(beat>=2?0x1a1012:0x0c1c26);
         mitos.forEach(function(m,i){
-          var sw=(beat===2);
-          m.scale.set(sw?0.62:1, sw?1.5:1, sw?1.5:1);
-          m.userData.mats.forEach(function(mt){
-            mt.emissiveIntensity=sw?0.18:0.62;
-          });
-          m.userData.cris.material.opacity=sw?0.10:0.95;
-          m.userData.inner.material.opacity=sw?0.46:0.26;
+          var h=m.userData.h, tgt=0;
+          // sana · bajo estrés: alteración parcial y desigual · recuperación progresiva, incompleta
+          if(beat===2) tgt=0.30+0.50*h;
+          else if(beat===3) tgt=Math.max(0.10+0.08*h,(0.14+0.62*(1-gaugeV))*h);
+          m.userData.d+=(tgt-m.userData.d)*Math.min(1,dt*2.2);
+          var dd=m.userData.d;
+          m.userData.setDamage(dd);
+          var sl=1-0.22*dd, sf=1+0.30*dd;
+          m.scale.set(sl,sf,sf);
+          m.userData.mats.forEach(function(mt){ mt.emissiveIntensity=0.62-0.40*dd; });
+          m.userData.inner.material.opacity=0.26+0.14*dd;
           m.position.copy(m.userData.base).multiplyScalar(1+0.035*Math.sin(T*1.3+i));
         });
         flashes.forEach(function(f,i){
@@ -2674,6 +2703,7 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
       m.quaternion.setFromUnitVectors(XA,tan.clone().normalize());
       m.userData.base=m.position.clone();
       m.userData.dir=tan.clone().normalize();
+      m.userData.h=0.68+0.32*((sd*0.618)%1);
       mitos.push(m); NEU.add(m);
     }
     (function(){
@@ -3274,8 +3304,10 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
             ? (f>70?0x10241a:f>45?0x14243a:0x101a2e)
             : (f>70?0x10241a:f>45?0x4a4a16:0x5a2018);
           m.userData.mats.forEach(function(mt){ mt.emissive.setHex(em); });
-          m.userData.cris.material.opacity=0.95-0.72*sw;
-          m.userData.inner.material.opacity=0.90-0.42*sw;
+          var dd=Math.min(0.82,sw*1.2)*m.userData.h;
+          if(sim.t>0.001) dd=Math.max(dd,0.10*m.userData.h);   // tras un reto, nunca vuelven intactas del todo
+          m.userData.setDamage(dd);
+          m.userData.inner.material.opacity=0.34+0.12*dd;
           var jit=rg>=2?(0.05*rg*Math.sin(t0*9+i*2)):0;
           m.position.copy(m.userData.base)
             .addScaledVector(m.userData.dir,0.10*Math.sin(t0*0.9+i*1.7)+jit);
