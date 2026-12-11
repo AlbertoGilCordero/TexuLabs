@@ -3141,7 +3141,9 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     b.classList.add('on'); sim.arch=+b.dataset.a;
     hypEl.classList.toggle('off',!sim.arch); resetSim();
   });
-  document.getElementById('run').onclick=function(){ sim.running=true; sim.t=0; };
+  document.getElementById('run').onclick=function(){ sim.running=true; sim.t=0;
+    var pn=document.getElementById('panel');
+    if(pn&&pn.scrollHeight>pn.clientHeight+4) pn.scrollTo({top:pn.scrollHeight,behavior:'smooth'}); };
   var ocv=document.getElementById('ocv');
   // el resultado no sale de la animación: es la hipótesis que se ha elegido mostrar
   function showOutcome(){
@@ -4131,4 +4133,11 @@ body > *:not(#bgfx){position:relative;z-index:1}
 .simph span{display:block;font-size:.66rem;color:#e7d9a8;margin-top:.15rem}
 .simph span:empty{display:none}
 @media(max-width:760px){.simph{display:none}}
+/* la franja inferior no debe tapar el panel: sólo sus controles reciben clics */
+.stage-ui{pointer-events:none}
+.stage-ui .steps-nav,.stage-ui button,.stage-ui a{pointer-events:auto}
+.panel{z-index:4}
+/* en pantallas bajas el panel se desplaza por dentro: el botón queda siempre a la vista */
+.panel .run{position:sticky;bottom:-.75rem;z-index:2;margin-bottom:-.15rem;
+  box-shadow:0 0 0 .55rem rgba(7,8,7,.97), 0 -1.2rem 1rem rgba(7,8,7,.9)}
 </style>
