@@ -1300,6 +1300,91 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     g.userData.segs=segs;
     return g;
   };
+
+  /* ======== morfología de un modelo neuronal derivado de iPSC ========
+     soma, dendritas que se ramifican y adelgazan, y un axón largo y fino,
+     sin mielina, con varicosidades, colaterales y conos de crecimiento */
+  window.__neuronMorph=function(o){
+    o=o||{};
+    var V=THREE.Vector3, sd=((o.seed||3)*7919+11)%233280;
+    function rnd(){ sd=(sd*9301+49297)%233280; return sd/233280; }
+    function perturb(d,a){
+      return d.clone().add(new V(rnd()-.5,rnd()-.5,(rnd()-.5)*.6).multiplyScalar(a)).normalize();
+    }
+    var segs=[], SR=o.soma||1.2, i, j;
+    function grow(p0,dir,len,r0,depth,first){
+      var n=first?6:5, pts=[p0.clone()], p=p0.clone(), d=dir.clone();
+      for(i=1;i<=n;i++){ d=perturb(d,.36); p=p.clone().addScaledVector(d,len/n); pts.push(p); }
+      var r1=Math.max(.022,r0*(first?.36:.5));
+      segs.push({pts:pts,r0:r0,r1:r1,ex:first?.55:1.1,kind:'dend',primary:!!first});
+      if(depth>0){
+        var td=pts[n].clone().sub(pts[n-1]).normalize();
+        var ax=new V().crossVectors(td,new V(rnd()-.5,rnd()-.5,rnd()-.5)).normalize();
+        var sp=.42+rnd()*.3, kids=[sp,-sp*(.8+rnd()*.4)], end=pts[n];
+        for(var k=0;k<2;k++){
+          grow(end,td.clone().applyAxisAngle(ax,kids[k]),len*(.6+rnd()*.18),r1,depth-1,false);
+        }
+      }
+    }
+    var DIRS=o.dirs||[[-.15,1,.1],[-1,.6,.25],[-1,-.4,-.3],[-.3,-1,.35],[.75,.8,-.3],[.3,-.1,1],[-.3,.25,-1]];
+    DIRS.forEach(function(dv,q){
+      var dir=new V(dv[0],dv[1],dv[2]).normalize();
+      grow(dir.clone().multiplyScalar(SR*.8),dir,q===0?2.2:1.5+rnd()*.6,q===0?.34:.29,q===0?3:2,true);
+    });
+    // segmento inicial del axón y el axón
+    var a0=new V(.62,-.78,.05).normalize(), ais=[a0.clone().multiplyScalar(SR*.78)], q0=ais[0].clone();
+    for(i=1;i<=3;i++){ q0=q0.clone().addScaledVector(a0,.26); ais.push(q0); }
+    segs.push({pts:ais,r0:.21,r1:.068,ex:.6,kind:'ais'});
+    var AL=o.axonLen||7, NA=16, ad=new V(1,-.22,0).normalize(), axp=[q0.clone()], pp=q0.clone();
+    for(i=1;i<=NA;i++){ ad=perturb(ad,.2); ad.y*=.85; ad.normalize(); pp=pp.clone().addScaledVector(ad,AL/NA); axp.push(pp); }
+    segs.push({pts:axp,r0:.068,r1:.052,ex:1,kind:'axon',main:true});
+    [.36,.62].forEach(function(t,k){
+      var ix=Math.round(t*NA), p=axp[ix], td=axp[ix+1].clone().sub(axp[ix-1]).normalize();
+      var cd=td.clone().applyAxisAngle(new V(0,0,1),(k?-1:1)*.9).normalize(), cp=[p.clone()], c=p.clone();
+      for(j=1;j<=4;j++){ cd=perturb(cd,.3); c=c.clone().addScaledVector(cd,.4); cp.push(c); }
+      segs.push({pts:cp,r0:.042,r1:.028,ex:1,kind:'axon'});
+    });
+    var end=axp[NA], edir=axp[NA].clone().sub(axp[NA-1]).normalize(), tips=[];
+    [-.8,-.25,.3,.85].forEach(function(a){
+      var cd=edir.clone().applyAxisAngle(new V(0,0,1),a).normalize(), tp=[end.clone()], c=end.clone();
+      for(j=1;j<=4;j++){ cd=perturb(cd,.3); c=c.clone().addScaledVector(cd,.3); tp.push(c); }
+      segs.push({pts:tp,r0:.042,r1:.03,ex:1,kind:'axon'});
+      tips.push({p:c.clone(),d:cd.clone()});
+    });
+    return {segs:segs,tips:tips,soma:SR};
+  };
+
+  window.__neuronMeshes=function(MO,mt){
+    var g=new THREE.Group(), dend=[], axc=null, all=[], X=new THREE.Vector3(1,0,0);
+    MO.segs.forEach(function(s){
+      var t=window.__tube(s.pts,s.r0,s.r1,s.main?110:(s.primary?26:16),s.r0>.15?14:9,s.ex);
+      g.add(new THREE.Mesh(t.geo,s.kind==='dend'?mt.dend:mt.axon));
+      all.push(t.curve);
+      if(s.kind==='dend') dend.push({c:t.curve,s:s});
+      if(s.main) axc=t.curve;
+    });
+    // varicosidades: los ensanchamientos del axón, donde se acumulan las mitocondrias
+    var vg=new THREE.SphereGeometry(.085,14,10), varis=[], n=Math.floor(axc.getLength()/.62);
+    for(var i=1;i<n;i++){
+      var u=i/n, v=new THREE.Mesh(vg,mt.vari);
+      v.position.copy(axc.getPointAt(u));
+      v.quaternion.setFromUnitVectors(X,axc.getTangentAt(u));
+      v.scale.set(1.55,1,1); g.add(v); varis.push(v);
+    }
+    // conos de crecimiento y sus filopodios
+    MO.tips.forEach(function(tp,k){
+      var c=new THREE.Mesh(new THREE.SphereGeometry(.15,16,10),mt.cone);
+      c.position.copy(tp.p); c.quaternion.setFromUnitVectors(X,tp.d);
+      c.scale.set(.8,1.3,.38); g.add(c);
+      for(var f=0;f<4;f++){
+        var a=(f-1.5)*.42, d=tp.d.clone().applyAxisAngle(new THREE.Vector3(0,0,1),a);
+        var e=tp.p.clone().addScaledVector(d,.32+.08*((f+k)%3));
+        var mid=tp.p.clone().lerp(e,.5).add(new THREE.Vector3(0,0,.03*(f-1.5)));
+        g.add(new THREE.Mesh(window.__tube([tp.p,mid,e],.014,.008,6,5,1).geo,mt.cone));
+      }
+    });
+    return {group:g,dend:dend,axon:axc,curves:all,varis:varis};
+  };
   /* ======== the story, in 3D ======== */
   (function(){
     var cv=document.getElementById('sscene');
@@ -1696,49 +1781,36 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
         p.position.set(rr*Math.sin(b)*Math.cos(a),rr*Math.cos(b)*1.2-0.2,rr*Math.sin(b)*Math.sin(a));
         p.scale.set(1,0.55,1); neuron.add(p);
       }
-      var nMat=new THREE.MeshStandardMaterial({color:0x2a8a56,roughness:.52,
-        emissive:0x0d2d1b,emissiveIntensity:.5,envMapIntensity:.85});
-      function branch(pts,r0,r1,seg){
-        var t=taperTube(pts,r0,r1,seg,10,1.25);
-        var m=new THREE.Mesh(t.geo,nMat); neuron.add(m); return t.curve;
-      }
-      // dendrita apical y su penacho
-      branch([[0,1.15,0],[0.18,2.3,0.15],[0.55,3.4,0.1],[0.95,4.6,-0.2]],0.24,0.07,34);
-      [[-0.45,5.4,-0.4],[0.25,5.7,0.1],[1.6,5.35,-0.5]].forEach(function(e){
-        branch([[0.95,4.6,-0.2],[0.95+(e[0]-0.95)*0.5,5.0,e[2]*0.5],e],0.075,0.03,14);
-      });
-      [[-1.5,3.2,0.3],[2.1,3.0,-0.3],[-1.2,4.2,-0.4]].forEach(function(e){
-        branch([[0.45,3.0,0.1],[(0.45+e[0])/2,3.1,e[2]*0.6],e],0.1,0.035,16);
-      });
-      // dendritas basales
-      [[-2.6,-1.6,0.6],[2.5,-1.5,-0.5],[-1.5,-2.6,-0.9],[1.4,-2.7,0.9],[-3.1,0.1,-0.6]].forEach(function(e,i){
-        branch([[e[0]*0.22,-0.85,e[2]*0.2],[e[0]*0.6,-1.5,e[2]*0.6],e],0.17,0.05,24);
-        branch([e,[e[0]*1.25,e[1]*1.2,e[2]*1.3],[e[0]*1.45,e[1]*1.38,e[2]*1.5]],0.05,0.02,10);
-      });
-      // axón mielinizado
-      var ax=taperTube([[0.5,-1.1,0],[2.4,-2.1,0.2],[4.6,-2.4,-0.2],[7.2,-1.9,0.3]],0.11,0.06,40,10,1.1);
-      neuron.add(new THREE.Mesh(ax.geo,new THREE.MeshStandardMaterial({color:0x246b47,
-        roughness:.6,emissive:0x0a2416,envMapIntensity:.6})));
-      var mg=new THREE.SphereGeometry(0.2,20,14);
-      for(var k2=0;k2<7;k2++){
-        var t0=0.12+0.78*k2/7, t1=t0+0.78/7*0.72, tm=(t0+t1)/2;
-        var P=ax.curve.getPoint(tm), T=ax.curve.getTangent(tm);
-        var A=ax.curve.getPoint(t0), B2=ax.curve.getPoint(t1);
-        var L=A.distanceTo(B2);
-        var m2=new THREE.Mesh(mg,new THREE.MeshStandardMaterial({color:0x3f9e6e,
-          roughness:.45,emissive:0x12331f,emissiveIntensity:.8,envMapIntensity:.9}));
-        m2.position.copy(P);
-        m2.scale.set(L/0.4,0.95,0.95);
-        m2.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),T.clone().normalize());
-        neuron.add(m2); myels.push(m2);
-      }
-      [[8.1,-1.3,0.7],[8.3,-2.0,0.1],[8.0,-2.6,-0.5]].forEach(function(e){
-        branch([[7.2,-1.9,0.3],[7.7,(e[1]-1.9)/2,(e[2]+0.3)/2],e],0.05,0.025,10);
-        var b3=new THREE.Mesh(new THREE.SphereGeometry(0.13,14,10),
-          new THREE.MeshBasicMaterial({color:0x8dff9f,transparent:true,opacity:.8,
-            blending:THREE.AdditiveBlending,depthWrite:false}));
-        b3.position.set(e[0],e[1],e[2]); neuron.add(b3);
-      });
+      var nMat=new THREE.MeshStandardMaterial({color:0x2a8a56,roughness:.5,
+        emissive:0x0d2d1b,emissiveIntensity:.28,envMapIntensity:.6,
+        transparent:true,opacity:.5,depthWrite:false});
+      // dendritas que se ramifican y un axón largo y fino, sin mielina:
+      // así es el modelo experimental, neuronas humanas derivadas de iPSC
+      var MO=window.__neuronMorph({seed:11,soma:1.25,axonLen:7.2});
+      var vMat=new THREE.MeshStandardMaterial({color:0x3f9e6e,roughness:.45,
+        emissive:0x12331f,emissiveIntensity:.7,envMapIntensity:.9});
+      var BL=window.__neuronMeshes(MO,{dend:nMat,axon:nMat,vari:vMat,cone:nMat});
+      neuron.add(BL.group);
+      BL.varis.forEach(function(v){ v.material=vMat.clone(); myels.push(v); });
+      neuron.userData.axLab=BL.axon.getPointAt(0.6).clone().add(new THREE.Vector3(0,-0.8,0));
+      // mitocondrias en el soma y a lo largo de las prolongaciones
+      (function(){
+        var X=new THREE.Vector3(1,0,0), sd=40;
+        function put(pos,tan,len,rad){
+          var m=window.__mkMito({len:len,rad:rad,tex:TX,seed:sd++,env:.6,
+            col:0x4fae7c,inner:0x1d3b2b,cc:0x1f5a3e,em:0x0e2418,ce:0x0c2a1c,
+            outOp:.26,outEm:.15,inOp:.32,crisEm:.16,cristae:Math.max(8,Math.round(len/rad*3))});
+          m.position.copy(pos); m.quaternion.setFromUnitVectors(X,tan.clone().normalize());
+          neuron.add(m);
+        }
+        for(var q=0;q<4;q++){
+          var th=q*1.7+0.6, ph=Math.acos(2*((q+.5)/4)-1), rr=0.78;
+          put(new THREE.Vector3(rr*Math.sin(ph)*Math.cos(th),rr*Math.cos(ph),rr*Math.sin(ph)*Math.sin(th)*.8),
+              new THREE.Vector3(Math.cos(th*1.6),.3*Math.sin(q),Math.sin(th*1.6)),0.7,0.15);
+        }
+        BL.dend.forEach(function(e){ if(e.s.primary) put(e.c.getPoint(.45),e.c.getTangent(.45),0.6,0.085); });
+        BL.varis.forEach(function(v,k){ if(k%2===0) put(v.position,X.clone().applyQuaternion(v.quaternion),0.26,0.05); });
+      })();
       // la arquitectura, acoplada
       var ring=new THREE.Mesh(new THREE.TorusGeometry(1.95,0.018,8,96),
         new THREE.MeshBasicMaterial({color:0x55e06a,transparent:true,opacity:.5}));
@@ -1769,8 +1841,8 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
       ph2   :mkL('<b>DNA repair and reassembly</b>',dtet,new THREE.Vector3(0,-2.25,0)),
       ph3   :mkL('<b>Genome integrity restored</b>',dtet,new THREE.Vector3(0,-2.25,0)),
       prot  :mkL('<b>Protected proteins</b> · the repair machinery stays functional',dtet,new THREE.Vector3(0,-3.2,0)),
-      nrn   :mkL('<b>Human neuronal cell</b> · pyramidal',neuron,new THREE.Vector3(2.4,2.5,0)),
-      ax    :mkL('<b>Myelinated axon</b>',neuron,new THREE.Vector3(5.4,-2.2,0)),
+      nrn   :mkL('<b>Human iPSC-derived neuronal model</b>',neuron,new THREE.Vector3(0.2,3.6,0)),
+      ax    :mkL('<b>Axon</b>',neuron,neuron.userData.axLab),
       tl    :mkL('TIME',holos,new THREE.Vector3(-4.8,-2.75,0))
     };
     function showL(list){
@@ -1947,7 +2019,7 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
         neuron.userData.ring.rotation.z+=dt*0.25;
         myels.forEach(function(m,i){
           var u4=((T*0.9+1-i*0.09)%1);
-          m.material.emissiveIntensity=0.7+ (u4<0.08? (1-u4/0.08)*2.4 : 0);
+          m.material.emissiveIntensity=0.6+ (u4<0.08? (1-u4/0.08)*1.8 : 0);
         });
       }
 
@@ -2525,7 +2597,7 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
   var cellG=new THREE.Group(); cellG.position.set(0,-2,0); cellG.visible=false; scene.add(cellG);
   var mitos=[],motifs=[],damage,cellMem,cellNuc,procMat,NEU;
   (function(){
-    NEU=new THREE.Group(); NEU.position.set(0.2,-0.5,0); NEU.scale.setScalar(0.92);
+    NEU=new THREE.Group(); NEU.position.set(-1.9,0.35,0); NEU.scale.setScalar(0.74);
     cellG.add(NEU);
 
     /* ---- membranas: el soma y las prolongaciones responden juntas ---- */
@@ -2538,15 +2610,15 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
       depthWrite:false,map:TEX.bil,normalMap:TEX.bilN,
       normalScale:new THREE.Vector2(.55,.55),emissive:0x0c2630,emissiveIntensity:.45});
 
-    /* ---- el soma piramidal ---- */
-    var sg=new THREE.SphereGeometry(1.35,96,64);
+    /* ---- el soma: ovoide, con los arranques de las dendritas ---- */
+    var sg=new THREE.SphereGeometry(1.2,96,64);
     (function(geo){
       var a=geo.attributes.position, v=new THREE.Vector3();
       for(var q=0;q<a.count;q++){
         v.fromBufferAttribute(a,q);
-        var yy=v.y/1.35, up=Math.max(0,yy), dn=Math.max(0,-yy);
-        var k=(1-0.80*Math.pow(up,1.25))*(1+0.14*dn);
-        v.x*=k; v.z*=k*0.90; v.y*=1.30;
+        var yy=v.y/1.2, up=Math.max(0,yy);
+        var k=(1-0.30*Math.pow(up,1.4));
+        v.x*=k*1.06; v.z*=k*0.88; v.y*=1.10;
         v.multiplyScalar(1+0.03*Math.sin(v.x*3.1+v.y*2.3)*Math.cos(v.z*2.7));
         a.setXYZ(q,v.x,v.y,v.z);
       }
@@ -2605,95 +2677,40 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
         transparent:true,opacity:.45,depthWrite:false})));
     })();
 
-    /* ---- dendritas y axón ---- */
-    var procs=[], spn=[], sObj=new THREE.Object3D(), sSeed=1;
-    function rnd(){ sSeed=(sSeed*16807)%2147483647; return sSeed/2147483647; }
-    function proc(pts,r0,r1,seg,rad,sp){
-      var t=window.__tube(pts,r0,r1,seg||30,rad||14,1.3);
-      NEU.add(new THREE.Mesh(t.geo,procMat)); procs.push(t.curve);
-      if(sp){                                   // espinas: sólo en dendritas
-        var fr=t.curve.computeFrenetFrames(sp,false);
-        for(var q=0;q<sp;q++){
-          var u=Math.min(0.995,(q+0.25+rnd()*0.5)/sp), P=t.curve.getPoint(u);
-          var rr=r0+(r1-r0)*Math.pow(u,1.3);
-          var a=rnd()*Math.PI*2, N=fr.normals[Math.min(q,sp-1)], B=fr.binormals[Math.min(q,sp-1)];
+    /* ---- dendritas y axón: un modelo neuronal derivado de iPSC, sin mielina ---- */
+    var MORPH=window.__neuronMorph({seed:5,soma:1.2,axonLen:7.0});
+    var BLT=window.__neuronMeshes(MORPH,{dend:procMat,axon:procMat,vari:procMat,cone:procMat});
+    NEU.add(BLT.group);
+    var procs=BLT.curves;
+    NEU.userData.axLab=BLT.axon.getPointAt(0.62).clone()
+      .multiplyScalar(NEU.scale.x).add(NEU.position).add(new THREE.Vector3(0,-0.85,0));
+    NEU.userData.neuLab=new THREE.Vector3(0,3.4,0).multiplyScalar(NEU.scale.x).add(NEU.position);
+
+    /* ---- espinas: pocas, en las ramas finas ---- */
+    (function(){
+      var spn=[], o=new THREE.Object3D(), sS=7;
+      function rnd(){ sS=(sS*16807)%2147483647; return sS/2147483647; }
+      BLT.dend.forEach(function(e){
+        if(e.s.primary) return;
+        var n=7, fr=e.c.computeFrenetFrames(n,false);
+        for(var q=0;q<n;q++){
+          var u=Math.min(.97,(q+.3+rnd()*.4)/n), P=e.c.getPoint(u);
+          var rr=e.s.r0+(e.s.r1-e.s.r0)*Math.pow(u,e.s.ex);
+          var a=rnd()*6.283, N=fr.normals[q], B=fr.binormals[q];
           var v=new THREE.Vector3(N.x*Math.cos(a)+B.x*Math.sin(a),
                                   N.y*Math.cos(a)+B.y*Math.sin(a),
                                   N.z*Math.cos(a)+B.z*Math.sin(a));
-          sObj.position.copy(P).addScaledVector(v,rr*0.95);
-          sObj.scale.setScalar(0.5+rnd()*0.55);
-          sObj.updateMatrix(); spn.push(sObj.matrix.clone());
+          o.position.copy(P).addScaledVector(v,rr*.95); o.scale.setScalar(.5+rnd()*.5);
+          o.updateMatrix(); spn.push(o.matrix.clone());
         }
-      }
-      return t.curve;
-    }
-    // dendrita apical y su penacho
-    var ap=proc([[0,1.15,0],[0.10,1.95,-0.14],[-0.06,2.75,-0.06],[0.12,3.55,0.08]],
-                0.30,0.115,34,16,30);
-    proc([[0.12,3.55,0.08],[0.46,4.05,0.26],[0.82,4.42,0.52]],0.105,0.045,18,10,10);
-    proc([[0.12,3.55,0.08],[-0.22,4.10,0.18],[-0.52,4.55,0.02]],0.105,0.045,18,10,10);
-    proc([[0.12,3.55,0.08],[0.06,4.18,-0.32],[0.18,4.62,-0.68]],0.095,0.04,16,10,9);
-    // oblicuas que salen de la apical
-    proc([[0.06,1.95,-0.10],[0.80,2.20,0.24],[1.42,2.30,0.46]],0.11,0.045,20,10,14);
-    proc([[-0.02,2.60,-0.08],[-0.78,2.86,0.18],[-1.34,3.02,0.10]],0.11,0.045,20,10,14);
-    proc([[0.06,3.12,0.00],[0.70,3.40,-0.30],[1.18,3.58,-0.56]],0.10,0.04,18,10,13);
-    // dendritas basales
-    var BAS=[[ 1.0,-0.35, 0.5],[-1.0,-0.30, 0.6],[ 0.55,-0.75,-0.95],
-             [-0.70,-0.70,-0.80],[ 1.05,-0.55,-0.20]];
-    BAS.forEach(function(b,q){
-      var e=[b[0]*2.6,b[1]*2.9-0.5,b[2]*2.5];
-      var c=proc([[b[0]*0.55,b[1]*0.95,b[2]*0.55],
-                  [b[0]*1.6,b[1]*1.9-0.2,b[2]*1.5],e],0.22,0.075,26,14,22);
-      var f=[e[0]+(q%2?0.75:-0.70),e[1]-0.62,e[2]+(q%2?-0.55:0.60)];
-      proc([e,[(e[0]+f[0])/2,(e[1]+f[1])/2+0.1,(e[2]+f[2])/2],f],0.072,0.03,16,10,10);
-    });
-    // cono axónico y axón
-    var hill=new THREE.Mesh(new THREE.ConeGeometry(0.30,0.52,26,1,true),procMat);
-    hill.position.set(-0.52,-1.12,0.18);
-    hill.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),
-      new THREE.Vector3(-0.52,-1.12,0.18).normalize());
-    NEU.add(hill);
-    var ax=proc([[-0.55,-1.30,0.20],[-1.70,-1.85,0.42],[-3.00,-2.15,0.20],
-                 [-4.30,-2.30,-0.15],[-5.20,-2.10,-0.45]],0.135,0.085,52,14);
-    // mielina en tramos, con nodos de Ranvier entre ellos
-    (function(){
-      var myMat=M({color:0x55736c,roughness:.52,metalness:0,transparent:true,
-        opacity:.42,emissive:0x0e1f1c,emissiveIntensity:.08,envMapIntensity:.22,
-        side:THREE.DoubleSide,depthWrite:false});
-      var SEG=[[0.14,0.30],[0.34,0.50],[0.54,0.70],[0.74,0.90]];
-      SEG.forEach(function(w,q){
-        var a=ax.getPoint(w[0]), b=ax.getPoint(w[1]);
-        var len=a.distanceTo(b), mid=a.clone().add(b).multiplyScalar(0.5);
-        var m=new THREE.Mesh(window.__capsule(0.21,len/2*0.92,.03,26,q),myMat);
-        m.position.copy(mid);
-        m.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),
-          b.clone().sub(a).normalize());
-        NEU.add(m);
       });
-    })();
-    // botones terminales
-    (function(){
-      var e=ax.getPoint(1), bm=M({color:0x7fc9b4,roughness:.5,emissive:0x1b4a3e,
-        emissiveIntensity:.6,envMapIntensity:.7,transparent:true,opacity:.75});
-      var ends=[[-0.55,0.42,0.30],[-0.60,-0.30,-0.35],[-0.30,0.05,0.55]];
-      ends.forEach(function(o,q){
-        var f=[e.x+o[0],e.y+o[1],e.z+o[2]];
-        proc([[e.x,e.y,e.z],[e.x+o[0]*0.55,e.y+o[1]*0.6,e.z+o[2]*0.6],f],0.07,0.05,12,10);
-        var b3=new THREE.Mesh(new THREE.SphereGeometry(0.115,20,14),bm);
-        b3.position.set(f[0],f[1],f[2]); NEU.add(b3);
-      });
-    })();
-
-    /* ---- espinas dendríticas: donde llegan los contactos ---- */
-    (function(){
-      if(!spn.length) return;
-      var sm=new THREE.InstancedMesh(new THREE.SphereGeometry(0.034,10,8),procMat,spn.length);
+      var sm=new THREE.InstancedMesh(new THREE.SphereGeometry(.03,8,6),procMat,spn.length);
       for(var q=0;q<spn.length;q++) sm.setMatrixAt(q,spn[q]);
       sm.instanceMatrix.needsUpdate=true; NEU.add(sm);
     })();
 
-    /* ---- mitocondrias: en el soma y repartidas por las prolongaciones ---- */
-    var UP=new THREE.Vector3(0,1,0), XA=new THREE.Vector3(1,0,0);
+    /* ---- mitocondrias: en el soma, en las dendritas y en el axón ---- */
+    var XA=new THREE.Vector3(1,0,0);
     function putMito(pos,tan,len,rad,sd){
       var m=window.__mkMito({len:len,rad:rad,tex:TEX,seed:sd,env:.25,
         col:0x4f9c86,inner:0x1d3b33,cc:0x16493c,em:0x0e2018,ce:0x0a241e,
@@ -2708,24 +2725,20 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     }
     (function(){
       var sd=0;
-      // cuatro en el soma
-      for(var q=0;q<4;q++){
-        var th=q*1.9+0.4, ph=Math.acos(2*((q+0.5)/4)-1), rr=0.88+0.18*Math.sin(q*2.3);
-        var pv=new THREE.Vector3(rr*Math.sin(ph)*Math.cos(th),rr*Math.cos(ph)*1.15,
-                                 rr*Math.sin(ph)*Math.sin(th));
+      for(var q=0;q<4;q++){                                   // en el soma
+        var th=q*1.9+0.4, ph=Math.acos(2*((q+0.5)/4)-1), rr=0.74+0.12*Math.sin(q*2.3);
+        var pv=new THREE.Vector3(rr*Math.sin(ph)*Math.cos(th),rr*Math.cos(ph)*1.05,
+                                 rr*Math.sin(ph)*Math.sin(th)*0.85);
         var tv=new THREE.Vector3(Math.cos(th*1.7),Math.sin(q*1.1)*0.5,Math.sin(th*1.7));
-        putMito(pv,tv,0.86,0.168,sd++);
+        putMito(pv,tv,0.72,0.15,sd++);
       }
-      // el resto viaja por dendritas y axón, orientadas con la prolongación
-      // 0 apical · 1-3 penacho · 4-6 oblicuas · 7,9,11,13,15 basales · 17 axón
-      var PL=[[0,0.34],[0,0.74],[4,0.46],[6,0.44],
-              [7,0.42],[9,0.46],[11,0.40],[13,0.48],
-              [17,0.20],[17,0.44],[17,0.66],[17,0.88]];
-      PL.forEach(function(w){
-        var c=procs[Math.min(w[0],procs.length-1)];
-        var pv=c.getPoint(w[1]), tv=c.getTangent(w[1]);
-        var isAx=(w[0]===17);
-        putMito(pv,tv,isAx?0.66:0.78,isAx?0.092:0.112,sd++);
+      BLT.dend.forEach(function(e){                           // en cada dendrita primaria
+        if(!e.s.primary) return;
+        putMito(e.c.getPoint(.45),e.c.getTangent(.45),0.6,0.085,sd++);
+      });
+      BLT.varis.forEach(function(v,k){                        // en las varicosidades del axón
+        if(k%2) return;
+        putMito(v.position,XA.clone().applyQuaternion(v.quaternion),0.26,0.05,sd++);
       });
     })();
 
@@ -2984,9 +2997,9 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     mn:mkLabel('<b>Metal-metabolite complexes</b> · help protect proteins from oxidative damage',new THREE.Vector3(-1.1,.9,.6)),
     ring:mkLabel('<b>DNA damage can still occur</b>',new THREE.Vector3(1.15,-.85,.4)),
     wave:mkLabel('<b>Coordinated protection and repair responses</b>',new THREE.Vector3(0,1.5,0)),
-    mito:mkLabel('<b>Mitochondria</b> · the function we measure',new THREE.Vector3(2.3,1.3,.8)),
-    neu:mkLabel('<b>Human neuron</b> · iPSC-derived, pyramidal',new THREE.Vector3(0.4,4.0,.4)),
-    axn:mkLabel('<b>Myelinated axon</b> · nodes of Ranvier',new THREE.Vector3(-4.6,-1.35,0)),
+    mito:mkLabel('<b>Mitochondria</b> · the function we measure',new THREE.Vector3(0.2,0.9,.8)),
+    neu:mkLabel('<b>Human iPSC-derived neuronal model</b>',NEU.userData.neuLab),
+    axn:mkLabel('<b>Axon</b> · neuronal projections',NEU.userData.axLab),
     arch:mkLabel('<b>Architecture installed</b>',new THREE.Vector3(-2.4,1.2,.6)),
     a1:mkLabel('<b>Resilience to repeated stress</b>',new THREE.Vector3(-6.9,-2.3,0)),
     a2:mkLabel('<b>Protecting healthy tissue</b>',new THREE.Vector3(5.2,-3.7,0)),
@@ -3222,8 +3235,8 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     }
 
     if(cellG.visible){
-      cellG.rotation.y+=dt*0.085;
-      NEU.rotation.z=Math.sin(t0*0.21)*0.045;
+      cellG.rotation.y=Math.sin(t0*0.12)*0.5;
+      NEU.rotation.z=Math.sin(t0*0.21)*0.03;
       motifs.forEach(function(mo){
         if(!mo.visible||!mo.userData.to) return;
         mo.userData.k=Math.min(1,(mo.userData.k||0)+dt*0.55);
