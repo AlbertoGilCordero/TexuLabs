@@ -1817,7 +1817,7 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
       ring.rotation.x=0.42; neuron.add(ring); neuron.userData.ring=ring;
       for(var m3=0;m3<4;m3++){
         var b4=new THREE.Mesh(new THREE.BoxGeometry(0.17,0.17,0.07),
-          new THREE.MeshBasicMaterial({color:0x8dff9f,transparent:true,opacity:.9}));
+          new THREE.MeshBasicMaterial({color:0x8dff9f,transparent:true,opacity:.9,wireframe:true}));
         var a3=m3/4*Math.PI*2;
         b4.position.set(Math.cos(a3)*1.95,Math.sin(a3)*1.95,0); ring.add(b4);
       }
@@ -2745,7 +2745,7 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     /* ---- señales de la arquitectura ---- */
     for(var j=0;j<12;j++){
       var mo=new THREE.Mesh(new THREE.OctahedronGeometry(.2,0),
-        new THREE.MeshBasicMaterial({color:0x8dff9f,transparent:true,opacity:.95}));
+        new THREE.MeshBasicMaterial({color:0x8dff9f,transparent:true,opacity:.95,wireframe:true}));
       mo.add(new THREE.Mesh(new THREE.SphereGeometry(.34,12,8),
         new THREE.MeshBasicMaterial({color:0x55e06a,transparent:true,opacity:.18,
           blending:THREE.AdditiveBlending,depthWrite:false})));
@@ -2813,13 +2813,20 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
       )).position.set(3.55,y-0.42,0);
     }
     row(0.55,cmpA); row(-1.65,cmpB);
-    function mark(y,col){
-      var o=new THREE.Mesh(new THREE.TorusGeometry(.26,.05,8,24),
-        new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0,
+    // el resultado es la pregunta: ninguna fila lleva veredicto, las dos llevan un interrogante
+    function mark(y){
+      var c=document.createElement('canvas'); c.width=c.height=128;
+      var x=c.getContext('2d');
+      x.strokeStyle='#bfe3ef'; x.lineWidth=7; x.setLineDash([10,8]);
+      x.beginPath(); x.arc(64,64,50,0,Math.PI*2); x.stroke();
+      x.fillStyle='#e4f4f8'; x.font='700 66px Archivo, system-ui, sans-serif';
+      x.textAlign='center'; x.textBaseline='middle'; x.fillText('?',64,68);
+      var o=new THREE.Mesh(new THREE.PlaneGeometry(.66,.66),
+        new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,opacity:0,
           blending:THREE.AdditiveBlending,depthWrite:false}));
       o.position.set(5.5,y,0); cmp.add(o); return o;
     }
-    cmpOA=mark(0.55,0xff6b5a); cmpOB=mark(-1.65,0x55e06a);
+    cmpOA=mark(0.55); cmpOB=mark(-1.65);
   })();
 
   // ── cada reto tiene su propia física ──
@@ -2992,17 +2999,17 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     w1:mkLabel('<b>Preserve</b> \u00b7 keep the machinery working',new THREE.Vector3(1.02,3.15,0)),
     w2:mkLabel('<b>Contain</b> \u00b7 briefly',new THREE.Vector3(-2.78,1.76,0)),
     w3:mkLabel('<b>Withdraw</b> \u00b7 let repair finish',new THREE.Vector3(0.80,-3.20,0)),
-    cA:mkLabel('Any other order',new THREE.Vector3(3.55,1.35,0)),
-    cB:mkLabel('The designed order',new THREE.Vector3(3.55,-0.85,0)),
+    cA:mkLabel('Alternative sequences',new THREE.Vector3(3.55,1.35,0)),
+    cB:mkLabel('Proposed functional sequence',new THREE.Vector3(3.55,-0.85,0)),
     mn:mkLabel('<b>Metal-metabolite complexes</b> · help protect proteins from oxidative damage',new THREE.Vector3(-1.1,.9,.6)),
     ring:mkLabel('<b>DNA damage can still occur</b>',new THREE.Vector3(1.15,-.85,.4)),
     wave:mkLabel('<b>Coordinated protection and repair responses</b>',new THREE.Vector3(0,1.5,0)),
     mito:mkLabel('<b>Mitochondria</b> · the function we measure',new THREE.Vector3(0.2,0.9,.8)),
     neu:mkLabel('<b>Human iPSC-derived neuronal model</b>',NEU.userData.neuLab),
+    arch:mkLabel('<b>Hypothesised molecular architecture</b>',new THREE.Vector3(-3.4,1.6,.6)),
     axn:mkLabel('<b>Axon</b> · neuronal projections',NEU.userData.axLab),
-    arch:mkLabel('<b>Architecture installed</b>',new THREE.Vector3(-2.4,1.2,.6)),
-    a1:mkLabel('<b>Resilience to repeated stress</b>',new THREE.Vector3(-6.9,-2.3,0)),
-    a2:mkLabel('<b>Protecting healthy tissue</b>',new THREE.Vector3(5.2,-3.7,0)),
+    a1:mkLabel('<b>Testing resilience to repeated stress</b>',new THREE.Vector3(-6.9,-2.3,0)),
+    a2:mkLabel('<b>Exploring cellular resilience</b>',new THREE.Vector3(5.2,-3.7,0)),
     a3:mkLabel('<b>A reproducible research framework</b>',new THREE.Vector3(-1.4,4.9,0)),
     aB:mkLabel('Bacterial cell \u00b7 <i>Deinococcus</i>',new THREE.Vector3(-6.9,-3.2,0)),
     aH:mkLabel('Human cells',new THREE.Vector3(5.2,-4.5,0))
