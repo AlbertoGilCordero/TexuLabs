@@ -255,6 +255,23 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
 @media (prefers-reduced-motion: reduce){
   *{animation:none !important;transition:none !important;scroll-behavior:auto !important}
 }
+
+/* ============ referencias ============ */
+#refs{border-top:1px solid var(--line)}
+.rgrid{display:grid;gap:2.6rem;max-width:62rem}
+.rg{font-size:.72rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--ink-3);margin:0 0 1rem;padding-bottom:.6rem;border-bottom:1px solid var(--line)}
+.refs{list-style:none;margin:0;padding:0;display:grid;gap:1.5rem}
+.ref{display:grid;grid-template-columns:2.2rem minmax(0,1fr);gap:.9rem}
+.rn{font-family:var(--f-dis);font-size:.78rem;font-weight:700;color:var(--green);
+  letter-spacing:.06em;padding-top:.12rem;font-variant-numeric:tabular-nums}
+.rb{min-width:0}
+.rc{margin:0 0 .45rem;font-size:.92rem;line-height:1.5;color:var(--ink)}
+.rc a{overflow-wrap:anywhere;font-size:.84rem;white-space:nowrap}
+.rw{margin:0;font-size:.88rem;line-height:1.6;color:var(--ink-2);max-width:65ch;
+  padding-left:.85rem;border-left:2px solid var(--line-2)}
+@media(max-width:560px){.ref{grid-template-columns:1.7rem minmax(0,1fr);gap:.6rem}
+  .rc a{white-space:normal}}
 </style>
 
 <div id="bgfx" aria-hidden="true">
@@ -893,6 +910,87 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     </div>
   </div>
   <div style="margin-top:2.4rem"><button class="cta" data-open>Contact us</button></div>
+</div></section>
+
+<section id="refs"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">References</p>
+    <h2>Selected scientific references</h2>
+    <p>The scientific inspiration behind ARCYRA draws on established research into microbial radioresistance, protein protection, DNA repair and mitochondrial functional reserve. These studies provide the scientific foundation for our research hypothesis, which remains to be experimentally validated.</p>
+  </div>
+  <div class="rgrid">
+    <div class="rgroup">
+      <h3 class="rg">Microbial radioresistance &amp; protein protection</h3>
+      <ol class="refs">
+      <li class="ref">
+        <span class="rn">01</span>
+        <div class="rb">
+          <p class="rc">Daly, M. J. et al. (2007). Protein Oxidation Implicated as the Primary Determinant of Bacterial Radioresistance. <i>PLoS Biology</i>, 5(4), e92.
+            <a href="https://doi.org/10.1371/journal.pbio.0050092" target="_blank" rel="noopener noreferrer">doi.org/10.1371/journal.pbio.0050092</a></p>
+          <p class="rw">Across bacteria, radiation sensitivity tracked oxidative damage to proteins rather than DNA breaks: <i>D. radiodurans</i> survives doses that cause around a hundred double-strand breaks per genome, while sensitive species die from fewer than one. Resistant bacteria accumulate high manganese relative to iron, which appears to keep their proteins, including the repair machinery, protected from oxidation.</p>
+        </div>
+      </li>
+      <li class="ref">
+        <span class="rn">02</span>
+        <div class="rb">
+          <p class="rc">Daly, M. J. et al. (2010). Small-Molecule Antioxidant Proteome-Shields in <i>Deinococcus radiodurans</i>. <i>PLoS ONE</i>, 5(9), e12570.
+            <a href="https://doi.org/10.1371/journal.pone.0012570" target="_blank" rel="noopener noreferrer">doi.org/10.1371/journal.pone.0012570</a></p>
+          <p class="rw">A protein-free extract of <i>D. radiodurans</i>, rich in manganese, phosphate, nucleosides and peptides, preserved enzyme activity at radiation doses that destroyed DNA, while extracts from radiation-sensitive bacteria did not. It points to small manganese&ndash;metabolite complexes that shield the proteome rather than the genome.</p>
+        </div>
+      </li>
+      <li class="ref">
+        <span class="rn">03</span>
+        <div class="rb">
+          <p class="rc">Slade, D. &amp; Radman, M. (2011). Oxidative Stress Resistance in <i>Deinococcus radiodurans</i>. <i>Microbiology and Molecular Biology Reviews</i>, 75(1), 133&ndash;191.
+            <a href="https://doi.org/10.1128/MMBR.00015-10" target="_blank" rel="noopener noreferrer">doi.org/10.1128/MMBR.00015-10</a></p>
+          <p class="rw">A comprehensive review of how <i>D. radiodurans</i> prevents and recovers from oxidative damage, from manganese-based antioxidant defences to redundant DNA repair pathways. Its central argument is that resilience emerges from protein protection and DNA repair working together, with proteome protection as the likely decisive factor.</p>
+        </div>
+      </li>
+      </ol>
+    </div>
+    <div class="rgroup">
+      <h3 class="rg">DNA repair &amp; genome organisation</h3>
+      <ol class="refs">
+      <li class="ref">
+        <span class="rn">04</span>
+        <div class="rb">
+          <p class="rc">Zahradka, K. et al. (2006). Reassembly of shattered chromosomes in <i>Deinococcus radiodurans</i>. <i>Nature</i>, 443, 569&ndash;573.
+            <a href="https://doi.org/10.1038/nature05160" target="_blank" rel="noopener noreferrer">doi.org/10.1038/nature05160</a></p>
+          <p class="rw">After high-dose radiation fragments the genome, <i>D. radiodurans</i> rebuilds it in two stages: overlapping fragments are extended into long single-stranded ends, then joined by recombination into intact chromosomes. The process relies on repair enzymes such as DNA polymerase I and RecA, which is why keeping those proteins functional matters.</p>
+        </div>
+      </li>
+      <li class="ref">
+        <span class="rn">05</span>
+        <div class="rb">
+          <p class="rc">Zimmerman, J. M. &amp; Battista, J. R. (2005). A ring-like nucleoid is not necessary for radioresistance in the <i>Deinococcaceae</i>. <i>BMC Microbiology</i>, 5, 17.
+            <a href="https://doi.org/10.1186/1471-2180-5-17" target="_blank" rel="noopener noreferrer">doi.org/10.1186/1471-2180-5-17</a></p>
+          <p class="rw">Comparing nucleoid shape across radioresistant <i>Deinococcaceae</i> and radiosensitive relatives, the authors found no consistent link between a ring-like nucleoid and extreme radioresistance. What the resistant species did share was a more condensed genome, which may limit the dispersal of DNA fragments after irradiation.</p>
+        </div>
+      </li>
+      </ol>
+    </div>
+    <div class="rgroup">
+      <h3 class="rg">Mitochondrial functional reserve</h3>
+      <ol class="refs">
+      <li class="ref">
+        <span class="rn">06</span>
+        <div class="rb">
+          <p class="rc">Brand, M. D. &amp; Nicholls, D. G. (2011). Assessing mitochondrial dysfunction in cells. <i>Biochemical Journal</i>, 435(2), 297&ndash;312.
+            <a href="https://doi.org/10.1042/BJ20110162" target="_blank" rel="noopener noreferrer">doi.org/10.1042/BJ20110162</a></p>
+          <p class="rw">A methodological guide to measuring mitochondrial function in intact cells through cell respiratory control: basal and ATP-linked respiration, proton leak, maximal respiration and spare respiratory capacity. It stresses that dysfunction may only become visible when cells face increased energy demand.</p>
+        </div>
+      </li>
+      <li class="ref">
+        <span class="rn">07</span>
+        <div class="rb">
+          <p class="rc">Yadava, N. &amp; Nicholls, D. G. (2007). Spare respiratory capacity rather than oxidative stress regulates glutamate excitotoxicity after partial respiratory inhibition of mitochondrial complex I with rotenone. <i>Journal of Neuroscience</i>, 27(27), 7310&ndash;7317.
+            <a href="https://doi.org/10.1523/JNEUROSCI.0212-07.2007" target="_blank" rel="noopener noreferrer">doi.org/10.1523/JNEUROSCI.0212-07.2007</a></p>
+          <p class="rw">In cultured rat cerebellar granule neurons, partial inhibition of complex I made cells vulnerable to glutamate excitotoxicity, and that vulnerability was set mainly by the loss of spare respiratory capacity rather than by oxidative stress. It links functional reserve, the margin a neuron keeps for extra demand, to whether it survives a challenge.</p>
+        </div>
+      </li>
+      </ol>
+    </div>
+  </div>
 </div></section>
 
 <footer><div class="wrap">
