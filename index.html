@@ -544,6 +544,7 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     </div>
     <div class="scene-mask" id="mask"></div>
     <div class="hint">Interactive · drag to explore</div>
+    <div class="simph" id="simph"><b></b><span></span></div>
 
     <div class="panel" id="panel">
       <div class="pt">Test the idea, not a drug</div>
@@ -569,9 +570,17 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
         <div class="lbl"><span>Illustrative relative function</span></div>
         <div class="bar"><i id="fnbar"></i></div>
       </div>
-      <div class="tl" id="tl"><span>Challenge 1</span><span>Withdrawal &amp; recovery</span><span>Challenge 2</span><span>Recovery 2</span></div>
-      <div class="oc"><span>State</span><b id="regv">Healthy</b></div>
-      <div class="oc"><span>Outcome</span><b id="ocv">&mdash;</b></div>
+      <ol class="tl5" id="tl">
+        <li>First challenge</li>
+        <li>Intervention withdrawal &amp; verification</li>
+        <li>Recovery</li>
+        <li>Second challenge, no re-administration</li>
+        <li>Assessment of retained recovery capacity</li>
+      </ol>
+      <div class="ocs">
+        <div class="oc"><span>State</span><b id="regv">Healthy</b></div>
+        <div class="oc"><span>Hypothetical outcome</span><b id="ocv">&mdash;</b></div>
+      </div>
       <button class="cta run" id="run">Run the scenario</button>
     </div>
 
@@ -3083,7 +3092,37 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     orbit.x=Math.max(-0.6,Math.min(0.6,orbit.x)); px=e.clientX; py=e.clientY;
   });
 
-  var sim={running:false,t:0,dur:9.0,stress:'ox',arch:1,hyp:'imp',fn:100,ph:-1};
+  var PH=[0,0.16,0.32,0.58,0.70,1];          // reto · retirada y verificación · recuperación · reto 2 · evaluación
+  function phaseOf(t){ for(var q=0;q<5;q++) if(t<PH[q+1]) return q; return 4; }
+  function oldT(t){                          // la curva conserva su forma; los tramos se redistribuyen
+    if(t<PH[1]) return t/PH[1]*0.18;
+    if(t<PH[3]) return 0.18+(t-PH[1])/(PH[3]-PH[1])*0.44;
+    if(t<PH[4]) return 0.62+(t-PH[3])/(PH[4]-PH[3])*0.12;
+    return 0.74+(t-PH[4])/(1-PH[4])*0.26;
+  }
+  var simph=document.getElementById('simph'), occ=null;
+  var scanR=new THREE.Mesh(new THREE.TorusGeometry(3.0,0.02,8,120),
+    new THREE.MeshBasicMaterial({color:0xe7d9a8,transparent:true,opacity:0,
+      blending:THREE.AdditiveBlending,depthWrite:false}));
+  scanR.rotation.y=Math.PI/2; NEU.add(scanR);
+  var scanH=new THREE.Mesh(new THREE.TorusGeometry(3.0,0.12,8,120),
+    new THREE.MeshBasicMaterial({color:0xc9b45a,transparent:true,opacity:0,
+      blending:THREE.AdditiveBlending,depthWrite:false}));
+  scanR.add(scanH);
+  function phaseText(ph,t,done){
+    var A=sim.arch;
+    if(ph===0) return ['First challenge', A?'Intervention components present':'Reference · no intervention'];
+    if(ph===1){
+      if(!A) return ['Reference · no intervention to withdraw',''];
+      return t<0.27 ? ['Intervention withdrawal','Components leave the cell']
+                    : ['Verification','Residual exposure assessed before continuing'];
+    }
+    if(ph===2) return ['Recovery', A?'No intervention present':''];
+    if(ph===3) return ['Second challenge','No re-administration'];
+    return done ? ['Retained recovery capacity assessed','One repeat challenge only \u00b7 not a permanent effect']
+                : ['Assessment of retained recovery capacity',''];
+  }
+  var sim={running:false,t:0,dur:12.0,stress:'ox',arch:1,hyp:'imp',fn:100,ph:-1};
   var fnbar=document.getElementById('fnbar'),tlEl=document.getElementById('tl');
   var hypEl=document.getElementById('hyp');
   hypEl.addEventListener('click',function(e){
@@ -3106,13 +3145,17 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
   var ocv=document.getElementById('ocv');
   // el resultado no sale de la animación: es la hipótesis que se ha elegido mostrar
   function showOutcome(){
+    if(occ) occ.classList.add('on');
     if(!sim.arch){ ocv.textContent='Reference'; ocv.className=''; return; }
     var H={imp:['Improved recovery','good'],none:['No additional benefit',''],worse:['Impaired recovery','bad']}[sim.hyp];
-    ocv.textContent=H[0]+' (hypothetical)'; ocv.className=H[1];
+    ocv.textContent=H[0]; ocv.className=H[1];
   }
   function resetSim(){ sim.running=false; sim.t=0; sim.fn=100; paintSim(100,-1);
-    if(ocv){ ocv.textContent='\u2014'; ocv.className=''; } }
+    if(ocv){ ocv.textContent='\u2014'; ocv.className=''; }
+    if(occ) occ.classList.remove('on');
+    if(simph) simph.classList.remove('on'); }
   function curve(t){
+    t=oldT(t);
     var s=sim.stress, h=sim.arch?sim.hyp:'none';
     var a=(h==='imp')?1:0;                                  // 'none' se comporta como la referencia
     var depth=s==='ox'?42:s==='met'?34:38;
@@ -3136,7 +3179,11 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     fnbar.style.width=f.toFixed(0)+'%';
     fnbar.style.background=f>78?'#55E06A':f>45?'#C9D86A':'#FF6B5A';
     if(regv){ var rg=region(f); regv.textContent=REGN[rg]; regv.className=rg===0?'good':REGC[rg]; }
-    [].forEach.call(tlEl.children,function(c,i){c.classList.toggle('on',i===phase);});
+    [].forEach.call(tlEl.children,function(c,i){
+      c.classList.toggle('on',i===phase);
+      c.classList.toggle('done',phase>=0&&i<phase);
+      c.classList.toggle('na',i===1&&!sim.arch);
+    });
   }
   function installMotifs(){
     motifs.forEach(function(mo,i){
@@ -3270,26 +3317,49 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
       cellG.rotation.y=Math.sin(t0*0.12)*0.5;
       NEU.rotation.z=Math.sin(t0*0.21)*0.03;
       var showM=(step===5)||(step===6&&sim.arch===1);
+      var wd=(step===6&&sim.t>PH[1])?Math.min(1,(sim.t-PH[1])/0.07):0;
       motifs.forEach(function(mo){
         if(!mo.userData.to) return;
-        mo.visible=showM; if(!showM) return;
+        mo.visible=showM&&wd<1; if(!mo.visible) return;
         mo.userData.k=Math.min(1,(mo.userData.k||0)+dt*0.55);
         var k=Math.max(0,mo.userData.k);
-        mo.position.lerpVectors(mo.userData.from,mo.userData.to,k*k*(3-2*k));
         mo.rotation.y+=dt*2.4; mo.rotation.x+=dt*1.6;
-        mo.material.opacity=0.35+0.6*k;
+        if(wd>0){
+          mo.position.lerpVectors(mo.userData.to,mo.userData.from,wd*wd);
+          mo.material.opacity=0.95*(1-wd);
+        } else {
+          mo.position.lerpVectors(mo.userData.from,mo.userData.to,k*k*(3-2*k));
+          mo.material.opacity=0.35+0.6*k;
+        }
       });
+      // verificación: un anillo recorre la neurona buscando exposición residual
+      var sv=(step===6&&sim.arch===1&&sim.t>0.24&&sim.t<0.33)?(sim.t-0.24)/0.09:-1;
+      if(sv>=0){
+        scanR.position.x=-3.6+sv*11.6;
+        scanR.material.opacity=0.85*Math.sin(Math.PI*Math.min(1,sv));
+        scanH.material.opacity=0.22*Math.sin(Math.PI*Math.min(1,sv));
+      } else { scanR.material.opacity=0; scanH.material.opacity=0; }
       if(step===6){
         var f,phase=-1;
         if(sim.running){
           sim.t+=dt/sim.dur;
           if(sim.t>=1){ sim.t=1; sim.running=false; }
-          f=curve(sim.t); phase=sim.t<0.18?0:sim.t<0.62?1:sim.t<0.74?2:3;
+          f=curve(sim.t); phase=phaseOf(sim.t);
           if(!sim.running) showOutcome();
-        } else f=sim.fn===100?100:curve(sim.t);
+        } else { f=sim.fn===100?100:curve(sim.t); if(sim.t>=1) phase=4; }
+        if(simph){
+          var on=sim.running||sim.t>=1;
+          simph.classList.toggle('on',on);
+          if(on){
+            var tx=phaseText(phaseOf(sim.t),sim.t,!sim.running&&sim.t>=1);
+            var key=tx[0]+'|'+tx[1];
+            if(simph.dataset.k!==key){ simph.dataset.k=key;
+              simph.children[0].textContent=tx[0]; simph.children[1].textContent=tx[1]; }
+          }
+        }
         sim.fn=f; paintSim(f,phase);
         var hurt=1-(f/100), rg=region(f);
-        var chall=sim.running&&((sim.t<0.18)||(sim.t>=0.62&&sim.t<0.74));
+        var chall=sim.running&&((sim.t<PH[1])||(sim.t>=PH[3]&&sim.t<PH[4]));
 
         // la membrana cuenta en qué región está
         var MC=[0x8fb8c8,0xcfc392,0xe0a173,0xff8f7f];
@@ -4025,4 +4095,40 @@ body > *:not(#bgfx){position:relative;z-index:1}
   .frame{aspect-ratio:auto;height:clamp(430px,116vw,580px);max-height:none}
   .frame .lab{display:none}   /* en pantalla estrecha la leyenda ya lo cuenta */
 }
+
+/* ============ simulador: la secuencia del segundo reto ============ */
+.panel .pt{margin-bottom:.45rem}
+.panel .t{margin-bottom:.3rem}
+.panel .chips,.panel .toggle{margin-bottom:.5rem}
+.panel .meter{margin-bottom:.35rem}
+.panel .oc{margin:.3rem 0 0;padding-top:.42rem}
+.panel{max-height:calc(100% - 3.9rem)}
+.tl5{list-style:none;margin:.35rem 0 .1rem;padding:0;counter-reset:ph;
+  font-family:var(--f-dis);font-size:.6rem;letter-spacing:.03em;line-height:1.3;color:var(--ink-3)}
+.tl5 li{counter-increment:ph;display:flex;gap:.45rem;padding:.12rem 0;transition:color .3s ease}
+.tl5 li::before{content:counter(ph);flex:0 0 1.05rem;height:1.05rem;border-radius:50%;
+  border:1px solid var(--line-2);display:grid;place-items:center;font-size:.52rem;margin-top:-.08rem}
+.tl5 li.done{color:var(--ink-2)}
+.tl5 li.done::before{border-color:var(--green);color:var(--green)}
+.tl5 li.on{color:var(--green);font-weight:600}
+.tl5 li.on::before{background:var(--green);border-color:var(--green);color:#071007}
+.tl5 li.na{text-decoration:line-through;opacity:.55}
+.panel{padding:.75rem}
+.disc.pin{margin:.1rem -.75rem .7rem;padding:.42rem .75rem;top:-.75rem;font-size:.64rem}
+.tl5 li{padding:.05rem 0}
+.ocs{display:grid;grid-template-columns:auto 1fr;gap:.9rem;border-top:1px solid var(--line);
+  margin-top:.35rem;padding-top:.45rem}
+.ocs .oc{display:block;border:0;margin:0;padding:0}
+.ocs .oc span{display:block;font-family:var(--f-dis);font-size:.58rem;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ink-3);margin-bottom:.12rem}
+.ocs .oc b{font-size:.8rem;line-height:1.2}
+.simph{position:absolute;top:2.4rem;left:50%;transform:translate(-50%,-6px);z-index:3;
+  max-width:min(30rem,calc(100% - 272px - 4rem));text-align:center;pointer-events:none;
+  font-family:var(--f-dis);opacity:0;transition:opacity .35s ease, transform .35s ease;
+  background:rgba(7,8,7,.78);border:1px solid var(--line-2);border-radius:8px;padding:.45rem .8rem}
+.simph.on{opacity:1;transform:translate(-50%,0)}
+.simph b{display:block;font-size:.8rem;color:var(--ink);font-weight:700;letter-spacing:-.005em}
+.simph span{display:block;font-size:.66rem;color:#e7d9a8;margin-top:.15rem}
+.simph span:empty{display:none}
+@media(max-width:760px){.simph{display:none}}
 </style>
