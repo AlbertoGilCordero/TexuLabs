@@ -456,9 +456,10 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     <b>Nature has tested the limits. We&rsquo;re studying how.</b>
     Some microorganisms withstand extraordinary levels of ionising radiation and oxidative
     stress. Their ability to protect the machinery of life inspires our research.
-    <span class="dim">We have secured access to environmental microbial material.
-    Metagenomic analysis is under way. In parallel, ARCYRA asks: can we engineer recovery
-    in human neuronal cells?</span>
+    <span class="dim">Our research begins with a rare opportunity: access to microbial samples
+    from radiation-exposed environments, where nature may hold unexplored molecular strategies
+    for cellular resilience. Metagenomic analysis is already under way. In parallel, ARCYRA asks:
+    can we engineer recovery in human neuronal cells?</span>
   </p>
   <div class="three">
     <div class="b"><div class="w">Read nature.</div>
@@ -830,7 +831,7 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
   </div>
   <div class="cross rev">
     <p class="h">Bring the missing perspective.</p>
-    <p>We welcome expertise in experimental design, statistics and IP/FTO as we build the proposed consortium.</p>
+    <p>We welcome expertise in systems biology, dynamic biological modelling, experimental design, statistics and IP/FTO as we build the proposed consortium.</p>
   </div>
   <div style="margin-top:2.2rem"><button class="cta" data-open>Request the partner brief</button></div>
 </div></section>
@@ -844,7 +845,7 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
       <div class="meta">
         <div class="nm">Pino Díez Álvarez-Buylla</div>
         <div class="rl">Co-founder</div>
-        <div class="bio">Started TEXU Labs with a personal ambition: to contribute to research into neurodegenerative disease. Leads the research initiative, brings scientific expertise together and coordinates its development.</div>
+        <div class="bio">With a PhD in Engineering and a professional background in the nuclear sector, Pino brings an interdisciplinary perspective to the study of biological resilience. She initiated TEXU Labs to explore how nature’s strategies for surviving extreme environments might inspire new approaches to cellular recovery and, ultimately, research into neurodegenerative diseases. She leads the development of ARCYRA, bringing together complementary scientific expertise and coordinating the research initiative.</div>
         <a class="li" href="https://www.linkedin.com/in/dra-pino-diez/" target="_blank" rel="noopener noreferrer">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 11-.02 5 2.5 2.5 0 01.02-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-.95 1.83-1.95 3.76-1.95C20.2 8.75 21 11 21 14.1V21h-4v-6.1c0-1.45-.03-3.32-2.03-3.32-2.03 0-2.34 1.58-2.34 3.21V21H9z"/></svg>
           LinkedIn</a>
@@ -2099,8 +2100,8 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
      p:"Oxidative stress can impair the proteins, membranes and energy systems a cell needs to recover."},
     {t:"Beyond inspiration. Research has begun.",
      p:"Our environmental microbial material is undergoing metagenomic analysis. The goal: identify candidate functions for future testing, not assume their activity."},
-    {t:"Not a better antioxidant. An architecture. Their advantage is organisation",
-     p:"ARCYRA asks whether distinct molecular functions need to be organised in time for recovery to last beyond the initial challenge."},
+    {t:"Not a better antioxidant. An architecture.",
+     p:"What if recovery depends not only on what molecular functions we introduce, but on when they act? ARCYRA investigates whether the temporal organisation of complementary molecular functions can support recovery beyond the initial challenge."},
     {t:"Same ingredients. Different logic.",
      p:"Test individual functions and alternative sequences against the full design. Does organisation add something essential?"},
     {t:"From survival to a functional test",
@@ -2108,7 +2109,7 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     {t:"Your turn. Ask the cell twice.",
      p:"Choose a challenge and decide whether the architecture is present. Watch what happens after the exposure ends, and what happens when the next hit arrives."},
     {t:"If order proves essential",
-     p:"A validated sequence could become the design rule for a future molecular system with controlled timing. The current task is to establish that the rule matters."}
+     p:"Our first task is to establish whether timing is essential. If successful, we aim to explore how nature’s resilience strategies could inform the development of a new class of molecular systems with controlled functional timing."}
   ];
   var sn=document.getElementById('sn'), st=document.getElementById('st'), sp=document.getElementById('sp');
   var dots=document.getElementById('dots'), prev=document.getElementById('prev'), next=document.getElementById('next');
@@ -2724,24 +2725,24 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     (function(){
       var w=5.0,h=2.9;
       appPanel=new THREE.Group(); appPanel.position.set(-1.4,3.0,0); apps.add(appPanel);
-      var c=document.createElement('canvas'); c.width=640; c.height=Math.round(640*h/w);
+      var c=document.createElement('canvas'); c.width=1024; c.height=Math.round(1024*h/w);
       var x=c.getContext('2d');
       x.clearRect(0,0,c.width,c.height);
-      x.font='700 46px Archivo, system-ui, sans-serif'; x.textAlign='center';
-      x.fillStyle='#bdffd0'; x.fillText('SELECTION STANDARD',c.width/2,62);
-      var ys=104, bw=(c.width-120)/3;
+      x.textAlign='center';
+      x.fillStyle='#bdffd0'; x.font='700 52px Archivo, system-ui, sans-serif';
+      x.fillText('A FUNCTIONAL AND REPRODUCIBLE',c.width/2,209);
+      x.fillText('RESEARCH FRAMEWORK',c.width/2,271);
+      x.strokeStyle='rgba(180,255,210,.35)'; x.lineWidth=2;
+      x.beginPath(); x.moveTo(96,312); x.lineTo(c.width-96,312); x.stroke();
+      var ys=362, bw=(c.width-192)/3;
       ['PRESERVE','CONTAIN','WITHDRAW'].forEach(function(t,q){
-        var bx=60+q*bw;
+        var bx=96+q*bw;
         x.strokeStyle=['#8dff9f','#9fd8ef','#ffc08a'][q]; x.lineWidth=3;
-        x.strokeRect(bx+8,ys,bw-16,62);
+        x.strokeRect(bx+10,ys,bw-20,74);
         x.fillStyle=['#8dff9f','#9fd8ef','#ffc08a'][q];
-        x.font='700 30px Archivo, system-ui, sans-serif';
-        x.fillText(t,bx+bw/2,ys+42);
+        x.font='700 36px Archivo, system-ui, sans-serif';
+        x.fillText(t,bx+bw/2,ys+49);
       });
-      x.strokeStyle='rgba(180,255,210,.45)'; x.lineWidth=2;
-      x.beginPath(); x.moveTo(60,ys+96); x.lineTo(c.width-60,ys+96); x.stroke();
-      x.fillStyle='#9fe0b4'; x.font='26px Inter, system-ui, sans-serif';
-      x.fillText('one order, published openly',c.width/2,ys+140);
       var tex=new THREE.CanvasTexture(c); tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
       appPanel.add(new THREE.Mesh(new THREE.PlaneGeometry(w,h),
         new THREE.MeshBasicMaterial({color:0x55e06a,transparent:true,opacity:.07,depthWrite:false})));
@@ -2848,7 +2849,7 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     arch:mkLabel('<b>Architecture installed</b>',new THREE.Vector3(-2.4,1.2,.6)),
     a1:mkLabel('<b>Resilience to repeated stress</b>',new THREE.Vector3(-6.9,-2.3,0)),
     a2:mkLabel('<b>Protecting healthy tissue</b>',new THREE.Vector3(5.2,-3.7,0)),
-    a3:mkLabel('<b>A shared selection standard</b>',new THREE.Vector3(-1.4,4.9,0)),
+    a3:mkLabel('<b>A reproducible research framework</b>',new THREE.Vector3(-1.4,4.9,0)),
     aB:mkLabel('Bacterial cell \u00b7 <i>Deinococcus</i>',new THREE.Vector3(-6.9,-3.2,0)),
     aH:mkLabel('Human cells',new THREE.Vector3(5.2,-4.5,0))
   };
