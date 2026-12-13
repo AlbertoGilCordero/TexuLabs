@@ -459,6 +459,22 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
 .vx p{margin:0;color:var(--ink-2);font-size:.95rem;line-height:1.6}
 .lead-foot{margin:1.3rem 0 0;font-size:.82rem;color:var(--ink-3)}
 
+/* pasar de etapa a mano */
+.leadarrows{position:absolute;right:.9rem;bottom:.9rem;z-index:6;
+  display:flex;align-items:center;gap:.5rem}
+.lacount{font-family:var(--f-dis);font-size:.66rem;font-weight:700;letter-spacing:.16em;
+  color:var(--ink-3);margin-right:.15rem}
+.la{width:36px;height:36px;border-radius:999px;border:1px solid var(--line-2);padding:0;
+  background:rgba(8,15,13,.72);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+  color:var(--ink-2);display:grid;place-items:center;cursor:pointer;
+  transition:color .25s ease,border-color .25s ease,background .25s ease,transform .25s ease}
+.la:hover{color:var(--green);border-color:var(--green);background:rgba(10,24,19,.86);
+  transform:translateY(-1px)}
+.la:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.la svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.1;
+  stroke-linecap:round;stroke-linejoin:round}
+.vcard.on .vx{padding-bottom:3.8rem}
+
 /* ---- lenguaje común de las escenas ---- */
 .sc{overflow:visible}
 .sc .gr line{stroke:var(--line);stroke-width:1}
@@ -1198,7 +1214,10 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
       </div>
     </article>
     <article class="vcard" data-i="1" style="--a:.82">
-      <div class="vs">
+      <div class="vs"><div class="glslot" data-i="1"></div>
+        <div class="lgp" aria-hidden="true">
+          <span class="on">All at once</span><span>One after another</span>
+        </div>
 <svg viewBox="0 0 640 400" class="sc" aria-hidden="true">
   <text class="rowl" x="56" y="54">all at once</text>
   <g class="barA">
@@ -1338,6 +1357,15 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
         <p>Our motivation. Long-lived cells that cannot be replaced, under decades of repeated stress. If retained recovery capacity is real and transfers to disease models, this becomes a question worth asking properly. The furthest horizon, and the one that depends on everything before it.</p>
       </div>
     </article>
+      <div class="leadarrows">
+        <span class="lacount" aria-hidden="true">01 / 05</span>
+        <button type="button" class="la la-p" aria-label="Previous direction">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg>
+        </button>
+        <button type="button" class="la la-n" aria-label="Next direction">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 L16 12 L9 19"/></svg>
+        </button>
+      </div>
     </div>
 
     <p class="lead-foot">Directions, not a roadmap. Each one rests on a result we do not have.</p>
@@ -1377,9 +1405,14 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
       nav.scrollTo({left:Math.max(0,li.offsetLeft-(nav.clientWidth-li.offsetWidth)/2),
         behavior:'smooth'});
     }
+    if(cnt) cnt.textContent=('0'+(i+1)).slice(-2)+' / '+('0'+cards.length).slice(-2);
     if(window.__leadGL) window.__leadGL(i);
     if(user) held=true;
   }
+  var cnt=root.querySelector('.lacount');
+  var bp=root.querySelector('.la-p'), bn=root.querySelector('.la-n');
+  if(bp) bp.addEventListener('click',function(){ show(i-1,true); });
+  if(bn) bn.addEventListener('click',function(){ show(i+1,true); });
   tabs.forEach(function(t){ t.addEventListener('click',function(){ show(+t.dataset.i,true); }); });
   root.addEventListener('keydown',function(e){
     if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight') return;
@@ -5348,10 +5381,155 @@ body > *:not(#bgfx){position:relative;z-index:1}
     }};
   })();
 
+  /* ════════════════ 02 · el orden, no la molécula ════════════════ */
+  var S2=(function(){
+    var sc=new THREE.Scene(); sc.environment=ENV; lights(sc);
+    var cam=new THREE.PerspectiveCamera(32,1.6,0.1,140); cam.position.set(0,0,14.6);
+    cam.lookAt(0,-.05,0);
+    var root2=new THREE.Group(); root2.rotation.x=-.09; sc.add(root2);
+    var DOT=window.__dot();
+
+    /* rótulos: el mismo lenguaje tipográfico de la página, pero en la escena */
+    function label(txt,fs,col,ls,sk){
+      var c=document.createElement('canvas'), x=c.getContext('2d');
+      var f='700 '+fs+'px Inter, system-ui, sans-serif';
+      x.font=f; var w=0,i;
+      for(i=0;i<txt.length;i++) w+=x.measureText(txt[i]).width+ls;
+      c.width=Math.max(8,Math.ceil(w)+10); c.height=Math.ceil(fs*1.55);
+      x=c.getContext('2d'); x.font=f; x.fillStyle=col; x.textBaseline='middle';
+      var cx=5; for(i=0;i<txt.length;i++){ x.fillText(txt[i],cx,c.height/2);
+        cx+=x.measureText(txt[i]).width+ls; }
+      var t=new THREE.CanvasTexture(c); t.anisotropy=4; t.needsUpdate=true;
+      var ww=c.width*sk, hh=c.height*sk;
+      var m=new THREE.Mesh(new THREE.PlaneGeometry(ww,hh),
+        new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,opacity:.8}));
+      m.userData.w=ww; return m;
+    }
+    function left(m,x,y){ m.position.set(x+m.userData.w/2,y,0); root2.add(m); return m; }
+
+    /* los tres módulos: misma materia, distinto papel */
+    var COL=[0x3fd089,0x4f93d6,0xffc247], EMI=[0x1b6845,0x214a6b,0x8a5f08];
+    var ENVI=[1.55,1.45,.3], EM0=[.07,.07,.22];
+    var bil=TEX.cyto.clone(); bil.needsUpdate=true; bil.repeat.set(2.4,1.2);
+    var bilN=TEX.cytoN.clone(); bilN.needsUpdate=true; bilN.repeat.set(2.4,1.2);
+
+    function mod(ci,half,seed){
+      var g=new THREE.Group();
+      var geo=window.__capsule(.40,half,.012,48,seed);
+      var mat=new THREE.MeshPhysicalMaterial({color:COL[ci],roughness:.36,metalness:0,
+        map:bil,normalMap:bilN,normalScale:new THREE.Vector2(.6,.6),
+        emissive:EMI[ci],emissiveIntensity:EM0[ci],envMapIntensity:ENVI[ci],
+        clearcoat:1,clearcoatRoughness:.2});
+      var me=new THREE.Mesh(geo,mat); g.add(me);
+      var halo=new THREE.Mesh(new THREE.PlaneGeometry((half+.45)*2.5,1.9),
+        new THREE.MeshBasicMaterial({map:DOT,color:COL[ci],transparent:true,opacity:0,
+          blending:THREE.AdditiveBlending,depthWrite:false}));
+      halo.position.z=-.55; g.add(halo);
+      g.userData={mat:mat,halo:halo,me:me,e0:EM0[ci]};
+      root2.add(g); return g;
+    }
+    function glow(g,k){
+      g.userData.mat.emissiveIntensity=g.userData.e0+k*.52;
+      g.userData.halo.material.opacity=k*.3;
+      var s=1+k*.08; g.userData.me.scale.set(1,s,s);
+    }
+
+    function rail(y,x0,x1){
+      var m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,.035,.035),
+        new THREE.MeshStandardMaterial({color:0x2d3b39,emissive:0x163028,
+          emissiveIntensity:.55,roughness:.6,metalness:0,envMapIntensity:.35}));
+      m.position.set((x0+x1)/2,y,0); root2.add(m); return m;
+    }
+    function dots(x0,x1,y){
+      var n=Math.max(2,Math.round((x1-x0)/.36)), a=new Float32Array(n*3);
+      for(var i=0;i<n;i++){ a[i*3]=x0+(x1-x0)*(i/(n-1)); a[i*3+1]=y; a[i*3+2]=0; }
+      var gg=new THREE.BufferGeometry();
+      gg.setAttribute('position',new THREE.BufferAttribute(a,3));
+      var p=new THREE.Points(gg,new THREE.PointsMaterial({map:DOT,color:0x9fc4b4,size:.17,
+        transparent:true,opacity:.16,blending:THREE.AdditiveBlending,depthWrite:false}));
+      root2.add(p); return p;
+    }
+    function out(x,y){
+      var g=new THREE.Group(); g.position.set(x,y,0);
+      var t=new THREE.Mesh(new THREE.TorusGeometry(.72,.042,10,84),
+        new THREE.MeshStandardMaterial({color:0xd9b24c,emissive:0x9d7a1c,
+          emissiveIntensity:.22,roughness:.38,metalness:0,envMapIntensity:.7}));
+      g.add(t);
+      var q=label('?',150,'#e6cb6d',0,.0062); q.position.set(0,0,.02); g.add(q);
+      var halo=new THREE.Mesh(new THREE.PlaneGeometry(3.6,3.6),
+        new THREE.MeshBasicMaterial({map:DOT,color:0xe6cb6d,transparent:true,opacity:0,
+          blending:THREE.AdditiveBlending,depthWrite:false}));
+      halo.position.z=-.45; g.add(halo);
+      root2.add(g);
+      return {g:g,t:t,q:q,halo:halo};
+    }
+
+    var AY=2.05, BY=-2.0;
+    /* arriba: las tres a la vez, apiladas en el mismo instante */
+    var A=[mod(0,.95,21).position.set(-2.6,AY+.62,0)||null,null,null];
+    A=[]; [[0,AY+.58],[1,AY],[2,AY-.58]].forEach(function(e,n){
+      var g=mod(e[0],.95,20+n*7); g.position.set(-2.6,e[1],0); A.push(g); });
+    rail(AY-1.18,-4.4,2.2);
+    var dotA=dots(-1.1,3.05,AY);
+    var oA=out(3.95,AY);
+    left(label('ALL AT ONCE',46,'#8fa3a0',6,.0048),-4.4,AY+1.72);
+    left(label('TIME',40,'#6d817e',6,.0048),-4.4,AY-1.62);
+
+    /* abajo: las mismas tres, una detrás de otra */
+    var B=[]; [-3.4,-1.35,0.7].forEach(function(x,n){
+      var g=mod(n,.62,40+n*5); g.position.set(x,BY,0); B.push(g); });
+    rail(BY-1.18,-4.5,2.2);
+    var dotB=dots(1.85,3.05,BY);
+    var oB=out(3.95,BY);
+    left(label('ONE AFTER ANOTHER',46,'#8fa3a0',6,.0048),-4.5,BY+1.62);
+    left(label('TIME',40,'#6d817e',6,.0048),-4.5,BY-1.62);
+
+    /* el pulso que recorre el raíl mientras se ejecuta la secuencia */
+    var pulse=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.5),
+      new THREE.MeshBasicMaterial({map:DOT,color:0x9fffd0,transparent:true,opacity:0,
+        blending:THREE.AdditiveBlending,depthWrite:false}));
+    pulse.position.y=BY-1.18; root2.add(pulse);
+
+    function setOut(o,k,strong){
+      o.t.material.emissiveIntensity=.2+k*(strong?1.5:.5);
+      o.halo.material.opacity=k*(strong?.5:.18);
+      o.q.material.opacity=.4+k*(strong?.6:.25);
+      o.g.scale.setScalar(1+k*(strong?.1:.03));
+    }
+    function env(u,a,b,c,d){
+      return u<a?0:u<b?(u-a)/(b-a):u<c?1:u<d?1-(u-c)/(d-c):0;
+    }
+
+    return {sc:sc,cam:cam,step:function(t,dt){
+      root2.rotation.y=Math.sin(t*.16)*.13;
+      var P=9.5, u=(t%P)/P;
+      var ka=env(u,.07,.15,.27,.35);
+      A.forEach(function(g){ glow(g,ka); });
+      /* el resultado de A no se asienta: parpadea y se apaga */
+      var fa=env(u,.29,.33,.41,.46)*(.2+.22*(.5+.5*Math.sin(t*29)));
+      setOut(oA,fa,false);
+
+      var kb=[env(u,.52,.57,.62,.665),env(u,.62,.67,.72,.765),env(u,.72,.77,.82,.865)];
+      B.forEach(function(g,n){ glow(g,kb[n]); });
+      var fb=env(u,.84,.90,1.1,1.2);
+      setOut(oB,fb,true);
+
+      var pv=(u-.52)/.34;
+      if(pv>0&&pv<1){ pulse.visible=true;
+        pulse.position.x=-4.5+pv*6.7;
+        pulse.material.opacity=.5*Math.sin(pv*Math.PI);
+      } else pulse.visible=false;
+
+      dotA.material.opacity=.13+ka*.26;
+      dotB.material.opacity=.13+fb*.4;
+      return u<.48?'p1':'p2';
+    }};
+  })();
+
   /* ════════════════ montaje ════════════════ */
-  var byIdx={};
-  slots.forEach(function(sl,n){
-    byIdx[+sl.dataset.i]=[S3,S4,S5][n];
+  var byIdx={}, SCN={1:S2,2:S3,3:S4,4:S5};
+  slots.forEach(function(sl){
+    byIdx[+sl.dataset.i]=SCN[+sl.dataset.i];
     var c=sl.closest('.vcard'); if(c) c.classList.add('gl');
   });
 
