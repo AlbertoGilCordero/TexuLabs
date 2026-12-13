@@ -77,13 +77,13 @@ p{margin:0 0 1rem}
 .ideabig b{color:var(--green);font-weight:600}
 .ideabig .dim{color:var(--ink-3);font-weight:500}
 .ideabig{font-size:clamp(1.5rem,3.4vw,2.5rem)}
-.ideabig b{display:inline}
+.ideabig b{display:block}
 .flow{list-style:none;margin:2.8rem auto 0;padding:0;max-width:66rem;display:grid;
   grid-template-columns:1fr 3.5rem 1fr 3.5rem 1fr;align-items:start;gap:.6rem}
 .flow .node{text-align:center;min-width:0}
 .flow .ico{width:100%;max-width:190px;height:auto;display:block;margin:0 auto .9rem;overflow:visible}
 .flow h3{font-size:1.2rem;font-weight:700;letter-spacing:-.02em;margin:0}
-.flow p{font-size:.92rem;line-height:1.45;color:var(--ink-2);margin:.4rem auto 0;max-width:17rem}
+.flow p{font-size:.92rem;line-height:1.45;color:var(--ink-2);margin:.4rem auto 0;max-width:19rem}
 .flow .link{align-self:center;margin-top:-4.2rem}
 .flow .link svg{width:100%;height:auto;display:block;overflow:visible}
 .flow .link line{stroke:var(--green);stroke-width:2;stroke-dasharray:5 6;animation:flowdash 1.4s linear infinite}
@@ -101,6 +101,9 @@ p{margin:0 0 1rem}
 .ico .tl{fill:var(--ink-3);font:600 10px var(--f-dis);letter-spacing:.08em;text-anchor:end}
 .ico .fa{fill:rgba(85,224,106,.22);stroke:var(--green);stroke-width:1.6}
 .ico .fb{fill:rgba(159,216,239,.2);stroke:#9fd8ef;stroke-width:1.6}
+.ico .fc{fill:rgba(224,195,90,.18);stroke:var(--amber);stroke-width:1.6}
+.ico .arw{fill:none;stroke:var(--ink-2);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:3 4}
+.flow .sn{display:block;font-family:var(--f-dis);font-size:.68rem;font-weight:700;letter-spacing:.18em;color:var(--green);margin-bottom:.35rem}
 .ico .q{fill:none;stroke:var(--amber);stroke-width:1.6;stroke-dasharray:4 4}
 .ico .qt{fill:var(--amber);font:700 18px var(--f-dis);text-anchor:middle}
 /* 3 · la neurona */
@@ -525,7 +528,7 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
 
 <div id="idea"><div class="wrap">
   <p class="eyebrow" style="text-align:center">The idea</p>
-  <h2 class="ideabig"><b>Nature has tested the limits.</b> We&rsquo;re studying how.</h2>
+  <h2 class="ideabig"><b>Nature has already found the way.</b> We&rsquo;re studying how to replicate it in human cells.</h2>
 
   <ol class="flow" aria-label="The idea in three steps">
     <li class="node">
@@ -545,22 +548,29 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
           <path transform="translate(98 78) rotate(230)" d="M-7-1c1-6 9-7 11-2s-3 8-8 6-4-8 1-9 9 2 7 7-9 4-10-1 4-6 8-3"/>
         </g>
       </svg>
-      <h3>Read nature</h3>
-      <p>Microbes that survive radiation protect their cellular machinery.</p>
+      <span class="sn">01</span>
+      <h3>Learn from the extremes</h3>
+      <p>Start from the most radiation-resistant bacteria and how they keep their machinery working.</p>
     </li>
 
     <li class="link" aria-hidden="true"><svg viewBox="0 0 80 20"><line x1="2" y1="10" x2="70" y2="10"/><path d="M66 4l8 6-8 6"/></svg></li>
 
     <li class="node">
       <svg class="ico" viewBox="0 0 160 120" aria-hidden="true">
-        <line class="axis" x1="16" y1="96" x2="142" y2="96"/><path class="axis" d="M138 91l7 5-7 5"/>
-        <text class="tl" x="146" y="112">time</text>
-        <rect class="fa" x="24" y="40" width="54" height="16" rx="8"/>
-        <rect class="fb" x="66" y="64" width="54" height="16" rx="8"/>
-        <circle class="q" cx="132" cy="30" r="15"/><text class="qt" x="132" y="36">?</text>
+        <rect class="fa" x="10" y="14" width="30" height="13" rx="6.5" transform="rotate(-14 25 20)"/>
+        <rect class="fb" x="44" y="26" width="30" height="13" rx="6.5" transform="rotate(10 59 32)"/>
+        <rect class="fc" x="18" y="42" width="30" height="13" rx="6.5" transform="rotate(6 33 48)"/>
+        <path class="arw" d="M56 56c10 10 18 14 28 16"/><path class="arw" d="M79 66l6 6-8 3"/>
+        <rect class="fa" x="56" y="80" width="30" height="13" rx="6.5"/>
+        <rect class="fb" x="90" y="80" width="30" height="13" rx="6.5"/>
+        <rect class="fc" x="124" y="80" width="30" height="13" rx="6.5"/>
+        <line class="axis" x1="52" y1="104" x2="154" y2="104"/><path class="axis" d="M150 99l7 5-7 5"/>
+        <text class="tl" x="156" y="118">time</text>
+        <circle class="q" cx="132" cy="36" r="15"/><text class="qt" x="132" y="42">?</text>
       </svg>
+      <span class="sn">02</span>
       <h3>Build the question</h3>
-      <p>Two functions, in a set order. Does the order matter?</p>
+      <p>Which protective processes count, and in which order?</p>
     </li>
 
     <li class="link" aria-hidden="true"><svg viewBox="0 0 80 20"><line x1="2" y1="10" x2="70" y2="10"/><path d="M66 4l8 6-8 6"/></svg></li>
@@ -575,8 +585,9 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
         <path class="bolt b2" d="M124 30l-7 13h7l-6 12"/>
         <text class="bn" x="38" y="16">1</text><text class="bn" x="132" y="38">2</text>
       </svg>
-      <h3>Ask the cell again</h3>
-      <p>Recover, then face the next challenge without a new dose.</p>
+      <span class="sn">03</span>
+      <h3>Replicate in human cells</h3>
+      <p>Apply the sequence to human neurons, withdraw it, then ask the cell again: does it recover from a second hit?</p>
     </li>
   </ol>
 
