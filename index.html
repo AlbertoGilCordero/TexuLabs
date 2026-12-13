@@ -56,17 +56,17 @@ p{margin:0 0 1rem}
 
 /* hero */
 #hero{border-bottom:1px solid var(--line);overflow:hidden;position:relative}
-#hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:2.5rem;align-items:center;
+#hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:2.5rem;align-items:center;
   padding-top:clamp(2.5rem,6vw,5rem);padding-bottom:clamp(2.5rem,6vw,5rem)}
 #hero h1 em{font-style:normal;color:var(--green)}
 .hero-cta{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.8rem}
-#markwrap{position:relative;justify-self:center;width:min(100%,460px);aspect-ratio:1/1}
+#markwrap{position:relative;justify-self:end;align-self:stretch;width:auto;height:auto;aspect-ratio:1/1;max-width:100%}
 #mark3d{width:100%;height:100%;display:block}
 #markfall{position:absolute;inset:0;display:none;align-items:center;justify-content:center}
 #markfall img{width:78%}
 @media(max-width:880px){
   #hero .wrap{grid-template-columns:1fr;gap:1.5rem}
-  #markwrap{width:min(78%,320px);order:-1}
+  #markwrap{width:min(78%,320px);height:auto;justify-self:center;align-self:auto;order:-1}
 }
 
 /* idea */
@@ -2357,7 +2357,7 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     // crushed the neon green to white, so no tone mapping here.
     r.outputEncoding=THREE.sRGBEncoding;
     var sc=new THREE.Scene();
-    var cam=new THREE.PerspectiveCamera(34,1,0.1,100); cam.position.set(0,0,12.2);
+    var cam=new THREE.PerspectiveCamera(34,1,0.1,100); cam.position.set(0,0,8.8);
     var root=new THREE.Group(); root.scale.setScalar(0.74); sc.add(root);
 
     // Chrome only reads as chrome when it has something to reflect. This is a
@@ -2509,9 +2509,13 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     function size(){
       var w=cv.clientWidth||cv.parentNode.clientWidth, h=cv.clientHeight||w;
       if(!w||!h) return;
-      r.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix();
+      r.setSize(w,h,false); cam.aspect=w/h;
+      // si el lienzo es más alto que ancho, se abre el campo vertical para que el logo no se corte de lado
+      cam.fov=(w>=h)?34:2*Math.atan(Math.tan(17*Math.PI/180)*h/w)*180/Math.PI;
+      cam.updateProjectionMatrix();
     }
     window.addEventListener('resize',size); size();
+    if('ResizeObserver' in window) new ResizeObserver(size).observe(cv);
 
     var vis=true;
     if('IntersectionObserver' in window){
