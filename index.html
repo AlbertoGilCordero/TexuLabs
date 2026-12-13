@@ -350,6 +350,61 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
 .refbody .sec-head{margin:1.6rem 0 2rem}
 .refbody .sec-head h2{font-size:clamp(1.4rem,2.8vw,2rem)}
 @media(max-width:560px){.refbox summary{padding:1.1rem}.refbody{padding:.2rem 1.1rem 1.6rem}}
+
+/* ============ what it could mean ============ */
+.vquote{max-width:48rem;margin:3rem auto 0;text-align:center;font-family:var(--f-dis);
+  font-size:clamp(1.25rem,2.6vw,1.85rem);line-height:1.35;letter-spacing:-.02em;color:var(--ink-2);
+  text-wrap:balance}
+.vquote b{color:var(--ink);font-weight:700}
+.vquote b:last-of-type{color:var(--green)}
+
+.horizon{margin-top:clamp(3rem,7vw,5rem)}
+.hz-head{max-width:40rem}
+.hz-t{font-family:var(--f-dis);font-size:clamp(1.3rem,2.6vw,1.75rem);font-weight:700;
+  letter-spacing:-.02em;margin:0 0 .5rem}
+.hz-head p{color:var(--ink-2);font-size:.95rem;line-height:1.55;margin:0}
+
+.hz{list-style:none;margin:2.6rem 0 0;padding:0;position:relative;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.4rem}
+.hz-s::after{content:"";position:absolute;top:55px;left:68px;right:calc(-1.4rem + 8px);
+  height:1.5px;background:rgba(85,224,106,var(--a));z-index:0}
+.hz-s:last-child::after{right:auto;width:52px;
+  background:linear-gradient(90deg,rgba(85,224,106,var(--a)),rgba(85,224,106,0))}
+.hz-s{position:relative;z-index:1;min-width:0}
+.hz-n{display:block;font-family:var(--f-dis);font-size:.62rem;font-weight:700;letter-spacing:.2em;
+  color:rgba(85,224,106,var(--a));line-height:16px;margin:0 0 10px}
+.hz-ic{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;
+  border:1.5px solid rgba(85,224,106,var(--a));background:var(--bg);margin-bottom:1rem}
+.hz-ic svg{width:27px;height:27px;fill:none;stroke:var(--green);stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round;opacity:calc(.45 + var(--a) * .55)}
+.hz-c{display:block;font-family:var(--f-dis);font-size:.64rem;font-weight:600;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink-3);line-height:1.35;margin-bottom:.5rem;min-height:2.7em}
+.hz-s h3{font-size:1.02rem;font-weight:700;letter-spacing:-.015em;line-height:1.25;
+  margin:0 0 .4rem;min-height:2.4em;text-wrap:balance}
+.hz-s p{font-size:.85rem;line-height:1.5;color:var(--ink-2);margin:0}
+.hz-foot{margin:2.4rem 0 0;font-size:.82rem;color:var(--ink-3)}
+
+.limit{margin-top:clamp(2.5rem,5vw,3.5rem);display:grid;grid-template-columns:auto minmax(0,1fr);
+  gap:1.4rem;align-items:start;border-top:1px solid var(--line);padding-top:1.4rem}
+.limit .num{margin:0;white-space:nowrap}
+.limit h3{font-size:1.05rem;font-weight:700;letter-spacing:-.015em;margin:0 0 .4rem}
+.limit p{margin:0;color:var(--ink-2);font-size:.9rem;line-height:1.6;max-width:62ch}
+
+@media(max-width:1040px){
+  .hz{grid-template-columns:1fr;gap:1.9rem}
+  .hz-s::after{top:68px;bottom:calc(-1.9rem + 8px);left:29.5px;right:auto;width:1.5px;height:auto;
+    background:rgba(85,224,106,var(--a))}
+  .hz-s:last-child::after{top:68px;bottom:auto;width:1.5px;height:46px;
+    background:linear-gradient(180deg,rgba(85,224,106,var(--a)),rgba(85,224,106,0))}
+  .hz-c,.hz-s h3{min-height:0}
+  .hz-s{display:grid;grid-template-columns:60px minmax(0,1fr);gap:1.1rem;align-items:start}
+  .hz-n{grid-column:2;margin:0 0 .3rem}
+  .hz-ic{grid-row:1 / span 2;margin:0}
+  .hz-b{grid-column:2}
+}
+@media(max-width:560px){
+  .limit{grid-template-columns:1fr;gap:.7rem}
+}
 </style>
 
 <div id="bgfx" aria-hidden="true">
@@ -837,23 +892,73 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     </section>
   </div>
 
-  <div class="bigidea rev">
-    <p class="q">Medicine is already good at keeping damaged tissue <b>alive</b>.
-      Survival is a beginning. <b>Recovery</b> is the question.
-      The next challenge is the test.</p>
-    <p class="s"><b>A brain must keep working. Long-lived cells. A long-term challenge.</b>
-      Neurodegeneration is our motivation. ARCYRA starts with a precise question in human
-      neuronal models: can recovery capacity be preserved under repeated stress? Any
-      disease-specific application would come later.</p>
+  <p class="vquote">Medicine is already good at keeping damaged tissue <b>alive</b>.
+    <b>Recovery</b> is the question. The next challenge is the test.</p>
+
+  <div class="horizon">
+    <div class="hz-head">
+      <h3 class="hz-t">Where this could lead</h3>
+      <p>None of this follows unless the first question answers yes. If it does, these open up &mdash;
+        ordered by distance from the work we propose now.</p>
+    </div>
+    <ol class="hz">
+    <li class="hz-s" style="--a:.95">
+      <span class="hz-n">01</span>
+      <span class="hz-ic"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 29a13 13 0 1 1 26 0"/><path d="M20 29l8-9"/><circle cx="20" cy="29" r="2.2"/></svg></span>
+      <div class="hz-b">
+        <span class="hz-c">Even if our design fails</span>
+        <h3>A way to measure recovery</h3>
+        <p>An endpoint that asks what a cell can still do once the intervention is gone.</p>
+      </div>
+    </li>
+    <li class="hz-s" style="--a:.8">
+      <span class="hz-n">02</span>
+      <span class="hz-ic"><svg viewBox="0 0 40 40" aria-hidden="true"><line x1="6" y1="31" x2="34" y2="31"/><rect x="7" y="9" width="10" height="6" rx="3"/><rect x="15" y="17" width="10" height="6" rx="3"/><rect x="23" y="24" width="10" height="6" rx="3"/></svg></span>
+      <div class="hz-b">
+        <span class="hz-c">If timing proves decisive</span>
+        <h3>A design rule, not a molecule</h3>
+        <p>Failed antioxidant trials may have been a question of <i>when</i>, not <i>what</i>.</p>
+      </div>
+    </li>
+    <li class="hz-s" style="--a:.66">
+      <span class="hz-n">03</span>
+      <span class="hz-ic"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M15 5h10"/><path d="M17 5v9l-4 7v10a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V21l-4-7V5"/><circle cx="20" cy="26" r="4.2"/></svg></span>
+      <div class="hz-b">
+        <span class="hz-c">If the effect can be induced on demand</span>
+        <h3>Cells kept working outside the body</h3>
+        <p>Cell therapy, organ perfusion, cryopreservation &mdash; apply, withdraw, verify.</p>
+      </div>
+    </li>
+    <li class="hz-s" style="--a:.53">
+      <span class="hz-n">04</span>
+      <span class="hz-ic"><svg viewBox="0 0 40 40" aria-hidden="true"><line x1="10" y1="3" x2="13" y2="8"/><line x1="20" y1="2" x2="20" y2="8"/><line x1="30" y1="3" x2="27" y2="8"/><path d="M20 11l13 5v9c0 7-5.5 11.5-13 14-7.5-2.5-13-7-13-14v-9z"/></svg></span>
+      <div class="hz-b">
+        <span class="hz-c">If it can be delivered locally</span>
+        <h3>Shielding healthy tissue</h3>
+        <p>Radiotherapy, occupational exposure, long missions in space.</p>
+      </div>
+    </li>
+    <li class="hz-s" style="--a:.42">
+      <span class="hz-n">05</span>
+      <span class="hz-ic"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="14" cy="20" r="6"/><path d="M10 16L4 11M10 24L4 28M15 14V7M18 25l-2 8M20 20h15M30 15l5 5-5 5"/></svg></span>
+      <div class="hz-b">
+        <span class="hz-c">If recovery persists without re-dosing</span>
+        <h3>Neurodegeneration and ageing</h3>
+        <p>Our motivation. Cells that cannot be replaced, under decades of stress.</p>
+      </div>
+    </li>
+    </ol>
+    <p class="hz-foot">Directions, not a roadmap. Each one rests on a result we do not have.</p>
   </div>
 
-  <div class="grid2" style="margin-top:1.2rem">
-    <div class="card"><span class="num">A thought</span>
-      <h3>Perhaps damage is only part of the story.</h3>
-      <p>Ageing is complex. One question worth testing is whether cells lose the capacity to recover as well as accumulate damage.</p></div>
-    <div class="card" style="border-color:var(--line-2)"><span class="num">Honest limit</span>
+  <div class="limit">
+    <span class="num">Honest limit</span>
+    <div>
       <h3>What would prove us wrong?</h3>
-      <p>The full design must meet every requirement; no simpler design or alternative sequence can do the same. Unverified withdrawal defeats the timing claim. Failure to transfer or reproduce defeats the proof of concept.</p></div>
+      <p>The full design must meet every requirement; no simpler design or alternative sequence can
+        do the same. Unverified withdrawal defeats the timing claim. Failure to transfer or
+        reproduce defeats the proof of concept.</p>
+    </div>
   </div>
 </div></section>
 
