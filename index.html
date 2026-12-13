@@ -76,11 +76,54 @@ p{margin:0 0 1rem}
   font-size:clamp(1.35rem,3vw,2.3rem);max-width:58rem;margin:0 auto;text-align:center}
 .ideabig b{color:var(--green);font-weight:600}
 .ideabig .dim{color:var(--ink-3);font-weight:500}
-.three{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin-top:2.8rem}
-@media(max-width:800px){.three{grid-template-columns:1fr}}
-.three .b{border-top:2px solid var(--green);padding-top:1rem}
-.three .b .w{font-family:var(--f-dis);font-size:1.3rem;font-weight:700;letter-spacing:-.02em}
-.three .b p{font-size:.93rem;color:var(--ink-2);margin:.5rem 0 0}
+.ideabig{font-size:clamp(1.5rem,3.4vw,2.5rem)}
+.ideabig b{display:inline}
+.flow{list-style:none;margin:2.8rem auto 0;padding:0;max-width:66rem;display:grid;
+  grid-template-columns:1fr 3.5rem 1fr 3.5rem 1fr;align-items:start;gap:.6rem}
+.flow .node{text-align:center;min-width:0}
+.flow .ico{width:100%;max-width:190px;height:auto;display:block;margin:0 auto .9rem;overflow:visible}
+.flow h3{font-size:1.2rem;font-weight:700;letter-spacing:-.02em;margin:0}
+.flow p{font-size:.92rem;line-height:1.45;color:var(--ink-2);margin:.4rem auto 0;max-width:17rem}
+.flow .link{align-self:center;margin-top:-4.2rem}
+.flow .link svg{width:100%;height:auto;display:block;overflow:visible}
+.flow .link line{stroke:var(--green);stroke-width:2;stroke-dasharray:5 6;animation:flowdash 1.4s linear infinite}
+.flow .link path{fill:none;stroke:var(--green);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@keyframes flowdash{to{stroke-dashoffset:-22}}
+/* 1 · la bacteria */
+.ico .rays line{stroke:#dcefff;stroke-width:1.4;opacity:.55;stroke-dasharray:14 40;animation:ray 2.4s linear infinite}
+.ico .rays line:nth-child(2){animation-delay:-.8s}.ico .rays line:nth-child(3){animation-delay:-1.6s}
+@keyframes ray{from{stroke-dashoffset:54}to{stroke-dashoffset:0}}
+.ico .shield{fill:none;stroke:var(--green);stroke-width:1.4;stroke-dasharray:3 5;opacity:.7}
+.ico .cell circle{fill:rgba(255,107,90,.14);stroke:#ff8f80;stroke-width:1.6}
+.ico .dna path{fill:none;stroke:#f3e7df;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+/* 2 · la secuencia */
+.ico .axis{fill:none;stroke:var(--ink-3);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ico .tl{fill:var(--ink-3);font:600 10px var(--f-dis);letter-spacing:.08em;text-anchor:end}
+.ico .fa{fill:rgba(85,224,106,.22);stroke:var(--green);stroke-width:1.6}
+.ico .fb{fill:rgba(159,216,239,.2);stroke:#9fd8ef;stroke-width:1.6}
+.ico .q{fill:none;stroke:var(--amber);stroke-width:1.6;stroke-dasharray:4 4}
+.ico .qt{fill:var(--amber);font:700 18px var(--f-dis);text-anchor:middle}
+/* 3 · la neurona */
+.ico .neu path{fill:none;stroke:#5fb8c9;stroke-width:2.2;stroke-linecap:round}
+.ico .soma{fill:rgba(95,184,201,.25);stroke:#7fd3e2;stroke-width:1.8}
+.ico .bolt{fill:none;stroke:var(--amber);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ico .b2{animation:blink 2.6s ease-in-out infinite}
+@keyframes blink{0%,55%{opacity:.25}70%,100%{opacity:1}}
+.ico .bn{fill:var(--amber);font:700 9px var(--f-dis)}
+.status{display:flex;align-items:center;justify-content:center;gap:.55rem;text-align:center;
+  margin:2.6rem auto 0;font-size:.8rem;color:var(--ink-2);max-width:40rem}
+.status .dot{flex:0 0 8px;height:8px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 0 0 rgba(85,224,106,.6);animation:pulse 2s ease-out infinite}
+@keyframes pulse{to{box-shadow:0 0 0 10px rgba(85,224,106,0)}}
+@media(max-width:800px){
+  .flow{grid-template-columns:1fr;gap:.4rem}
+  .flow .ico{max-width:170px}
+  .flow .link{margin:.5rem auto .7rem;width:100%;height:2.4rem;display:flex;align-items:center;justify-content:center}
+  .flow .link svg{width:2.6rem;transform:rotate(90deg)}
+  .status{display:block}
+  .status .dot{display:inline-block;width:8px;height:8px;margin-right:.45rem;vertical-align:middle}
+}
+@media(prefers-reduced-motion:reduce){.flow .link line,.ico .rays line,.ico .b2,.status .dot{animation:none}}
 
 /* sections */
 section,#idea{scroll-margin-top:72px}
@@ -461,9 +504,8 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     <p class="eyebrow">Molecular resilience · Early-stage research</p>
     <h1>Surviving is not<br><em>healing.</em></h1>
     <p class="lede" style="margin-top:1.5rem">
-      The first hit is only half the story. Survival tells us a cell is alive, not whether
-      it has recovered. Can a designed sequence of molecular functions help it face the
-      next challenge?
+      A cell can survive without functioning properly. Can a sequence of molecular
+      functions help it recover and face the next challenge?
     </p>
     <div class="arcyra">
       <span class="an">ARCYRA</span>
@@ -482,24 +524,63 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
 </div></header>
 
 <div id="idea"><div class="wrap">
-  <p class="eyebrow">The idea</p>
-  <p class="ideabig">
-    <b>Nature has tested the limits. We&rsquo;re studying how.</b>
-    Some microorganisms withstand extraordinary levels of ionising radiation and oxidative
-    stress. Their ability to protect the machinery of life inspires our research.
-    <span class="dim">Our research begins with a rare opportunity: access to microbial samples
-    from radiation-exposed environments, where nature may hold unexplored molecular strategies
-    for cellular resilience. Metagenomic analysis is already under way. In parallel, ARCYRA asks:
-    can we engineer recovery in human neuronal cells?</span>
-  </p>
-  <div class="three">
-    <div class="b"><div class="w">Read nature.</div>
-      <p>Study how resilient microorganisms protect essential cellular machinery. Explore microbial diversity for clues worth testing.</p></div>
-    <div class="b"><div class="w">Build the question.</div>
-      <p>Two complementary functions. A controlled sequence. One test: does their organisation make a difference?</p></div>
-    <div class="b"><div class="w">Ask the cell again.</div>
-      <p>Measure recovery after one challenge. Withdraw the intervention, then test whether the cell can recover again.</p></div>
-  </div>
+  <p class="eyebrow" style="text-align:center">The idea</p>
+  <h2 class="ideabig"><b>Nature has tested the limits.</b> We&rsquo;re studying how.</h2>
+
+  <ol class="flow" aria-label="The idea in three steps">
+    <li class="node">
+      <svg class="ico" viewBox="0 0 160 120" aria-hidden="true">
+        <g class="rays">
+          <line x1="6" y1="4" x2="62" y2="46"/><line x1="26" y1="0" x2="76" y2="38"/><line x1="0" y1="26" x2="54" y2="62"/>
+        </g>
+        <circle class="shield" cx="81" cy="61" r="50"/>
+        <g class="cell">
+          <circle cx="64" cy="44" r="17"/><circle cx="98" cy="44" r="17"/>
+          <circle cx="64" cy="78" r="17"/><circle cx="98" cy="78" r="17"/>
+        </g>
+        <g class="dna">
+          <path transform="translate(64 44) rotate(0)" d="M-7-1c1-6 9-7 11-2s-3 8-8 6-4-8 1-9 9 2 7 7-9 4-10-1 4-6 8-3"/>
+          <path transform="translate(98 44) rotate(70)" d="M-7-1c1-6 9-7 11-2s-3 8-8 6-4-8 1-9 9 2 7 7-9 4-10-1 4-6 8-3"/>
+          <path transform="translate(64 78) rotate(150)" d="M-7-1c1-6 9-7 11-2s-3 8-8 6-4-8 1-9 9 2 7 7-9 4-10-1 4-6 8-3"/>
+          <path transform="translate(98 78) rotate(230)" d="M-7-1c1-6 9-7 11-2s-3 8-8 6-4-8 1-9 9 2 7 7-9 4-10-1 4-6 8-3"/>
+        </g>
+      </svg>
+      <h3>Read nature</h3>
+      <p>Microbes that survive radiation protect their cellular machinery.</p>
+    </li>
+
+    <li class="link" aria-hidden="true"><svg viewBox="0 0 80 20"><line x1="2" y1="10" x2="70" y2="10"/><path d="M66 4l8 6-8 6"/></svg></li>
+
+    <li class="node">
+      <svg class="ico" viewBox="0 0 160 120" aria-hidden="true">
+        <line class="axis" x1="16" y1="96" x2="142" y2="96"/><path class="axis" d="M138 91l7 5-7 5"/>
+        <text class="tl" x="146" y="112">time</text>
+        <rect class="fa" x="24" y="40" width="54" height="16" rx="8"/>
+        <rect class="fb" x="66" y="64" width="54" height="16" rx="8"/>
+        <circle class="q" cx="132" cy="30" r="15"/><text class="qt" x="132" y="36">?</text>
+      </svg>
+      <h3>Build the question</h3>
+      <p>Two functions, in a set order. Does the order matter?</p>
+    </li>
+
+    <li class="link" aria-hidden="true"><svg viewBox="0 0 80 20"><line x1="2" y1="10" x2="70" y2="10"/><path d="M66 4l8 6-8 6"/></svg></li>
+
+    <li class="node">
+      <svg class="ico" viewBox="0 0 160 120" aria-hidden="true">
+        <g class="neu">
+          <path d="M66 60L40 34M52 46L36 46M66 64L34 80M46 72L40 92M72 52L70 22M71 34L84 18M84 64L150 70M134 68l10 -10M134 68l10 10"/>
+        </g>
+        <circle class="soma" cx="74" cy="60" r="13"/>
+        <path class="bolt b1" d="M30 8l-7 13h7l-6 12"/>
+        <path class="bolt b2" d="M124 30l-7 13h7l-6 12"/>
+        <text class="bn" x="38" y="16">1</text><text class="bn" x="132" y="38">2</text>
+      </svg>
+      <h3>Ask the cell again</h3>
+      <p>Recover, then face the next challenge without a new dose.</p>
+    </li>
+  </ol>
+
+  <p class="status"><span class="dot"></span>Microbial samples from radiation-exposed environments &middot; metagenomic analysis under way</p>
 </div></div>
 
 <!-- ================= STORY ================= -->
