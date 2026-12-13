@@ -4996,14 +4996,15 @@ body > *:not(#bgfx){position:relative;z-index:1}
   }
 
   /* ---- una célula humana, con su bicapa, su núcleo y sus mitocondrias ---- */
-  function mkCell(r,seed,nmito){
-    var g=new THREE.Group();
+  function mkCell(r,seed,nmito,seg){
+    var g=new THREE.Group(); seg=seg||80;
     var mem=new THREE.MeshPhysicalMaterial({color:0x7fd8c0,roughness:.3,metalness:0,
       transparent:true,opacity:.17,side:THREE.DoubleSide,depthWrite:false,
       map:TEX.bil,normalMap:TEX.bilN,normalScale:new THREE.Vector2(.85,.85),
       clearcoat:.9,clearcoatRoughness:.22,envMapIntensity:.85,
       emissive:0x0f4434,emissiveIntensity:.6});
-    g.add(new THREE.Mesh(lumpy(new THREE.SphereGeometry(r,80,54),r*.055,seed*1.7,seed*2.3),mem));
+    g.add(new THREE.Mesh(lumpy(new THREE.SphereGeometry(r,seg,Math.round(seg*.68)),
+      r*.055,seed*1.7,seed*2.3),mem));
     var rim=new THREE.Mesh(new THREE.SphereGeometry(r*1.02,48,32),
       new THREE.MeshBasicMaterial({color:0x6effc0,transparent:true,opacity:.11,
         blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.BackSide}));
@@ -5125,79 +5126,141 @@ body > *:not(#bgfx){position:relative;z-index:1}
   /* ════════════════ 04 · proteger el tejido ════════════════ */
   var S4=(function(){
     var sc=new THREE.Scene(); sc.environment=ENV; lights(sc);
-    var cam=new THREE.PerspectiveCamera(36,1.6,0.1,120); cam.position.set(0,-0.25,15.8);
+    var cam=new THREE.PerspectiveCamera(37,1.6,0.1,140); cam.position.set(0,-1.2,15.2);
+    cam.lookAt(0,-1.5,0);
     var root4=new THREE.Group(); sc.add(root4);
+    var DR=5.1, DY=-4.15;                      // radio y base de la cúpula
 
-    // el escudo lleva la red hexagonal de la capa S
-    var dome=new THREE.Mesh(new THREE.SphereGeometry(5.1,96,48,0,Math.PI*2,0,Math.PI*.46),
-      new THREE.MeshPhysicalMaterial({color:0x58e0a0,roughness:.3,metalness:0,
-        map:TEX.slay,normalMap:TEX.slayN,normalScale:new THREE.Vector2(1.1,1.1),
-        transparent:true,opacity:.2,side:THREE.DoubleSide,envMapIntensity:1.5,
-        clearcoat:1,clearcoatRoughness:.12,emissive:0x1c6a48,
-        emissiveIntensity:.5,depthWrite:false}));
-    dome.position.y=-1.1; root4.add(dome);
-    var edge=new THREE.Mesh(new THREE.TorusGeometry(5.06,.075,16,140),
-      new THREE.MeshStandardMaterial({color:0x2aa05e,emissive:0x2f9f66,emissiveIntensity:.8,
-        roughness:.4,metalness:0,envMapIntensity:.5}));
-    edge.rotation.x=Math.PI/2; edge.position.y=-1.1; root4.add(edge);
+    /* el campo: una lámina casi invisible con el borde encendido */
+    var fres=new THREE.ShaderMaterial({
+      uniforms:{c:{value:new THREE.Color(0x6effb4)},p:{value:4.6},i:{value:1.0}},
+      vertexShader:'varying vec3 vN;varying vec3 vP;void main(){vN=normalize(normalMatrix*normal);'+
+        'vec4 mv=modelViewMatrix*vec4(position,1.);vP=mv.xyz;gl_Position=projectionMatrix*mv;}',
+      fragmentShader:'uniform vec3 c;uniform float p;uniform float i;varying vec3 vN;varying vec3 vP;'+
+        'void main(){float f=pow(1.0-abs(dot(normalize(vN),normalize(-vP))),p);'+
+        'gl_FragColor=vec4(c*f*i,f*0.46);}',
+      transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+    var shell=new THREE.Mesh(new THREE.SphereGeometry(DR,110,56,0,Math.PI*2,0,Math.PI*.48),fres);
+    shell.position.y=DY; root4.add(shell);
 
+    /* la red hexagonal de la capa S, que es la estructura que protege */
+    var latTex=TEX.slay.clone(); latTex.needsUpdate=true; latTex.repeat.set(13,7);
+    var latN=TEX.slayN.clone(); latN.needsUpdate=true; latN.repeat.set(13,7);
+    var lat=new THREE.Mesh(new THREE.SphereGeometry(DR*.985,120,60,0,Math.PI*2,0,Math.PI*.48),
+      new THREE.MeshPhysicalMaterial({color:0x3fbf86,roughness:.34,metalness:0,
+        map:latTex,normalMap:latN,normalScale:new THREE.Vector2(1.5,1.5),
+        transparent:true,opacity:.085,side:THREE.FrontSide,depthWrite:false,
+        envMapIntensity:1.9,clearcoat:1,clearcoatRoughness:.1,
+        emissive:0x18684a,emissiveIntensity:.13}));
+    lat.position.y=DY; root4.add(lat);
+
+    /* el apoyo: un aro tenue y el derrame de luz sobre el suelo */
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(DR*.995,.045,12,160),
+      new THREE.MeshStandardMaterial({color:0x2f9f6a,emissive:0x2aa06a,emissiveIntensity:.5,
+        roughness:.45,metalness:0,envMapIntensity:.4,transparent:true,opacity:.75}));
+    ring.rotation.x=Math.PI/2; ring.position.y=DY; root4.add(ring);
+    (function(){
+      var c=document.createElement('canvas'); c.width=c.height=256;
+      var x=c.getContext('2d'), g=x.createRadialGradient(128,128,0,128,128,128);
+      g.addColorStop(0,'rgba(74,224,140,.5)'); g.addColorStop(.45,'rgba(40,160,100,.14)');
+      g.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle=g; x.fillRect(0,0,256,256);
+      var sp=new THREE.Mesh(new THREE.PlaneGeometry(15,15),
+        new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,
+          opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false}));
+      sp.rotation.x=-Math.PI/2; sp.position.y=-4.3; root4.add(sp);
+    })();
+
+    var floor=new THREE.Mesh(new THREE.CircleGeometry(DR*.995,88),
+      new THREE.MeshStandardMaterial({color:0x05120f,roughness:1,metalness:0,
+        emissive:0x04100c,emissiveIntensity:.25,envMapIntensity:.12}));
+    floor.rotation.x=-Math.PI/2; floor.position.y=DY+.02; root4.add(floor);
+    var inner=new THREE.PointLight(0x6fe8b0,1.1,9,2);
+    inner.position.set(0,-2.4,0.6); root4.add(inner);
+
+    /* el tejido: células que se tocan, no cuentas de collar */
     var cells=[];
-    [[-3.3,-3.2,.2,.78],[-1.6,-3.6,-.5,.62],[0,-3.1,.4,.86],[1.7,-3.6,-.4,.64],[3.3,-3.2,.1,.76]]
+    [[-3.05,-3.42,-1.5,.62],[-1.6,-3.08,-.35,.74],[-2.35,-3.5,1.25,.56],
+     [-0.2,-3.46,1.05,.6],[0.75,-3.0,-.9,.8],[2.0,-3.44,.6,.66],
+     [3.15,-3.1,-1.15,.58],[1.35,-3.52,1.85,.5],[-3.9,-3.3,.35,.52]]
       .forEach(function(c,i){
-        var g=mkCell(c[3],i+7,2); g.position.set(c[0],c[1],c[2]);
-        g.userData.y0=c[1]; g.userData.ph=i*1.4; root4.add(g); cells.push(g);
+        var g=mkCell(c[3],i+7,2,52); g.position.set(c[0],c[1],c[2]);
+        g.userData.y0=c[1]; g.userData.ph=i*.9; root4.add(g); cells.push(g);
       });
 
-    var N=90, rp=new Float32Array(N*6), rs=new Float32Array(N);
-    for(var q=0;q<N;q++){
-      var x=(Math.random()-.5)*15, z=(Math.random()-.5)*7, y=4+Math.random()*9;
-      rp[q*6]=x; rp[q*6+1]=y; rp[q*6+2]=z;
-      rp[q*6+3]=x-.5; rp[q*6+4]=y-1.5; rp[q*6+5]=z;
-      rs[q]=.16+Math.random()*.2;
+    /* la radiación */
+    var N=84, rp=new Float32Array(N*6), rs=new Float32Array(N), rl=new Float32Array(N);
+    function respawn(q){
+      var x=(Math.random()-.5)*17, z=(Math.random()-.5)*8;
+      rp[q*6]=x; rp[q*6+1]=7+Math.random()*7; rp[q*6+2]=z;
+      rs[q]=.16+Math.random()*.2; rl[q]=.65+Math.random()*1.0;
+      rp[q*6+3]=x-rl[q]*.17; rp[q*6+4]=rp[q*6+1]-rl[q]; rp[q*6+5]=z;
     }
+    for(var q0=0;q0<N;q0++){ respawn(q0); rp[q0*6+1]=-2+Math.random()*16;
+      rp[q0*6+4]=rp[q0*6+1]-rl[q0]; }
     var rg=new THREE.BufferGeometry(); rg.setAttribute('position',new THREE.BufferAttribute(rp,3));
-    var rain=new THREE.LineSegments(rg,new THREE.LineBasicMaterial({color:0xdcefff,
-      transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false}));
-    sc.add(rain);
+    var rain=new THREE.LineSegments(rg,new THREE.LineBasicMaterial({color:0xcfe4f5,
+      transparent:true,opacity:.38,blending:THREE.AdditiveBlending,depthWrite:false}));
+    root4.add(rain);
 
-    var SP=[],spg=new THREE.SphereGeometry(.13,12,8);
-    for(var k=0;k<10;k++){
-      var m=new THREE.Mesh(spg,new THREE.MeshBasicMaterial({color:0xffd48a,transparent:true,
-        opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
-      m.userData.t=Math.random(); root4.add(m); SP.push(m);
+    /* cada impacto deja una onda sobre la superficie */
+    var RIP=[], rgeo=new THREE.TorusGeometry(1,.028,8,56);
+    for(var k=0;k<14;k++){
+      var m=new THREE.Mesh(rgeo,new THREE.MeshBasicMaterial({color:0x8fffc4,transparent:true,
+        opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));
+      m.visible=false; m.userData.t=1; root4.add(m); RIP.push(m);
+    }
+    var FL=[], fgeo=new THREE.SphereGeometry(.12,12,8);
+    for(var k2=0;k2<14;k2++){
+      var f=new THREE.Mesh(fgeo,new THREE.MeshBasicMaterial({color:0xd8f6c8,transparent:true,
+        opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));
+      f.visible=false; f.userData.t=1; root4.add(f); FL.push(f);
+    }
+    var rix=0;
+    var CEN=new THREE.Vector3(0,DY,0), UP=new THREE.Vector3(0,1,0);
+    function hitFx(x,y,z){
+      var n=new THREE.Vector3(x,y-DY,z).normalize();
+      var r=RIP[rix%RIP.length], f=FL[rix%FL.length]; rix++;
+      r.position.set(x,y,z); r.lookAt(x+n.x,y+n.y,z+n.z);
+      r.userData.t=0; r.visible=true;
+      f.position.set(x,y,z); f.userData.t=0; f.visible=true;
     }
 
     return {sc:sc,cam:cam,step:function(t,dt){
-      root4.rotation.y=Math.sin(t*.16)*.3;
-      var a=rg.attributes.position,A=a.array;
+      root4.rotation.y=Math.sin(t*.15)*.26;
+      lat.rotation.y+=dt*.035;
+      var a=rg.attributes.position, A=a.array;
       for(var q=0;q<N;q++){
-        var i6=q*6, d=rs[q]*dt*58;
-        A[i6+1]-=d; A[i6+4]-=d; A[i6]-=d*.33; A[i6+3]-=d*.33;
-        var yy=A[i6+1], xx=A[i6], zz=A[i6+2];
-        var hit=Math.sqrt(xx*xx+zz*zz*1.4);
-        if(yy < -1.1+Math.sqrt(Math.max(0,5.1*5.1-hit*hit))*(hit<5.1?1:0) || yy<-1.4){
-          A[i6]=(Math.random()-.5)*15; A[i6+2]=(Math.random()-.5)*7; A[i6+1]=8+Math.random()*5;
-          A[i6+3]=A[i6]-.5; A[i6+5]=A[i6+2]; A[i6+4]=A[i6+1]-1.5;
-        }
+        var i6=q*6, d=rs[q]*dt*62;
+        A[i6+1]-=d; A[i6+4]-=d; A[i6]-=d*.17; A[i6+3]-=d*.17;
+        var xx=A[i6], yy=A[i6+1], zz=A[i6+2];
+        var hr=Math.sqrt(xx*xx+zz*zz);
+        if(hr<DR){
+          var sy=DY+Math.sqrt(Math.max(0,DR*DR-hr*hr));
+          if(yy<=sy){ hitFx(xx,sy,zz); respawn(q); continue; }
+        } else if(yy<DY-.6){ respawn(q); }
       }
       a.needsUpdate=true;
-      SP.forEach(function(m,i){
-        m.userData.t+=dt*.9;
-        if(m.userData.t>1){
-          m.userData.t=0;
-          var th=Math.random()*Math.PI*2, ph=Math.random()*Math.PI*.42;
-          m.position.set(5.1*Math.sin(ph)*Math.cos(th),-1.1+5.1*Math.cos(ph),
-            5.1*Math.sin(ph)*Math.sin(th));
-        }
-        var u=m.userData.t;
-        m.material.opacity=u<.35?(1-u/.35):0;
-        m.scale.setScalar(.6+u*3.4);
+      RIP.forEach(function(m){
+        if(m.userData.t>=1){ if(m.visible) m.visible=false; return; }
+        m.userData.t+=dt*1.7; var u=Math.min(1,m.userData.t);
+        m.scale.setScalar(.05+u*.7);
+        m.material.opacity=(1-u)*.5;
       });
+      FL.forEach(function(f){
+        if(f.userData.t>=1){ if(f.visible) f.visible=false; return; }
+        f.userData.t+=dt*4.4; var u=Math.min(1,f.userData.t);
+        f.scale.setScalar(.3+u*1.0); f.material.opacity=(1-u)*.62;
+      });
+      // el campo responde a lo que absorbe
+      var pulse=0; RIP.forEach(function(m){ if(m.userData.t<.35) pulse+=.1; });
+      fres.uniforms.i.value=1.0+Math.min(.8,pulse)+Math.sin(t*1.7)*.1;
+      lat.material.emissiveIntensity=.36+Math.min(.5,pulse*.6);
+      ring.material.emissiveIntensity=.42+Math.sin(t*1.9)*.14;
+      inner.intensity=1.35+Math.min(.7,pulse*.8)+Math.sin(t*1.3)*.12;
       cells.forEach(function(g,i){
-        g.position.y=g.userData.y0+Math.sin(t*.7+g.userData.ph)*.1;
-        g.rotation.y+=.0019;
+        g.position.y=g.userData.y0+Math.sin(t*.75+g.userData.ph)*.09;
+        g.rotation.y+=.0017+i*.0002;
       });
-      edge.material.emissiveIntensity=.7+Math.sin(t*2.1)*.22;
       return '';
     }};
   })();
