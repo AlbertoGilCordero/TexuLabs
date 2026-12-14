@@ -257,7 +257,9 @@ section{padding-block:clamp(4rem,9vw,7rem)}
 
 /* team */
 #team{background:var(--bg-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.people{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(1.2rem,3vw,2.4rem)}
+.people{--pg:clamp(1.2rem,3vw,2.4rem);
+  display:grid;grid-template-columns:repeat(2,1fr);gap:var(--pg)}
+.person.solo{grid-column:1/-1;width:calc((100% - var(--pg))/2);justify-self:center}
 .person{background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden;
   display:flex;flex-direction:column}
 .person img{width:100%;aspect-ratio:29/20;object-fit:cover;object-position:center;background:#0B0B09}
@@ -275,7 +277,7 @@ section{padding-block:clamp(4rem,9vw,7rem)}
   border:1px solid var(--line-2);border-radius:8px;padding:.4rem .75rem}
 .person .li:hover{border-color:var(--green)}
 .person .li svg{flex:none}
-@media(max-width:720px){.people{grid-template-columns:1fr}}
+@media(max-width:720px){.people{grid-template-columns:1fr}.person.solo{width:100%}}
 
 /* modal */
 #ov{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;
@@ -1613,6 +1615,15 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
         <a class="li" href="https://www.linkedin.com/in/fernando-raigoso/" target="_blank" rel="noopener noreferrer">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 11-.02 5 2.5 2.5 0 01.02-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-.95 1.83-1.95 3.76-1.95C20.2 8.75 21 11 21 14.1V21h-4v-6.1c0-1.45-.03-3.32-2.03-3.32-2.03 0-2.34 1.58-2.34 3.21V21H9z"/></svg>
           LinkedIn</a>
+      </div>
+    </div>
+    <div class="person solo">
+      <img src="team-alberto.webp" alt="Alberto Gil Cordero" width="870" height="600" loading="lazy">
+      <div class="meta">
+        <div class="nm">Alberto Gil Cordero</div>
+        <div class="rl">Chief Operations Officer</div>
+        <div class="bio">A nuclear engineer by training, Alberto has worked on ionising radiation and how its effects are measured and controlled, with research at SCK CEN and a master’s thesis in medical physics. It is the same kind of damage ARCYRA is built around, approached from the physics side.</div>
+        <div class="bio">He coordinates a European EIC Pathfinder consortium at RenU Fuel Solutions and brings that to TEXU Labs: assembling partners, holding a research programme to its milestones and keeping the work moving between them.</div>
       </div>
     </div>
   </div>
