@@ -257,7 +257,8 @@ section{padding-block:clamp(4rem,9vw,7rem)}
 
 /* team */
 #team{background:var(--bg-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.people{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(1.2rem,3vw,2.4rem)}
+.people{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(1.2rem,3vw,2.4rem);
+  align-items:start}
 .person{background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden;
   display:flex;flex-direction:column}
 .person img{width:100%;aspect-ratio:29/20;object-fit:cover;object-position:center;background:#0B0B09}
@@ -265,7 +266,9 @@ section{padding-block:clamp(4rem,9vw,7rem)}
 .person .nm{font-family:var(--f-dis);font-size:clamp(1.2rem,2.2vw,1.6rem);font-weight:700;
   letter-spacing:-.025em;line-height:1.12}
 .person .rl{font-family:var(--f-dis);font-size:.72rem;font-weight:600;letter-spacing:.14em;
-  text-transform:uppercase;color:var(--green);margin-top:.5rem}
+  text-transform:uppercase;color:var(--green);margin-top:.5rem;line-height:1.55}
+.person .rl sup{letter-spacing:0;font-size:.72em}
+.person .bio sup{font-size:.7em}
 .person .bio{font-size:.95rem;color:var(--ink-2);margin-top:.9rem;line-height:1.55;max-width:38rem}
 .person .bio+.bio{margin-top:.7rem}
 .person .li{display:inline-flex;align-items:center;gap:.45rem;margin-top:1.2rem;
@@ -1606,8 +1609,11 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
       <img src="team-fernando.webp" alt="Fernando Raigoso Robledo" width="870" height="600" loading="lazy">
       <div class="meta">
         <div class="nm">Fernando Raigoso Robledo</div>
-        <div class="rl">Co-founder</div>
-        <div class="bio">Builds the business and funding strategy behind the science, coordinating financial planning, institutional engagement and the route towards future innovation.</div>
+        <div class="rl">Co-founder, Chief Financial Officer &amp; Program Manager · PMP<sup>®</sup></div>
+        <div class="bio">Fernando is co-founder of TEXU Labs and serves as the company’s Chief Financial Officer — CFO — and Program Manager. He holds the Project Management Professional — PMP<sup>®</sup> — certification from the Project Management Institute — PMI —, an internationally recognised credential in project management.</div>
+        <div class="bio">As Program Manager, Fernando supports the planning, coordination and delivery of TEXU Labs’ scientific and technological programmes, translating complex research objectives into structured work plans with clearly defined responsibilities, resources, milestones, dependencies, risks and decision points.</div>
+        <div class="bio">In his role as CFO, he oversees financial planning, budgeting, resource allocation, financial control and the operational sustainability of the company. He also contributes to the financial preparation of public-funding proposals, scenario analysis and the planning of the resources required to execute TEXU Labs’ research programmes.</div>
+        <div class="bio">His combined responsibilities are particularly important in multidisciplinary, high-risk projects, where scientific ambition must remain aligned with available resources, partner commitments, intellectual-property considerations and the company’s long-term strategic objectives.</div>
         <a class="li" href="https://www.linkedin.com/in/fernando-raigoso/" target="_blank" rel="noopener noreferrer">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 11-.02 5 2.5 2.5 0 01.02-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-.95 1.83-1.95 3.76-1.95C20.2 8.75 21 11 21 14.1V21h-4v-6.1c0-1.45-.03-3.32-2.03-3.32-2.03 0-2.34 1.58-2.34 3.21V21H9z"/></svg>
           LinkedIn</a>
