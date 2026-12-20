@@ -211,6 +211,7 @@ section{padding-block:clamp(4rem,9vw,7rem)}
   background:rgba(7,8,7,.74);border:1px solid var(--line-2);border-left:2px solid var(--green);
   padding:.3rem .55rem;border-radius:4px;white-space:nowrap;opacity:0;transition:opacity .45s ease}
 .lab.on{opacity:1}
+.lab .l2{display:block;margin-top:.18rem;color:var(--ink);font-weight:600}
 .lab b{color:var(--green);font-weight:600}
 .stage-ui{position:absolute;inset:auto 0 0 0;padding:1.1rem;
   background:linear-gradient(0deg,rgba(4,6,5,.94) 20%,transparent)}
@@ -3267,7 +3268,7 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     st.textContent=STEPS[step].t; sp.textContent=STEPS[step].p;
     [].forEach.call(dots.children,function(d,k){d.classList.toggle('on',k===step);});
     prev.disabled=(step===0); next.disabled=(step===STEPS.length-1);
-    panel.classList.toggle('on', step===6);
+    panel.classList.toggle('on', step===6); fitView();
     mask.classList.toggle('on', step>=5 && step<=6);
     setStage(step);
   }
@@ -3948,8 +3949,8 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     neu:mkLabel('<b>Human iPSC-derived neuronal model</b>',NEU.userData.neuLab),
     arch:mkLabel('<b>Hypothesised molecular architecture</b>',new THREE.Vector3(-3.4,1.6,.6)),
     axn:mkLabel('<b>Axon</b> · neuronal projections',NEU.userData.axLab),
-    a1:mkLabel('<b>Testing resilience to repeated stress</b>',new THREE.Vector3(-6.9,-2.3,0)),
-    a2:mkLabel('<b>Exploring cellular resilience</b>',new THREE.Vector3(5.2,-3.7,0)),
+    a1:mkLabel('<b>Testing resilience to repeated stress</b><span class="l2">Bacterial cell \u00b7 <i>Deinococcus</i></span>',new THREE.Vector3(-6.9,-2.7,0)),
+    a2:mkLabel('<b>Exploring cellular resilience</b><span class="l2">Human cells</span>',new THREE.Vector3(5.2,-4.0,0)),
     a3:mkLabel('<b>A reproducible research framework</b>',new THREE.Vector3(-1.4,6.0,0)),
     aB:mkLabel('Bacterial cell \u00b7 <i>Deinococcus</i>',new THREE.Vector3(-6.9,-3.2,0)),
     aH:mkLabel('Human cells',new THREE.Vector3(5.2,-4.5,0))
@@ -3989,7 +3990,7 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     else if(i===3) showLabels([L.mn,L.w1,L.w2,L.w3]);
     else if(i===4) showLabels([L.cA,L.cB]);
     else if(i===5) showLabels([L.neu,L.mito,L.axn,L.arch]);
-    else if(i===7) showLabels([L.a1,L.a2,L.a3,L.aB,L.aH]);
+    else if(i===7) showLabels([L.a1,L.a2,L.a3]);
     else showLabels([]);
     if(i===5) installMotifs();
     if(i!==6) resetSim();
@@ -4138,7 +4139,20 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     var w=cv.clientWidth||cv.parentNode.clientWidth,h=cv.clientHeight||420;
     if(!w||!h) return;
     renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
+    // en pantalla ancha el texto vive en una columna a la izquierda: se corre el
+    // encuadre medio ancho de esa columna para centrar la escena en lo que queda libre
+    fitView(w,h);
     if(composer) composer.setSize(w,h);
+  }
+  function fitView(w,h){
+    w=w||cv.clientWidth; h=h||cv.clientHeight; if(!w||!h) return;
+    var st=cv.parentNode, ui=st.querySelector('.stage-ui'), pn=st.querySelector('.panel.on'), off=0;
+    if(ui && window.innerWidth>=1180){
+      // centro del hueco libre entre la columna de texto y, si esta, el panel del simulador
+      off=ui.offsetWidth*0.5 - (pn ? (pn.offsetWidth+18)*0.5 : 0);
+    }
+    off=Math.round(off);
+    if(off) camera.setViewOffset(w,h,-off,0,w,h); else camera.clearViewOffset();
   }
   window.addEventListener('resize',resize);
   var visible=true;
@@ -5057,6 +5071,26 @@ body > *:not(#bgfx){position:relative;z-index:1}
 .simph span:empty{display:none}
 @media(max-width:760px){.simph{display:none}}
 /* la franja inferior no debe tapar el panel: sólo sus controles reciben clics */
+
+/* ── how it works a pantalla completa ── */
+@media(min-width:1180px){
+  #journey #scene{aspect-ratio:auto;height:clamp(460px,calc(100svh - 6.5rem),840px);max-height:none}
+  #journey .stage-ui{inset:0 auto 0 0;width:clamp(320px,27%,400px);padding:3rem 1.6rem 1.4rem;
+    display:flex;flex-direction:column;justify-content:flex-end;
+    background:linear-gradient(90deg,rgba(4,6,5,.95) 0%,rgba(4,6,5,.86) 64%,rgba(4,6,5,0) 100%)}
+  #journey .step-copy{max-width:none;min-height:0}
+  #journey .step-copy h3{font-size:clamp(1.2rem,1.7vw,1.6rem);line-height:1.15;text-wrap:balance}
+  #journey .step-copy p{font-size:.95rem}
+  #journey .steps-nav{margin-top:1.3rem}
+  #journey .dots{min-width:0}
+}
+/* mas estrecho: el texto baja debajo de la escena en vez de taparla */
+@media(max-width:1179px){
+  #journey #scene{aspect-ratio:auto;height:clamp(300px,calc(100svh - 17rem),620px);max-height:none}
+  #journey .stage-ui{position:relative;inset:auto;background:none;padding:1rem 1.1rem 1.1rem;
+    border-top:1px solid var(--line)}
+  #journey .step-copy{min-height:0}
+}
 .stage-ui{pointer-events:none}
 .stage-ui .steps-nav,.stage-ui button,.stage-ui a{pointer-events:auto}
 .panel{z-index:4}
