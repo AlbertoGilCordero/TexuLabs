@@ -709,6 +709,7 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
 <div id="bgfx" aria-hidden="true">
   <svg class="bgsvg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" focusable="false">
     <defs>
+      <filter id="bgblur" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="3"/></filter>
       <!-- the crumpled membrane every cell on this page is drawn with -->
       <clipPath id="cc0"><circle cx="0" cy="0" r="100"/></clipPath>
       <g id="foam" clip-path="url(#cc0)" fill="none" stroke="currentColor"
@@ -1785,6 +1786,23 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
   </div>
 </div>
 
+<script>
+(function(){
+  var L=window.__texuLow=window.__texuLow||[], lvl=0, ema=16.7, last=0, slow=0, t0=0;
+  function down(){ lvl++; L.forEach(function(f){ try{ f(lvl); }catch(e){} }); }
+  function mon(ts){
+    requestAnimationFrame(mon);
+    if(!t0) t0=ts;
+    if(last){ var d=ts-last; if(d<250) ema+=(d-ema)*0.06; }
+    last=ts;
+    if(ts-t0<3000) return;                 // arranque: shaders y texturas
+    if(ema>24) slow++; else slow=Math.max(0,slow-2);
+    if(slow>75 && lvl<2){ down(); slow=0; ema=16.7; t0=ts; }
+  }
+  requestAnimationFrame(mon);
+  document.addEventListener('visibilitychange',function(){ last=0; });
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
@@ -2272,7 +2290,8 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     if(typeof THREE==='undefined'){ bail(); return; }
     var R; try{ R=new THREE.WebGLRenderer({canvas:cv,antialias:true}); }catch(e){}
     if(!R){ bail(); return; }
-    R.setPixelRatio(Math.min(1.75,Math.max(1.2,window.devicePixelRatio||1)));
+    R.setPixelRatio(Math.min(1.5,window.devicePixelRatio||1));
+    (window.__texuLow=window.__texuLow||[]).push(function(l){ var q=l>1?.8:1; R.setPixelRatio(q); if(comp&&comp.setPixelRatio) comp.setPixelRatio(q); if(l>1) comp=null; });
     R.setClearColor(0x05080b,1);
 
     var sc=new THREE.Scene();
@@ -2774,7 +2793,7 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
         var sz=r.getDrawingBufferSize(new THREE.Vector2());
         var rt=new THREE.WebGLMultisampleRenderTarget(Math.max(1,sz.x),Math.max(1,sz.y),
           {minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat});
-        rt.samples=4; return rt;
+        rt.samples=2; return rt;
       }catch(e){ return undefined; }
     })(R);
         comp=new THREE.EffectComposer(R,rtS);
@@ -3005,7 +3024,8 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     var cv=document.getElementById('mark3d'), r;
     try{ r=new THREE.WebGLRenderer({canvas:cv, antialias:true, alpha:true}); }catch(e){}
     if(!r){ cv.style.display='none'; document.getElementById('markfall').style.display='flex'; return; }
-    r.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));
+    r.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+    (window.__texuLow=window.__texuLow||[]).push(function(l){ r.setPixelRatio(l>1?.8:1); });
     r.setClearColor(0x000000,0);
     // sRGB output keeps the PBR chrome correct; ACES tone mapping on top of it
     // crushed the neon green to white, so no tone mapping here.
@@ -3217,7 +3237,8 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     cv.style.display='none'; document.getElementById('fallback').style.display='block';
     document.querySelector('.hint').style.display='none'; return;
   }
-  renderer.setPixelRatio(Math.min(1.75,Math.max(1.4,window.devicePixelRatio||1)));
+  renderer.setPixelRatio(Math.min(1.5,window.devicePixelRatio||1));
+  (window.__texuLow=window.__texuLow||[]).push(function(l){ var q=l>1?.8:1; renderer.setPixelRatio(q); if(composer&&composer.setPixelRatio) composer.setPixelRatio(q); if(l>1) composer=null; });
   renderer.setClearColor(0x040605,1);
   var scene=new THREE.Scene();
   scene.fog=new THREE.FogExp2(0x060a0c,0.0);
@@ -4060,7 +4081,7 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
         var sz=r.getDrawingBufferSize(new THREE.Vector2());
         var rt=new THREE.WebGLMultisampleRenderTarget(Math.max(1,sz.x),Math.max(1,sz.y),
           {minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat});
-        rt.samples=4; return rt;
+        rt.samples=2; return rt;
       }catch(e){ return undefined; }
     })(renderer);
       composer=new THREE.EffectComposer(renderer,rtJ);
@@ -4083,13 +4104,14 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
   }
   function fitView(w,h){
     w=w||cv.clientWidth; h=h||cv.clientHeight; if(!w||!h) return;
-    var st=cv.parentNode, ui=st.querySelector('.stage-ui'), pn=st.querySelector('.panel.on'), off=0;
-    if(ui && window.innerWidth>=1180){
-      // centro del hueco libre entre la columna de texto y, si esta, el panel del simulador
-      off=ui.offsetWidth*0.5 - (pn ? (pn.offsetWidth+18)*0.5 : 0);
-    }
-    off=Math.round(off);
-    if(off) camera.setViewOffset(w,h,-off,0,w,h); else camera.clearViewOffset();
+    var st=cv.parentNode, ui=st.querySelector('.stage-ui'), pn=st.querySelector('.panel.on'), L=0, Rr=0;
+    if(ui && window.innerWidth>=1180){ L=ui.offsetWidth; if(pn) Rr=pn.offsetWidth+18; }
+    // la camara encuadra solo el hueco libre entre la columna de texto y el panel:
+    // lo que antes cabia en todo el lienzo ahora cabe ahi, sin cortarse por la derecha
+    var fw=Math.max(200,w-L-Rr);
+    camera.aspect=fw/h;
+    if(L||Rr) camera.setViewOffset(fw,h,-L,0,w,h); else { camera.clearViewOffset(); camera.aspect=w/h; }
+    camera.updateProjectionMatrix();
   }
   window.addEventListener('resize',resize);
   var visible=true;
@@ -5048,6 +5070,16 @@ g.node circle{fill:#d7ffe4;opacity:.8;filter:drop-shadow(0 0 7px rgba(85,224,170
 /* en pantallas bajas el panel se desplaza por dentro: el botón queda siempre a la vista */
 .panel .run{position:sticky;bottom:-.75rem;z-index:2;margin-bottom:-.15rem;
   box-shadow:0 0 0 .55rem rgba(7,8,7,.97), 0 -1.2rem 1rem rgba(7,8,7,.9)}
+
+/* ── rendimiento: nada que se recalcule en cada fotograma sin necesidad ── */
+#bgfx .bgsvg{filter:none;animation:none}
+#bgfx .bgsvg > g{filter:url(#bgblur)}
+#nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(11,11,9,.95)}
+.pthumb .spark circle{animation:none}
+.ix-sat circle{animation:none}
+.ico .ix-rays line{animation:none;stroke-dasharray:none}
+.ico .ix-b2{animation:none;opacity:.6}
+.la{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(8,15,13,.9)}
 </style>
 
 <script>
@@ -5063,7 +5095,8 @@ g.node circle{fill:#d7ffe4;opacity:.8;filter:drop-shadow(0 0 7px rgba(85,224,170
   try{ R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true}); }
   catch(e){ console.error('lead3d renderer',e&&e.message); return; }
   if(!R){ console.error('lead3d sin renderer'); return; }
-  R.setPixelRatio(Math.min(1.75,Math.max(1.3,window.devicePixelRatio||1)));
+  R.setPixelRatio(Math.min(1.5,window.devicePixelRatio||1));
+  (window.__texuLow=window.__texuLow||[]).push(function(l){ R.setPixelRatio(l>1?.8:1); });
   R.setClearColor(0x000000,0);
   var TEX=window.__texu(R);
 
