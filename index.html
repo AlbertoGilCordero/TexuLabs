@@ -384,7 +384,15 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
 
 /* referencias, plegadas */
 #refs{padding-block:clamp(2.5rem,6vw,4rem)}
-.refbox{border:1px solid var(--line-2);border-radius:14px;background:var(--bg-3);max-width:62rem}
+.refbox{border:1px solid var(--line-2);border-radius:14px;background:var(--bg-3);max-width:62rem;margin-inline:auto}
+.refbox summary{position:relative;justify-content:center!important;text-align:center}
+.refbox summary .rs-t{align-items:center}
+.refbox summary .rs-i{position:absolute;width:2.6rem;right:1.4rem;top:50%;margin-top:-1.3rem}
+.refbox[open] summary .rs-i{transform:rotate(180deg)}
+@media(max-width:560px){.refbox summary{padding-bottom:4.4rem!important}.refbox summary .rs-i{top:auto;bottom:1rem;right:50%;margin:0 -1.3rem 0 0}}
+.teamcta{display:flex;justify-content:center;margin-top:3.2rem}
+.cta.big{font-size:clamp(1.1rem,1.6vw,1.3rem);padding:1.05rem 2.6rem;border-radius:999px;box-shadow:0 0 0 1px rgba(53,255,106,.25),0 10px 40px -10px rgba(53,255,106,.55)}
+.cta.big:hover{box-shadow:0 0 0 1px rgba(53,255,106,.45),0 14px 50px -10px rgba(53,255,106,.75)}
 .refbox summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;
   gap:1.2rem;padding:1.3rem 1.5rem;border-radius:14px;transition:background .2s ease}
 .refbox summary::-webkit-details-marker{display:none}
@@ -1653,13 +1661,13 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
       </div>
     </div>
   </div>
-  <div style="margin-top:2.4rem"><button class="cta" data-open>Contact us</button></div>
+  <div class="teamcta"><button class="cta big" data-open>Contact us</button></div>
 </div></section>
 
 <section id="refs"><div class="wrap">
   <details class="refbox">
   <summary>
-    <span class="rs-t"><span class="eyebrow">References</span>
+    <span class="rs-t">
       <b>Want to know more?</b>
       <span class="rs-s">Explore the key scientific studies behind ARCYRA.</span></span>
     <span class="rs-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
