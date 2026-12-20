@@ -1855,6 +1855,7 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/MaskPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 (function(){
   "use strict";
@@ -3111,96 +3112,77 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     var l2=new THREE.DirectionalLight(0x9fe6b0,0.55); l2.position.set(-7,-2,4); sc.add(l2);
     var l3=new THREE.PointLight(0x55e06a,2.2,22); l3.position.set(0,0,2.2); sc.add(l3);
 
-    var chrome=new THREE.MeshPhysicalMaterial({color:0xfbfdfc, metalness:1, roughness:0.025,
-      envMapIntensity:1.55, clearcoat:1, clearcoatRoughness:0.015});
-    // El tubo exterior es vidrio incoloro; el verde vive dentro, como en la marca.
-    var glass=new THREE.MeshPhysicalMaterial({color:0xdff2ea, metalness:0, roughness:0.035,
-      transparent:true, opacity:0.13, envMapIntensity:1.25,
-      clearcoat:1, clearcoatRoughness:0.02, side:THREE.DoubleSide, depthWrite:false});
-    // toneMapped:false mantiene el neón en su color literal en vez de virar a blanco
-    var neon=new THREE.MeshBasicMaterial({color:0x2fe862, toneMapped:false});
-    var neonDim=new THREE.MeshBasicMaterial({color:0x1fb84a, toneMapped:false});
-    function halo(op,sz){ return new THREE.MeshBasicMaterial({color:0x2bd957,transparent:true,
+    // Materiales de la web para cada material del modelo de Blender: el cromo y el
+    // vidrio leen del mismo estudio PMREM; el neon no se tonemapea para que no vire a blanco.
+    var chrome=new THREE.MeshPhysicalMaterial({color:0xfbfdfc, metalness:1, roughness:0.05,
+      envMapIntensity:1.6, clearcoat:1, clearcoatRoughness:0.02});
+    var ballMat=new THREE.MeshPhysicalMaterial({color:0xf4f6f6, metalness:1, roughness:0.14,
+      envMapIntensity:1.5, clearcoat:1, clearcoatRoughness:0.05});
+    var glass=new THREE.MeshPhysicalMaterial({color:0xe8fff1, metalness:0, roughness:0.03,
+      transparent:true, opacity:0.17, envMapIntensity:1.4, clearcoat:1, clearcoatRoughness:0.02,
+      side:THREE.DoubleSide, depthWrite:false});
+    // la salida es sRGB: el color se da en lineal para que en pantalla quede el verde de la marca
+    function srgb(h){ return new THREE.Color(h).convertSRGBToLinear(); }
+    var neon=new THREE.MeshBasicMaterial({color:srgb(0x35ff6a), toneMapped:false});
+    var neonRung=new THREE.MeshBasicMaterial({color:srgb(0x2ee860), toneMapped:false});
+    function halo(op){ return new THREE.MeshBasicMaterial({color:srgb(0x22e052),transparent:true,
       opacity:op, blending:THREE.AdditiveBlending, depthWrite:false, toneMapped:false}); }
-
-    var TURNS=Math.PI*4.0, RAD=1.2, SPAN=5.3;
-    function helixCurve(phase){
-      var pts=[];
-      for(var i=0;i<=160;i++){
-        var t=i/160, ang=t*TURNS+phase, y=(t-0.5)*SPAN;
-        pts.push(new THREE.Vector3(Math.cos(ang)*RAD, y, Math.sin(ang)*RAD));
-      }
-      return new THREE.CatmullRomCurve3(pts);
+    var MATS={TEXU_chrome:chrome, TEXU_chrome_ball:ballMat, TEXU_glass:glass,
+              TEXU_core:neon, TEXU_rung:neonRung, TEXU_orbit:neon};
+    // resplandor barato: la misma malla inflada a lo largo de sus normales, en aditivo
+    function inflate(geo, d){
+      var g=geo.clone(), P=g.attributes.position, N=g.attributes.normal;
+      if(!N){ g.computeVertexNormals(); N=g.attributes.normal; }
+      for(var k=0;k<P.count;k++)
+        P.setXYZ(k, P.getX(k)+N.getX(k)*d, P.getY(k)+N.getY(k)*d, P.getZ(k)+N.getZ(k)*d);
+      P.needsUpdate=true; return g;
     }
-    // una cápsula reutilizable: cilindro con casquetes, como el contenido luminoso
-    var capBody=new THREE.CylinderGeometry(0.098,0.098,1,14,1,true);
-    capBody.rotateX(Math.PI/2);
-    var capEnd=new THREE.SphereGeometry(0.098,14,10);
-    function capsule(len,mat){
-      var g=new THREE.Group();
-      var b=new THREE.Mesh(capBody,mat); b.scale.z=len; g.add(b);
-      var e1=new THREE.Mesh(capEnd,mat); e1.position.z= len/2; g.add(e1);
-      var e2=new THREE.Mesh(capEnd,mat); e2.position.z=-len/2; g.add(e2);
-      return g;
+    var model=new THREE.Group(); root.add(model);
+    var markReady=false;
+    function markFallback(){
+      cv.style.display='none'; document.getElementById('markfall').style.display='flex';
     }
-
-    var up=new THREE.Vector3(0,0,1);
-    function strand(phase){
-      var curve=helixCurve(phase), g=new THREE.Group();
-      g.add(new THREE.Mesh(new THREE.TubeGeometry(curve,190,0.215,20,false), glass));
-      g.add(new THREE.Mesh(new THREE.TubeGeometry(curve,120,0.32,10,false), halo(0.085)));
-      var N=22;
-      for(var i=0;i<N;i++){
-        var t=(i+0.5)/N;
-        var P=curve.getPoint(t), T=curve.getTangent(t).normalize();
-        var seg=curve.getLength()/N*0.60;
-        var c=capsule(seg, i%4===3?neonDim:neon);
-        c.position.copy(P); c.quaternion.setFromUnitVectors(up,T);
-        g.add(c);
-      }
-      return g;
-    }
-    root.add(strand(0)); root.add(strand(Math.PI));
-
-    // peldaños: cápsula verde con su funda de vidrio
-    for(var i=1;i<10;i++){
-      var t=i/10, ang=t*TURNS, y=(t-0.5)*SPAN;
-      var a=new THREE.Vector3(Math.cos(ang)*RAD,y,Math.sin(ang)*RAD);
-      var b=new THREE.Vector3(Math.cos(ang+Math.PI)*RAD,y,Math.sin(ang+Math.PI)*RAD);
-      var dir=b.clone().sub(a), len=dir.length();
-      var mid=a.clone().add(b).multiplyScalar(0.5);
-      var sleeve=new THREE.Mesh(new THREE.CylinderGeometry(0.105,0.105,len*0.92,14), glass);
-      sleeve.position.copy(mid);
-      sleeve.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), dir.clone().normalize());
-      root.add(sleeve);
-      var core=capsule(len*0.70, neon);
-      core.position.copy(mid);
-      core.quaternion.setFromUnitVectors(up, dir.clone().normalize());
-      root.add(core);
-    }
-
-    // el anillo abierto, de cromo pulido
-    var ring=new THREE.Mesh(new THREE.TorusGeometry(3.05,0.195,28,180,Math.PI*1.68), chrome);
-    ring.rotation.z=Math.PI*0.17; ring.rotation.y=0.14; root.add(ring);
-    // remates redondeados en los extremos del arco
-    (function(){
-      var a0=Math.PI*1.68;
-      [[0],[a0]].forEach(function(q){
-        var e=new THREE.Mesh(new THREE.SphereGeometry(0.195,20,14), chrome);
-        e.position.set(Math.cos(q[0])*3.05, Math.sin(q[0])*3.05, 0);
-        ring.add(e);
+    if(!THREE.GLTFLoader){ markFallback(); return; }
+    function useGLB(gl){
+      var glows=[];
+      gl.scene.traverse(function(o){
+        if(!o.isMesh) return;
+        var mn=o.material && o.material.name;
+        if(MATS[mn]) o.material=MATS[mn];
+        if(mn==='TEXU_glass') o.renderOrder=2;
+        if(mn==='TEXU_core')  glows.push([o,0.03,0.11],[o,0.075,0.035]);
+        if(mn==='TEXU_orbit') glows.push([o,0.022,0.13],[o,0.055,0.04]);
       });
-    })();
-    // la órbita diagonal
-    var orb=new THREE.Mesh(new THREE.TorusGeometry(3.32,0.021,10,160), chrome);
-    orb.rotation.x=Math.PI*0.455; orb.rotation.z=-0.14; root.add(orb);
-    var orbGlow=new THREE.Mesh(new THREE.TorusGeometry(3.32,0.012,8,160), neon);
-    orbGlow.rotation.copy(orb.rotation); root.add(orbGlow);
-    var orbHalo=new THREE.Mesh(new THREE.TorusGeometry(3.32,0.085,8,110), halo(0.075));
-    orbHalo.rotation.copy(orb.rotation); root.add(orbHalo);
-    // la esfera de cromo, en el hueco del anillo
-    var bead=new THREE.Mesh(new THREE.SphereGeometry(0.34,40,28), chrome);
-    bead.position.set(2.32,2.48,0.22); root.add(bead);
+      glows.forEach(function(q){
+        var h=new THREE.Mesh(inflate(q[0].geometry,q[1]), halo(q[2]));
+        h.position.copy(q[0].position); h.quaternion.copy(q[0].quaternion);
+        h.renderOrder=3; q[0].parent.add(h);
+      });
+      // medir antes de colgarlo de la escena: la caja sale en las unidades del propio modelo
+      gl.scene.updateMatrixWorld(true);
+      var box=new THREE.Box3().setFromObject(gl.scene), sz=new THREE.Vector3(), c=new THREE.Vector3();
+      box.getSize(sz); box.getCenter(c);
+      var half=Math.tan(17*Math.PI/180)*cam.position.z;
+      model.scale.setScalar((half*0.80)/(root.scale.x*Math.max(sz.x,sz.z)/2));
+      gl.scene.position.set(-c.x,-c.y,-c.z);
+      model.add(gl.scene);
+      markReady=true;
+      if(reduce){ size(); r.render(sc,cam); }
+    }
+    // el modelo viaja como base64 en un .js propio: se pide despues de pintar la pagina
+    function parseGLB(){
+      try{
+        var bin=atob(window.__TEXU_GLB), u=new Uint8Array(bin.length);
+        for(var k=0;k<bin.length;k++) u[k]=bin.charCodeAt(k);
+        new THREE.GLTFLoader().parse(u.buffer,'',useGLB,markFallback);
+      }catch(e){ markFallback(); }
+    }
+    if(window.__TEXU_GLB) parseGLB();
+    else {
+      var gs=document.createElement('script'); gs.src='texu-mark-glb.js'; gs.async=true;
+      gs.onload=parseGLB; gs.onerror=markFallback;
+      (document.head||document.documentElement).appendChild(gs);
+    }
 
     // el derrame de luz sobre el suelo, que es lo que asienta la pieza
     (function(){
@@ -3245,7 +3227,6 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
       root.rotation.y += dt*0.30;
       root.rotation.x = Math.sin(t0*0.42)*0.13;
       root.rotation.z = Math.sin(t0*0.31)*0.07;
-      orb.rotation.z += dt*0.22; orbHalo.rotation.z = orb.rotation.z;
       r.render(sc,cam);
     }
     if(reduce){ size(); r.render(sc,cam); } else tick();
