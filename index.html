@@ -107,7 +107,7 @@ p{margin:0 0 1rem}
 .ico .fb{fill:rgba(159,216,239,.2);stroke:#9fd8ef;stroke-width:1.6}
 .ico .fc{fill:rgba(224,195,90,.18);stroke:var(--amber);stroke-width:1.6}
 .ico .arw{fill:none;stroke:var(--ink-2);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:3 4}
-.flow .sn{display:block;font-family:var(--f-dis);font-size:.68rem;font-weight:700;letter-spacing:.18em;color:var(--green);margin-bottom:.35rem}
+.flow .sn{display:none}
 .ico .q{fill:none;stroke:var(--amber);stroke-width:1.6;stroke-dasharray:4 4}
 .ico .qt{fill:var(--amber);font:700 18px var(--f-dis);text-anchor:middle}
 /* 3 · la neurona */
@@ -117,6 +117,30 @@ p{margin:0 0 1rem}
 .ico .b2{animation:blink 2.6s ease-in-out infinite}
 @keyframes blink{0%,55%{opacity:.25}70%,100%{opacity:1}}
 .ico .bn{fill:var(--amber);font:700 9px var(--f-dis)}
+/* rendimiento : el navegador no maqueta lo que aun no se ve */
+#story,#journey,#vision,#looking,#team,#refs{content-visibility:auto}
+#story{contain-intrinsic-size:auto 900px}
+#journey{contain-intrinsic-size:auto 820px}
+#vision{contain-intrinsic-size:auto 1400px}
+#looking{contain-intrinsic-size:auto 760px}
+#team,#refs{contain-intrinsic-size:auto 640px}
+.vs::after,.scene-mask{will-change:opacity}
+/* el gancho : por que importa */
+.ideasplit{max-width:66rem;margin:clamp(3rem,6vw,4.4rem) auto;height:1px;
+  background:linear-gradient(90deg,transparent,var(--line-2),transparent)}
+.ico .mout{fill:rgba(85,224,170,.09);stroke:var(--green);stroke-width:1.8}
+.ico .mcr{fill:none;stroke:var(--green);stroke-width:1.8;stroke-linecap:round;opacity:.9}
+.ico .mcr.gone{stroke:var(--ink-3);stroke-dasharray:3 6;opacity:.55}
+.ico .tl2{fill:var(--ink-3);font:600 9px var(--f-dis);letter-spacing:.07em;text-anchor:start}
+.ico .fall{fill:none;stroke:var(--amber);stroke-width:2;stroke-linecap:round}
+.ico .neu2 path{fill:none;stroke:#5fb8c9;stroke-width:2.2;stroke-linecap:round}
+.ico .soma3{fill:rgba(95,184,201,.25);stroke:#7fd3e2;stroke-width:1.8}
+.ico .dmg circle{fill:var(--amber);opacity:.9}
+.ico .nodiv circle{fill:none;stroke:var(--ink-3);stroke-width:1.8}
+.ico .nodiv line{stroke:var(--ink-3);stroke-width:1.8;stroke-linecap:round}
+.ico .declin{fill:none;stroke:var(--ink-3);stroke-width:2;stroke-dasharray:4 5;stroke-linecap:round}
+.ico .hold{fill:none;stroke:var(--green);stroke-width:2.4;stroke-linecap:round}
+.ico .fork{fill:var(--amber)}
 .status{display:flex;align-items:center;justify-content:center;gap:.55rem;text-align:center;
   margin:2.6rem auto 0;font-size:.8rem;color:var(--ink-2);max-width:40rem}
 .status .dot{flex:0 0 8px;height:8px;border-radius:50%;background:var(--green);
@@ -145,7 +169,8 @@ section{padding-block:clamp(4rem,9vw,7rem)}
 #story{background:var(--bg-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 /* pure black so the letterboxing around each render is seamless */
 .player{border:1px solid var(--line);border-radius:14px;background:#000;overflow:hidden}
-.frame{position:relative;width:100%;aspect-ratio:16/9;min-height:320px;max-height:740px}
+.frame{position:relative;width:100%;aspect-ratio:16/9;min-height:300px;
+  max-height:min(740px,56svh)}
 /* the renders are wide, so on a phone a tall frame would shrink them to nothing;
    give the frame a height that fits the art plus its caption instead */
 @media(max-width:700px){.frame{aspect-ratio:auto;height:clamp(340px,94vw,440px);max-height:none}}
@@ -155,8 +180,7 @@ section{padding-block:clamp(4rem,9vw,7rem)}
 .beat.on{opacity:1;visibility:visible;transition:opacity .6s ease, visibility 0s}
 .beat svg{width:100%;height:100%;display:block}
 .beat .cap{padding:0 clamp(1rem,3vw,2.2rem) clamp(1.3rem,3vw,2rem)}
-.beat .cap .k{font-family:var(--f-dis);font-size:.64rem;font-weight:700;letter-spacing:.2em;
-  text-transform:uppercase;color:var(--green);display:block;margin-bottom:.45rem}
+.beat .cap .k{display:none}
 .beat .cap .h{font-family:var(--f-dis);font-size:clamp(1.3rem,3.2vw,2rem);font-weight:700;
   letter-spacing:-.025em;line-height:1.1;text-wrap:balance}
 .beat .cap .s{font-size:clamp(.92rem,1.7vw,1.05rem);color:var(--ink-2);margin-top:.55rem;max-width:42rem}
@@ -175,7 +199,7 @@ section{padding-block:clamp(4rem,9vw,7rem)}
 #journey{padding-bottom:0}
 .stage{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;
   background:#040605;margin-top:2.2rem}
-#scene{display:block;width:100%;height:auto;aspect-ratio:16/9;min-height:320px;max-height:740px;touch-action:pan-y}
+#scene{display:block;width:100%;height:auto;aspect-ratio:16/9;min-height:300px;max-height:min(740px,56svh);touch-action:pan-y}
 @media(max-width:700px){#scene{aspect-ratio:auto;height:clamp(430px,116vw,580px);max-height:none}}
 #fallback{display:none;padding:3rem 1.5rem;text-align:center;color:var(--ink-2)}
 .scene-mask{position:absolute;inset:0;pointer-events:none;
@@ -450,10 +474,10 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
 .vs{position:relative;min-width:0;padding:1.2rem;border-right:1px solid var(--line)}
 .vs::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(60% 60% at 50% 45%,rgba(85,224,106,.07),transparent 70%)}
-.vs .sc{display:block;width:100%;height:auto}
-.vx{padding:clamp(1.4rem,3vw,2.3rem);display:flex;flex-direction:column;justify-content:center;
+.vs .sc{display:block;width:100%;height:auto;max-height:52svh}
+.vx{padding:clamp(1.3rem,2.6vw,2rem);display:flex;flex-direction:column;justify-content:center;
   min-width:0}
-.vx-n{font-family:var(--f-dis);font-size:.62rem;font-weight:700;letter-spacing:.2em;
+.vx-n{display:none;font-family:var(--f-dis);font-size:.62rem;font-weight:700;letter-spacing:.2em;
   color:var(--green);margin-bottom:.8rem}
 .vx-c{display:inline-flex;align-self:flex-start;font-family:var(--f-dis);font-size:.64rem;
   font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--amber);
@@ -640,7 +664,9 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
 }
 
 /* ---- las escenas lejanas, en 3D ---- */
-.glslot{position:relative;width:100%;aspect-ratio:16/10;min-height:260px}
+.glslot{position:relative;width:100%;aspect-ratio:16/10;min-height:240px;max-height:52svh}
+/* sin WebGL el hueco no debe sumar altura sobre el SVG de reserva */
+.glslot:empty{display:none}
 .lgl{display:block;width:100%;height:100%}
 .vcard.gl .sc{display:none}
 .vcard.gl .vs{display:flex;flex-direction:column;justify-content:center}
@@ -863,6 +889,64 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
 
 <div id="idea"><div class="wrap">
   <p class="eyebrow" style="text-align:center">The idea</p>
+  <h2 class="ideabig">In Alzheimer&rsquo;s disease, <b>the energy machinery fails years before the diagnosis.</b></h2>
+
+  <ol class="flow" aria-label="Why this matters, in three steps">
+    <li class="node">
+      <svg class="ico" viewBox="0 0 160 120" aria-hidden="true">
+        <rect class="mout" x="14" y="22" width="132" height="56" rx="28"/>
+        <path class="mcr" d="M44 30c9 13 9 27 0 40"/>
+        <path class="mcr" d="M62 30c9 13 9 27 0 40"/>
+        <path class="mcr gone" d="M80 30c9 13 9 27 0 40"/>
+        <path class="mcr gone" d="M98 30c9 13 9 27 0 40"/>
+        <path class="mcr gone" d="M116 30c9 13 9 27 0 40"/>
+        <path class="fall" d="M16 84C52 84 76 90 124 100"/>
+        <path class="fall" d="M117 95l10 5-10 6"/>
+        <text class="tl2" x="14" y="118">years before symptoms</text>
+      </svg>
+      <span class="sn">01</span>
+      <h3>Mitochondria fail early</h3>
+      <p>Reduced glucose metabolism and impaired mitochondrial function are measurable in vulnerable brain regions years before the first symptom.</p>
+    </li>
+
+    <li class="link" aria-hidden="true"><svg viewBox="0 0 80 20"><line x1="2" y1="10" x2="70" y2="10"/><path d="M66 4l8 6-8 6"/></svg></li>
+
+    <li class="node">
+      <svg class="ico" viewBox="0 0 160 120" aria-hidden="true">
+        <g class="neu2">
+          <path d="M60 54L36 30M48 42L28 44M60 60L30 74M42 68L34 88M66 46L62 18M64 30L78 14M76 58L138 62"/>
+        </g>
+        <circle class="soma3" cx="68" cy="54" r="13"/>
+        <g class="dmg"><circle cx="62" cy="50" r="2.8"/><circle cx="73" cy="58" r="2.5"/><circle cx="66" cy="60" r="2.2"/></g>
+        <g class="nodiv"><circle cx="126" cy="26" r="13"/><line x1="117" y1="17" x2="135" y2="35"/></g>
+        <line class="axis" x1="14" y1="100" x2="146" y2="100"/>
+        <text class="tl2" x="14" y="118">decades of the same cell</text>
+      </svg>
+      <span class="sn">02</span>
+      <h3>Neurons are never replaced</h3>
+      <p>They are post-mitotic. Oxidative damage and failing mitochondrial quality control build up in the same cells for decades, and function falls long before the cell dies.</p>
+    </li>
+
+    <li class="link" aria-hidden="true"><svg viewBox="0 0 80 20"><line x1="2" y1="10" x2="70" y2="10"/><path d="M66 4l8 6-8 6"/></svg></li>
+
+    <li class="node">
+      <svg class="ico" viewBox="0 0 160 120" aria-hidden="true">
+        <line class="axis" x1="18" y1="94" x2="150" y2="94"/>
+        <path class="axis" d="M146 89l7 5-7 5"/>
+        <line class="axis" x1="18" y1="94" x2="18" y2="16"/>
+        <path class="declin" d="M22 28C56 30 80 54 144 84"/>
+        <path class="hold" d="M22 28C62 28 98 32 144 38"/>
+        <circle class="fork" cx="36" cy="28.4" r="4.6"/>
+        <text class="tl2" x="18" y="116">function over time</text>
+      </svg>
+      <span class="sn">03</span>
+      <h3>From repair to prevention</h3>
+      <p>If a cell could be given back its own capacity to recover, the target moves from repairing damage to holding function. Whether that is possible is what we set out to test.</p>
+    </li>
+  </ol>
+
+  <div class="ideasplit" aria-hidden="true"></div>
+
   <h2 class="ideabig"><b>Nature already knows how to recover on its own.</b> We&rsquo;re studying how to replicate it in human cells.</h2>
 
   <ol class="flow" aria-label="The idea in three steps">
@@ -948,7 +1032,7 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
           <div class="h">It survives. But is that enough?</div>
           <div class="s">Survival is the first question. What about function?</div></div></div>
       <div class="beat" data-b="2"><div class="cap"><span class="k">03</span>
-          <div class="h">Being alive is not the same as working.</div>
+          <div class="h">Viability is not the same as function.</div>
           <div class="s">The cell may survive with its energy machinery still impaired.</div></div></div>
       <div class="beat" data-b="3"><div class="cap"><span class="k">04</span>
           <div class="h">How much is left for tomorrow?</div>
@@ -1080,7 +1164,7 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
         <ul class="vrows">
           <li><span class="vi"><svg viewBox="0 0 40 40" aria-hidden="true">
             <path d="M3 21h8l3.5-8 5.5 16 3.5-8H37"/></svg></span>
-            <span class="vt">Alive</span></li>
+            <span class="vt">Viable</span></li>
           <li><span class="vi"><svg viewBox="0 0 40 40" aria-hidden="true">
             <path d="M20 4l13 4.6v10C33 27 27.5 32.6 20 35.6 12.5 32.6 7 27 7 18.6v-10z"/>
             <path d="M15 19.5l3.6 3.6L26 15"/></svg></span>
@@ -1140,24 +1224,24 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     </section>
   </div>
 
-  <p class="vquote">Medicine is already good at keeping damaged tissue <b>alive</b>.
+  <p class="vquote">Medicine is already good at keeping damaged tissue <b>viable</b>.
     <b>Recovery</b> is the question. The next challenge is the test.</p>
 
   <div class="lead" id="lead">
     <div class="lead-head">
       <h3>Where this could lead</h3>
-      <p>None of this follows unless the first question answers yes. If it does, these open up, ordered by distance from the work we propose now.</p>
+      <p>None of this follows unless the first question answers yes. If it does, these open up, from the furthest horizon back to the nearest result.</p>
     </div>
 
     <ol class="leadnav" role="tablist" aria-label="Possible directions">
       <li style="--a:.95"><button type="button" class="ln on"
         data-i="0" role="tab" aria-selected="true">
         <span class="ln-d" aria-hidden="true"></span>
-        <span class="ln-n">01</span><span class="ln-t">Measure recovery</span></button></li>
+        <span class="ln-n">01</span><span class="ln-t">The long run</span></button></li>
       <li style="--a:.82"><button type="button" class="ln"
         data-i="1" role="tab" aria-selected="false">
         <span class="ln-d" aria-hidden="true"></span>
-        <span class="ln-n">02</span><span class="ln-t">Order, not molecule</span></button></li>
+        <span class="ln-n">02</span><span class="ln-t">Shielding tissue</span></button></li>
       <li style="--a:.68"><button type="button" class="ln"
         data-i="2" role="tab" aria-selected="false">
         <span class="ln-d" aria-hidden="true"></span>
@@ -1165,91 +1249,77 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
       <li style="--a:.54"><button type="button" class="ln"
         data-i="3" role="tab" aria-selected="false">
         <span class="ln-d" aria-hidden="true"></span>
-        <span class="ln-n">04</span><span class="ln-t">Shielding tissue</span></button></li>
+        <span class="ln-n">04</span><span class="ln-t">Architecture, not molecule</span></button></li>
       <li style="--a:.42"><button type="button" class="ln"
         data-i="4" role="tab" aria-selected="false">
         <span class="ln-d" aria-hidden="true"></span>
-        <span class="ln-n">05</span><span class="ln-t">The long run</span></button></li>
+        <span class="ln-n">05</span><span class="ln-t">Measure recovery</span></button></li>
     </ol>
 
     <div class="leadstage">
     <article class="vcard on" data-i="0" style="--a:.95">
-      <div class="vs">
-<svg viewBox="0 0 696 400" class="sc" aria-hidden="true">
-  <g class="gr">
-    <line x1="80" y1="80" x2="600" y2="80"/><line x1="80" y1="150" x2="600" y2="150"/>
-    <line x1="80" y1="220" x2="600" y2="220"/><line x1="80" y1="290" x2="600" y2="290"/>
+      <div class="vs"><div class="glslot" data-i="0"></div>
+<svg viewBox="0 0 640 400" class="sc" aria-hidden="true">
+  <g class="neu">
+    <path d="M96 172 L36 122 M92 208 L30 224 M112 146 L104 82 M106 238 L74 296
+      M160 190 H492"/>
+    <circle class="soma" cx="126" cy="190" r="34"/>
+    <circle class="somaIn" cx="126" cy="190" r="13"/>
   </g>
-  <line class="ax" x1="80" y1="330" x2="604" y2="330"/>
-  <path class="ax" d="M598 324l8 6-8 6"/>
-  <line class="ax" x1="80" y1="56" x2="80" y2="330"/>
-  <text class="axl" x="80" y="356" text-anchor="start">time</text>
-  <text class="axl ver" x="0" y="0" transform="translate(64 200) rotate(-90)"
-    text-anchor="middle">function</text>
 
-  <line class="lref" x1="80" y1="92" x2="600" y2="92"/>
-  <text class="refl" x="596" y="82" text-anchor="end">starting level</text>
-
-  <path class="curve" d="M80 92 L146 92 C168 92 176 150 190 196 C204 240 226 250 252 238
-    C286 222 310 168 340 140 L368 128 C392 122 404 160 418 198 C430 232 452 242 478 232
-    C512 220 540 182 600 166"/>
-
-  <g class="hit h1"><path d="M172 46l-11 22h11l-9 20"/></g>
-  <g class="hit h2"><path d="M398 46l-11 22h11l-9 20"/></g>
-  <text class="hl h1t" x="178" y="40">challenge 1</text>
-  <text class="hl h2t" x="404" y="40">challenge 2</text>
-
-  <g class="wd"><line x1="340" y1="104" x2="340" y2="330" class="wdl"/>
-    <text class="wdt" x="346" y="320">withdrawn</text></g>
-
-  <g class="br">
-    <path d="M612 92 h10 v74 h-10"/>
-    <text class="brt" x="628" y="124">what</text>
-    <text class="brt" x="628" y="140">is left</text>
+  <g class="marks">
+    <g class="mk m1"><path d="M240 98l-11 22h11l-9 20"/><circle cx="234" cy="190" r="5.5"/></g>
+    <g class="mk m2"><path d="M318 98l-11 22h11l-9 20"/><circle cx="312" cy="190" r="5.5"/></g>
+    <g class="mk m3"><path d="M396 98l-11 22h11l-9 20"/><circle cx="390" cy="190" r="5.5"/></g>
+    <g class="mk m4"><path d="M474 98l-11 22h11l-9 20"/><circle cx="468" cy="190" r="5.5"/></g>
   </g>
+
+  <line class="ax" x1="160" y1="268" x2="588" y2="268"/>
+  <path class="ax" d="M582 262l8 6-8 6"/>
+  <text class="axl" x="160" y="294">decades of repeated stress</text>
+  <g class="qmk"><circle cx="552" cy="190" r="28"/><text x="552" y="201">?</text></g>
 </svg>
       </div>
       <div class="vx">
         <span class="vx-n">01</span>
-        <span class="vx-c">Even if our design fails</span>
-        <h3>A way to measure recovery</h3>
-        <p>Most work stops at survival. The endpoint we are building asks a different question: once the intervention is gone, what can the cell still do when the next challenge arrives? That measurement would be useful to anyone studying resilience, whatever the answer turns out to be for us.</p>
+        <span class="vx-c">If recovery persists without re-dosing</span>
+        <h3>Neurodegeneration and ageing</h3>
+        <p>Our motivation. Long-lived cells that cannot be replaced, under decades of repeated stress. If retained recovery capacity is real and transfers to disease models, this becomes a question worth asking properly. The furthest horizon, and the one that depends on everything before it.</p>
       </div>
     </article>
     <article class="vcard" data-i="1" style="--a:.82">
       <div class="vs"><div class="glslot" data-i="1"></div>
-        <div class="lgp" aria-hidden="true">
-          <span class="on">All at once</span><span>One after another</span>
-        </div>
 <svg viewBox="0 0 640 400" class="sc" aria-hidden="true">
-  <text class="rowl" x="56" y="54">all at once</text>
-  <g class="barA">
-    <rect class="b1" x="92" y="74"  width="150" height="22" rx="11"/>
-    <rect class="b2" x="92" y="102" width="150" height="22" rx="11"/>
-    <rect class="b3" x="92" y="130" width="150" height="22" rx="11"/>
+  <g class="beam">
+    <line x1="196" y1="18" x2="236" y2="150"/><line x1="268" y1="10" x2="286" y2="148"/>
+    <line x1="344" y1="10" x2="330" y2="148"/><line x1="420" y1="18" x2="382" y2="150"/>
+    <line x1="150" y1="34" x2="206" y2="152"/><line x1="470" y1="34" x2="412" y2="152"/>
   </g>
-  <line class="ax" x1="56" y1="166" x2="470" y2="166"/>
-  <text class="axl" x="56" y="188">time</text>
-  <path class="lead-ar aA" d="M256 113 h236"/>
-  <g class="out oA"><circle cx="528" cy="113" r="30"/><text x="528" y="124">?</text></g>
-
-  <text class="rowl" x="56" y="250">one after another</text>
-  <g class="barB">
-    <rect class="b1" x="92"  y="268" width="112" height="22" rx="11"/>
-    <rect class="b2" x="214" y="268" width="112" height="22" rx="11"/>
-    <rect class="b3" x="336" y="268" width="112" height="22" rx="11"/>
+  <g class="shield">
+    <path d="M118 212 C180 150 460 150 522 212"/>
+    <path class="sh2" d="M118 212 C180 150 460 150 522 212" />
   </g>
-  <line class="ax" x1="56" y1="306" x2="470" y2="306"/>
-  <text class="axl" x="56" y="328">time</text>
-  <path class="lead-ar aB" d="M460 279 h32"/>
-  <g class="out oB"><circle cx="528" cy="279" r="30"/><text x="528" y="290">?</text></g>
+  <g class="spark">
+    <g transform="translate(214 183)"><circle r="4"/></g>
+    <g transform="translate(286 163)"><circle r="4"/></g>
+    <g transform="translate(356 164)"><circle r="4"/></g>
+    <g transform="translate(430 186)"><circle r="4"/></g>
+  </g>
+  <g class="tissue">
+    <g class="tc" transform="translate(176 282)"><circle r="26"/><circle class="nu" r="9"/></g>
+    <g class="tc" transform="translate(250 302)"><circle r="22"/><circle class="nu" r="8"/></g>
+    <g class="tc" transform="translate(320 278)"><circle r="27"/><circle class="nu" r="9"/></g>
+    <g class="tc" transform="translate(392 302)"><circle r="22"/><circle class="nu" r="8"/></g>
+    <g class="tc" transform="translate(464 282)"><circle r="25"/><circle class="nu" r="9"/></g>
+  </g>
+  <text class="shl" x="320" y="376" text-anchor="middle">healthy tissue keeps working</text>
 </svg>
       </div>
       <div class="vx">
         <span class="vx-n">02</span>
-        <span class="vx-c">If timing proves decisive</span>
-        <h3>A design rule, not a molecule</h3>
-        <p>Many antioxidant candidates have failed in human trials. If organisation in time is what matters, some of those failures may have been a question of <i>when</i> rather than <i>what</i>. A rule about sequence is something other programmes could apply to compounds they already hold.</p>
+        <span class="vx-c">If it can be delivered locally</span>
+        <h3>Shielding healthy tissue</h3>
+        <p>Radiotherapy, occupational exposure, long missions in space. The problem is the same in all three: the exposure is necessary or unavoidable, and the healthy tissue has to keep working afterwards. Here it becomes as much a delivery question as a molecular one.</p>
       </div>
     </article>
     <article class="vcard" data-i="2" style="--a:.68">
@@ -1297,67 +1367,81 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     </article>
     <article class="vcard" data-i="3" style="--a:.54">
       <div class="vs"><div class="glslot" data-i="3"></div>
+        <div class="lgp" aria-hidden="true">
+          <span class="on">All at once</span><span>One after another</span>
+        </div>
 <svg viewBox="0 0 640 400" class="sc" aria-hidden="true">
-  <g class="beam">
-    <line x1="196" y1="18" x2="236" y2="150"/><line x1="268" y1="10" x2="286" y2="148"/>
-    <line x1="344" y1="10" x2="330" y2="148"/><line x1="420" y1="18" x2="382" y2="150"/>
-    <line x1="150" y1="34" x2="206" y2="152"/><line x1="470" y1="34" x2="412" y2="152"/>
+  <text class="rowl" x="56" y="54">all at once</text>
+  <g class="barA">
+    <rect class="b1" x="92" y="74"  width="150" height="22" rx="11"/>
+    <rect class="b2" x="92" y="102" width="150" height="22" rx="11"/>
+    <rect class="b3" x="92" y="130" width="150" height="22" rx="11"/>
   </g>
-  <g class="shield">
-    <path d="M118 212 C180 150 460 150 522 212"/>
-    <path class="sh2" d="M118 212 C180 150 460 150 522 212" />
+  <line class="ax" x1="56" y1="166" x2="470" y2="166"/>
+  <text class="axl" x="56" y="188">time</text>
+  <path class="lead-ar aA" d="M256 113 h236"/>
+  <g class="out oA"><circle cx="528" cy="113" r="30"/><text x="528" y="124">?</text></g>
+
+  <text class="rowl" x="56" y="250">one after another</text>
+  <g class="barB">
+    <rect class="b1" x="92"  y="268" width="112" height="22" rx="11"/>
+    <rect class="b2" x="214" y="268" width="112" height="22" rx="11"/>
+    <rect class="b3" x="336" y="268" width="112" height="22" rx="11"/>
   </g>
-  <g class="spark">
-    <g transform="translate(214 183)"><circle r="4"/></g>
-    <g transform="translate(286 163)"><circle r="4"/></g>
-    <g transform="translate(356 164)"><circle r="4"/></g>
-    <g transform="translate(430 186)"><circle r="4"/></g>
-  </g>
-  <g class="tissue">
-    <g class="tc" transform="translate(176 282)"><circle r="26"/><circle class="nu" r="9"/></g>
-    <g class="tc" transform="translate(250 302)"><circle r="22"/><circle class="nu" r="8"/></g>
-    <g class="tc" transform="translate(320 278)"><circle r="27"/><circle class="nu" r="9"/></g>
-    <g class="tc" transform="translate(392 302)"><circle r="22"/><circle class="nu" r="8"/></g>
-    <g class="tc" transform="translate(464 282)"><circle r="25"/><circle class="nu" r="9"/></g>
-  </g>
-  <text class="shl" x="320" y="376" text-anchor="middle">healthy tissue keeps working</text>
+  <line class="ax" x1="56" y1="306" x2="470" y2="306"/>
+  <text class="axl" x="56" y="328">time</text>
+  <path class="lead-ar aB" d="M460 279 h32"/>
+  <g class="out oB"><circle cx="528" cy="279" r="30"/><text x="528" y="290">?</text></g>
 </svg>
       </div>
       <div class="vx">
         <span class="vx-n">04</span>
-        <span class="vx-c">If it can be delivered locally</span>
-        <h3>Shielding healthy tissue</h3>
-        <p>Radiotherapy, occupational exposure, long missions in space. The problem is the same in all three: the exposure is necessary or unavoidable, and the healthy tissue has to keep working afterwards. Here it becomes as much a delivery question as a molecular one.</p>
+        <span class="vx-c">If timing proves decisive</span>
+        <h3>An architecture, not a molecule</h3>
+        <p>Many antioxidant candidates have failed in human trials. If organisation in time is what matters, some of those failures may have been a question of <i>when</i> rather than <i>what</i>. An architecture of this kind is something other programmes could apply to compounds they already hold.</p>
       </div>
     </article>
     <article class="vcard" data-i="4" style="--a:.42">
-      <div class="vs"><div class="glslot" data-i="4"></div>
-<svg viewBox="0 0 640 400" class="sc" aria-hidden="true">
-  <g class="neu">
-    <path d="M96 172 L36 122 M92 208 L30 224 M112 146 L104 82 M106 238 L74 296
-      M160 190 H492"/>
-    <circle class="soma" cx="126" cy="190" r="34"/>
-    <circle class="somaIn" cx="126" cy="190" r="13"/>
+      <div class="vs">
+<svg viewBox="0 0 696 400" class="sc" aria-hidden="true">
+  <g class="gr">
+    <line x1="80" y1="80" x2="600" y2="80"/><line x1="80" y1="150" x2="600" y2="150"/>
+    <line x1="80" y1="220" x2="600" y2="220"/><line x1="80" y1="290" x2="600" y2="290"/>
   </g>
+  <line class="ax" x1="80" y1="330" x2="604" y2="330"/>
+  <path class="ax" d="M598 324l8 6-8 6"/>
+  <line class="ax" x1="80" y1="56" x2="80" y2="330"/>
+  <text class="axl" x="80" y="356" text-anchor="start">time</text>
+  <text class="axl ver" x="0" y="0" transform="translate(64 200) rotate(-90)"
+    text-anchor="middle">function</text>
 
-  <g class="marks">
-    <g class="mk m1"><path d="M240 98l-11 22h11l-9 20"/><circle cx="234" cy="190" r="5.5"/></g>
-    <g class="mk m2"><path d="M318 98l-11 22h11l-9 20"/><circle cx="312" cy="190" r="5.5"/></g>
-    <g class="mk m3"><path d="M396 98l-11 22h11l-9 20"/><circle cx="390" cy="190" r="5.5"/></g>
-    <g class="mk m4"><path d="M474 98l-11 22h11l-9 20"/><circle cx="468" cy="190" r="5.5"/></g>
+  <line class="lref" x1="80" y1="92" x2="600" y2="92"/>
+  <text class="refl" x="596" y="82" text-anchor="end">starting level</text>
+
+  <path class="curve" d="M80 92 L146 92 C168 92 176 150 190 196 C204 240 226 250 252 238
+    C286 222 310 168 340 140 L368 128 C392 122 404 160 418 198 C430 232 452 242 478 232
+    C512 220 540 182 600 166"/>
+
+  <g class="hit h1"><path d="M172 46l-11 22h11l-9 20"/></g>
+  <g class="hit h2"><path d="M398 46l-11 22h11l-9 20"/></g>
+  <text class="hl h1t" x="178" y="40">challenge 1</text>
+  <text class="hl h2t" x="404" y="40">challenge 2</text>
+
+  <g class="wd"><line x1="340" y1="104" x2="340" y2="330" class="wdl"/>
+    <text class="wdt" x="346" y="320">withdrawn</text></g>
+
+  <g class="br">
+    <path d="M612 92 h10 v74 h-10"/>
+    <text class="brt" x="628" y="124">what</text>
+    <text class="brt" x="628" y="140">is left</text>
   </g>
-
-  <line class="ax" x1="160" y1="268" x2="588" y2="268"/>
-  <path class="ax" d="M582 262l8 6-8 6"/>
-  <text class="axl" x="160" y="294">decades of repeated stress</text>
-  <g class="qmk"><circle cx="552" cy="190" r="28"/><text x="552" y="201">?</text></g>
 </svg>
       </div>
       <div class="vx">
         <span class="vx-n">05</span>
-        <span class="vx-c">If recovery persists without re-dosing</span>
-        <h3>Neurodegeneration and ageing</h3>
-        <p>Our motivation. Long-lived cells that cannot be replaced, under decades of repeated stress. If retained recovery capacity is real and transfers to disease models, this becomes a question worth asking properly. The furthest horizon, and the one that depends on everything before it.</p>
+        <span class="vx-c">Even if our design fails</span>
+        <h3>A way to measure recovery</h3>
+        <p>Most work stops at survival. The endpoint we are building asks a different question: once the intervention is gone, what can the cell still do when the next challenge arrives? That measurement would be useful to anyone studying resilience, whatever the answer turns out to be for us.</p>
       </div>
     </article>
       <div class="leadarrows">
@@ -1624,6 +1708,9 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
         <div class="rl">Chief Operations Officer</div>
         <div class="bio">A nuclear engineer by training, with research at SCK CEN and a master’s thesis in medical physics, Alberto comes to the same kind of damage ARCYRA is built around from the physics side.</div>
         <div class="bio">An MBA from Collège des Ingénieurs sits behind the operations side. At RenU Fuel Solutions, winner of EIT Jumpstarter 2025 in Energy &amp; Renewables and named Best Mediterranean Startup, he coordinated a European EIC Pathfinder consortium. He brings that to TEXU Labs: assembling partners, holding a research programme to its milestones and keeping the work moving between them.</div>
+        <a class="li" href="https://www.linkedin.com/in/alberto-gil-cordero/" target="_blank" rel="noopener noreferrer">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 11-.02 5 2.5 2.5 0 01.02-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-.95 1.83-1.95 3.76-1.95C20.2 8.75 21 11 21 14.1V21h-4v-6.1c0-1.45-.03-3.32-2.03-3.32-2.03 0-2.34 1.58-2.34 3.21V21H9z"/></svg>
+          LinkedIn</a>
       </div>
     </div>
   </div>
@@ -2246,7 +2333,7 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     if(typeof THREE==='undefined'){ bail(); return; }
     var R; try{ R=new THREE.WebGLRenderer({canvas:cv,antialias:true}); }catch(e){}
     if(!R){ bail(); return; }
-    R.setPixelRatio(Math.min(2,Math.max(1.25,window.devicePixelRatio||1)));
+    R.setPixelRatio(Math.min(1.75,Math.max(1.2,window.devicePixelRatio||1)));
     R.setClearColor(0x05080b,1);
 
     var sc=new THREE.Scene();
@@ -2525,7 +2612,7 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
       x.moveTo(c.width/2-44,c.height*0.42); x.lineTo(c.width/2-8,c.height*0.42+36);
       x.lineTo(c.width/2+50,c.height*0.42-42); x.stroke();
       x.fillStyle='#bdffd0'; x.font=F(44); x.textAlign='center';
-      x.fillText('ALIVE',c.width/2,c.height*0.86);
+      x.fillText('VIABLE',c.width/2,c.height*0.86);
     });
     pTick.position.set(5.3,0.5,0); pTick.visible=false; sc.add(pTick);
 
@@ -2979,7 +3066,7 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     var cv=document.getElementById('mark3d'), r;
     try{ r=new THREE.WebGLRenderer({canvas:cv, antialias:true, alpha:true}); }catch(e){}
     if(!r){ cv.style.display='none'; document.getElementById('markfall').style.display='flex'; return; }
-    r.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+    r.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));
     r.setClearColor(0x000000,0);
     // sRGB output keeps the PBR chrome correct; ACES tone mapping on top of it
     // crushed the neon green to white, so no tone mapping here.
@@ -3211,7 +3298,7 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
     cv.style.display='none'; document.getElementById('fallback').style.display='block';
     document.querySelector('.hint').style.display='none'; return;
   }
-  renderer.setPixelRatio(Math.min(2,Math.max(1.5,window.devicePixelRatio||1)));
+  renderer.setPixelRatio(Math.min(1.75,Math.max(1.4,window.devicePixelRatio||1)));
   renderer.setClearColor(0x040605,1);
   var scene=new THREE.Scene();
   scene.fog=new THREE.FogExp2(0x060a0c,0.0);
@@ -5010,7 +5097,7 @@ body > *:not(#bgfx){position:relative;z-index:1}
   try{ R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true}); }
   catch(e){ console.error('lead3d renderer',e&&e.message); return; }
   if(!R){ console.error('lead3d sin renderer'); return; }
-  R.setPixelRatio(Math.min(2,Math.max(1.4,window.devicePixelRatio||1)));
+  R.setPixelRatio(Math.min(1.75,Math.max(1.3,window.devicePixelRatio||1)));
   R.setClearColor(0x000000,0);
   var TEX=window.__texu(R);
 
@@ -5540,7 +5627,7 @@ body > *:not(#bgfx){position:relative;z-index:1}
   })();
 
   /* ════════════════ montaje ════════════════ */
-  var byIdx={}, SCN={1:S2,2:S3,3:S4,4:S5};
+  var byIdx={}, SCN={0:S5,1:S4,2:S3,3:S2};
   slots.forEach(function(sl){
     byIdx[+sl.dataset.i]=SCN[+sl.dataset.i];
     var c=sl.closest('.vcard'); if(c) c.classList.add('gl');
