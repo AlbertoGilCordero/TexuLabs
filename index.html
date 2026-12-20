@@ -156,6 +156,30 @@ p{margin:0 0 1rem}
 }
 @media(prefers-reduced-motion:reduce){.flow .link line,.ico .rays line,.ico .b2,.status .dot{animation:none}}
 
+
+/* ── ilustraciones v2 ── */
+.flow .ico{max-width:250px;margin-bottom:.6rem}
+.flow .link .ix-tail{fill:none;stroke:url(#ix-arw);stroke-width:3.2;stroke-linecap:round}
+.flow .link .ix-head{fill:none;stroke:#55e06a;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;filter:url(#ix-gl)}
+.ico .ix-rays line{stroke-dasharray:16 46;animation:ix-ray 2.6s linear infinite}
+.ico .ix-rays line:nth-child(2){animation-delay:-.9s}.ico .ix-rays line:nth-child(3){animation-delay:-1.7s}
+@keyframes ix-ray{from{stroke-dashoffset:62}to{stroke-dashoffset:0}}
+.ico .ix-b2{animation:ix-blink 2.6s ease-in-out infinite}
+@keyframes ix-blink{0%,55%{opacity:.25}70%,100%{opacity:1}}
+.ix-sat circle{animation:ix-twinkle 4s ease-in-out infinite}
+.ix-sat circle:nth-child(2n){animation-delay:-1.3s}.ix-sat circle:nth-child(3n){animation-delay:-2.6s}
+@keyframes ix-twinkle{0%,100%{fill-opacity:.85}50%{fill-opacity:.35}}
+/* paneles Now / The question */
+.vpanel{box-shadow:inset 0 0 0 1px rgba(79,195,247,.10),inset 0 0 40px rgba(79,195,247,.05),0 0 30px rgba(79,195,247,.05)}
+.vpanel.go{box-shadow:inset 0 0 0 1px rgba(85,224,106,.22),inset 0 0 46px rgba(85,224,106,.08),0 0 40px rgba(85,224,106,.12)}
+.vlab{display:flex;align-items:center;gap:.9rem}
+.vlab::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,currentColor,transparent);opacity:.45}
+.vrows li{grid-template-columns:48px 1fr;gap:.9rem}
+.vi{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  border:1px dashed rgba(85,224,106,.42);box-shadow:inset 0 0 14px rgba(85,224,106,.14),0 0 14px rgba(85,224,106,.08)}
+.vpanel:not(.go) .vi{border-color:rgba(159,216,239,.36);box-shadow:inset 0 0 14px rgba(79,195,247,.10)}
+.vi svg{width:24px;height:24px;filter:drop-shadow(0 0 4px rgba(85,224,106,.55))}
+@media(prefers-reduced-motion:reduce){.ico .ix-rays line,.ico .ix-b2,.ix-sat circle{animation:none}}
 /* sections */
 section,#idea{scroll-margin-top:72px}
 section{padding-block:clamp(4rem,9vw,7rem)}
@@ -889,57 +913,92 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
 </div></header>
 
 <div id="idea"><div class="wrap">
+<svg class="ix-defs" width="0" height="0" aria-hidden="true" focusable="false"
+  style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+  <filter id="ix-gl" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur stdDeviation="2.2" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="ix-gl2" x="-80%" y="-80%" width="260%" height="260%">
+    <feGaussianBlur stdDeviation="5.5" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="ix-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+  <filter id="ix-tex" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 2.2 -1.15" result="a"/>
+    <feComposite in="a" in2="SourceAlpha" operator="in"/></filter>
+  <radialGradient id="ix-sph" cx="40%" cy="36%" r="66%">
+    <stop offset="0" stop-color="#2f7a55"/><stop offset=".5" stop-color="#14402e"/>
+    <stop offset=".84" stop-color="#0a2219"/><stop offset="1" stop-color="#5fcf63"/></radialGradient>
+  <linearGradient id="ix-rim" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#e3fb6a"/><stop offset=".45" stop-color="#55e06a"/><stop offset="1" stop-color="#1d7046"/></linearGradient>
+  <linearGradient id="ix-capG" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#3dff7a" stop-opacity=".5"/><stop offset=".55" stop-color="#0b3d1f" stop-opacity=".92"/>
+    <stop offset="1" stop-color="#1f9c47" stop-opacity=".7"/></linearGradient>
+  <linearGradient id="ix-capB" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#6ad9ff" stop-opacity=".5"/><stop offset=".55" stop-color="#0a3145" stop-opacity=".92"/>
+    <stop offset="1" stop-color="#2a8fb8" stop-opacity=".7"/></linearGradient>
+  <linearGradient id="ix-capA" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffd760" stop-opacity=".5"/><stop offset=".55" stop-color="#3f2c06" stop-opacity=".92"/>
+    <stop offset="1" stop-color="#b8862a" stop-opacity=".7"/></linearGradient>
+  <radialGradient id="ix-soma" cx="44%" cy="40%" r="62%">
+    <stop offset="0" stop-color="#c8fcff"/><stop offset=".32" stop-color="#46cde2"/>
+    <stop offset=".82" stop-color="#0f5568"/><stop offset="1" stop-color="#0f5568" stop-opacity=".2"/></radialGradient>
+  <radialGradient id="ix-haloG"><stop offset="0" stop-color="#3dff7a" stop-opacity=".30"/>
+    <stop offset="1" stop-color="#3dff7a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="ix-haloC"><stop offset="0" stop-color="#3fd6f0" stop-opacity=".32"/>
+    <stop offset="1" stop-color="#3fd6f0" stop-opacity="0"/></radialGradient>
+  <radialGradient id="ix-haloA"><stop offset="0" stop-color="#ffc94a" stop-opacity=".35"/>
+    <stop offset="1" stop-color="#ffc94a" stop-opacity="0"/></radialGradient>
+  <linearGradient id="ix-mito" x1="0" x2="1"><stop offset="0" stop-color="#3dff7a"/>
+    <stop offset=".62" stop-color="#4fe06a"/><stop offset="1" stop-color="#ffd24a"/></linearGradient>
+  <linearGradient id="ix-mitofill" x1="0" x2="1"><stop offset="0" stop-color="#0d4527"/>
+    <stop offset=".7" stop-color="#0c2a1a"/><stop offset="1" stop-color="#3a3210"/></linearGradient>
+  <linearGradient id="ix-arw" gradientUnits="userSpaceOnUse" x1="2" y1="0" x2="66" y2="0">
+    <stop offset="0" stop-color="#55e06a" stop-opacity="0"/><stop offset="1" stop-color="#55e06a"/></linearGradient>
+  <radialGradient id="ix-cellN" cx="44%" cy="42%" r="60%">
+    <stop offset="0" stop-color="#1d6a5a" stop-opacity=".9"/><stop offset=".7" stop-color="#0a2c27" stop-opacity=".92"/>
+    <stop offset="1" stop-color="#2aa38e" stop-opacity=".9"/></radialGradient>
+  <radialGradient id="ix-cellG" cx="44%" cy="42%" r="60%">
+    <stop offset="0" stop-color="#1f7a3e" stop-opacity=".9"/><stop offset=".7" stop-color="#0a2c18" stop-opacity=".92"/>
+    <stop offset="1" stop-color="#3fd06a" stop-opacity=".9"/></radialGradient>
+  <linearGradient id="ix-cellY" x1="0" x2="1"><stop offset=".45" stop-color="#ffd24a" stop-opacity="0"/>
+    <stop offset="1" stop-color="#ffd24a" stop-opacity=".42"/></linearGradient>
+  <linearGradient id="ix-rimN" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7fe8d6"/>
+    <stop offset=".6" stop-color="#9fd8ef"/><stop offset="1" stop-color="#ffe07a"/></linearGradient>
+  <linearGradient id="ix-rimG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5dff8a"/>
+    <stop offset=".6" stop-color="#8dff9f"/><stop offset="1" stop-color="#ffe07a"/></linearGradient>
+  <g id="ix-mitoS">
+    <path d="M-34 -4C-36 -20-16 -26-2 -20C10 -15 22 -22 32 -14C42 -6 38 12 24 16C10 20-2 14-14 18C-28 22-33 10-34 -4Z"
+      fill="#05231a" fill-opacity=".85" stroke="currentColor" stroke-width="2.3"/>
+    <path d="M-26 -2c4 -10 8 -10 10 0s6 10 10 0 6 -10 10 0 6 10 10 0 5 -9 9 -1"
+      fill="none" stroke="currentColor" stroke-width="1.6" stroke-opacity=".85"/>
+  </g>
+</defs></svg>
+
   <p class="eyebrow" style="text-align:center">The idea</p>
   <h2 class="ideabig"><b>In Alzheimer&rsquo;s disease, the energy machinery fails</b> years before the diagnosis.</h2>
 
   <ol class="flow" aria-label="Why this matters, in three steps">
     <li class="node">
-      <svg class="ico" viewBox="0 0 160 120" aria-hidden="true">
-        <rect class="mout" x="14" y="22" width="132" height="56" rx="28"/>
-        <path class="mcr" d="M44 30c9 13 9 27 0 40"/>
-        <path class="mcr" d="M62 30c9 13 9 27 0 40"/>
-        <path class="mcr gone" d="M80 30c9 13 9 27 0 40"/>
-        <path class="mcr gone" d="M98 30c9 13 9 27 0 40"/>
-        <path class="mcr gone" d="M116 30c9 13 9 27 0 40"/>
-        <path class="fall" d="M16 84C52 84 76 90 124 100"/>
-        <path class="fall" d="M117 95l10 5-10 6"/>
-        <text class="tl2" x="14" y="118">years before symptoms</text>
-      </svg>
+      <svg class="ico" viewBox="0 0 240 170" aria-hidden="true"><circle cx="120" cy="64" r="90" fill="url(#ix-haloG)" opacity=".8"/><g fill="none" stroke="#4fe06a" stroke-opacity=".45" stroke-width="1.2"><path d="M14 72A108 62 0 0 1 58 18"/><path d="M226 58A108 62 0 0 1 182 112"/><path d="M6 62A116 70 0 0 1 38 22" stroke-opacity=".25"/></g><rect x="30" y="30" width="180" height="70" rx="35" fill="url(#ix-mitofill)"/><rect x="30" y="30" width="180" height="70" rx="35" fill="#fff" filter="url(#ix-tex)" opacity=".16"/><g fill="none" stroke-linecap="round"><path d="M62 38c11 14 11 38 0 54" stroke="#5dff8a" stroke-width="2.1" filter="url(#ix-gl)"/><path d="M84 38c11 14 11 38 0 54" stroke="#5dff8a" stroke-width="2.1" filter="url(#ix-gl)"/><path d="M106 38c11 14 11 38 0 54" stroke="#5dff8a" stroke-width="2.1" filter="url(#ix-gl)"/><path d="M128 38c11 14 11 38 0 54" stroke="#9fd06a" stroke-opacity=".7" stroke-width="1.7" stroke-dasharray="3 5"/><path d="M150 38c11 14 11 38 0 54" stroke="#9fd06a" stroke-opacity=".7" stroke-width="1.7" stroke-dasharray="3 5"/><path d="M172 38c11 14 11 38 0 54" stroke="#e0c25a" stroke-opacity=".55" stroke-width="1.7" stroke-dasharray="3 5"/><path d="M194 38c11 14 11 38 0 54" stroke="#e0c25a" stroke-opacity=".55" stroke-width="1.7" stroke-dasharray="3 5"/></g><rect x="30" y="30" width="180" height="70" rx="35" fill="none" stroke="url(#ix-mito)" stroke-width="2.8" filter="url(#ix-gl)"/><path d="M58 37H170" stroke="#e8ffe9" stroke-opacity=".3" stroke-width="2.2" stroke-linecap="round"/><path d="M22 116C70 116 120 124 186 142" fill="none" stroke="#ffc94a" stroke-width="2.6" stroke-linecap="round" filter="url(#ix-gl)"/><path d="M176 133l12 9-14 5" fill="none" stroke="#ffc94a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#ix-gl)"/><text x="22" y="164" fill="#8aa29b" style="font:600 9.5px var(--f-dis);letter-spacing:.08em">years before symptoms</text></svg>
       <span class="sn">01</span>
       <h3>Mitochondria fail early</h3>
       <p>Reduced glucose metabolism and impaired mitochondrial function are measurable in vulnerable brain regions years before the first symptom.</p>
     </li>
 
-    <li class="link" aria-hidden="true"><svg viewBox="0 0 80 20"><line x1="2" y1="10" x2="70" y2="10"/><path d="M66 4l8 6-8 6"/></svg></li>
+    <li class="link" aria-hidden="true"><svg viewBox="0 0 80 20"><path class="ix-tail" d="M4 10H64"/><path class="ix-head" d="M57 3l10 7-10 7"/></svg></li>
 
     <li class="node">
-      <svg class="ico" viewBox="0 0 160 120" aria-hidden="true">
-        <g class="neu2">
-          <path d="M60 54L36 30M48 42L28 44M60 60L30 74M42 68L34 88M66 46L62 18M64 30L78 14M76 58L138 62"/>
-        </g>
-        <circle class="soma3" cx="68" cy="54" r="13"/>
-        <g class="dmg"><circle cx="62" cy="50" r="2.8"/><circle cx="73" cy="58" r="2.5"/><circle cx="66" cy="60" r="2.2"/></g>
-        <g class="nodiv"><circle cx="126" cy="26" r="13"/><line x1="117" y1="17" x2="135" y2="35"/></g>
-        <line class="axis" x1="14" y1="100" x2="146" y2="100"/>
-        <text class="tl2" x="14" y="118">decades of the same cell</text>
-      </svg>
+      <svg class="ico" viewBox="0 0 240 170" aria-hidden="true"><circle cx="96" cy="88" r="66" fill="url(#ix-haloC)"/><g fill="none" stroke="#45d3ee" stroke-linecap="round" stroke-linejoin="round"><path d="M84 80Q66 66 60 60Q54 54 46 50L38 46" stroke-width="6" stroke-opacity=".18"/><path d="M82 93Q64 102 56 106Q48 110 38 114L28 118" stroke-width="6" stroke-opacity=".18"/><path d="M93 72Q90 54 88.5 47Q87 40 83.5 31L80 22" stroke-width="6" stroke-opacity=".18"/><path d="M105 76Q113 60 117 53Q121 46 125 38L129 30" stroke-width="6" stroke-opacity=".18"/><path d="M94 105Q96 120 96.5 127Q97 134 93.5 143L90 152" stroke-width="6" stroke-opacity=".18"/><path d="M113 92C148 98 174 117 214 120" stroke-width="6.5" stroke-opacity=".18"/></g><g fill="none" stroke="#4fd8f0" stroke-linecap="round" stroke-linejoin="round" filter="url(#ix-gl)"><path d="M84 80Q66 66 60 60Q54 54 46 50L38 46" stroke-width="3"/><path d="M82 93Q64 102 56 106Q48 110 38 114L28 118" stroke-width="3"/><path d="M93 72Q90 54 88.5 47Q87 40 83.5 31L80 22" stroke-width="3"/><path d="M105 76Q113 60 117 53Q121 46 125 38L129 30" stroke-width="3"/><path d="M94 105Q96 120 96.5 127Q97 134 93.5 143L90 152" stroke-width="3"/><path d="M54 54Q50 42 48 37L46 32" stroke-width="1.6"/><path d="M38 46Q26 44 21 42L16 40" stroke-width="1.6"/><path d="M38 46Q32 56 29 59L26 62" stroke-width="1.6"/><path d="M48 110Q44 122 42 127L40 132" stroke-width="1.6"/><path d="M28 118Q16 116 12 117L8 118" stroke-width="1.6"/><path d="M28 118Q24 128 22 132L20 136" stroke-width="1.6"/><path d="M87 40Q96 30 99 27L102 24" stroke-width="1.6"/><path d="M80 22Q72 18 68 17L64 16" stroke-width="1.6"/><path d="M121 46Q132 44 137 43L142 42" stroke-width="1.6"/><path d="M129 30Q128 20 127 16L126 12" stroke-width="1.6"/><path d="M97 134Q106 142 108 145L110 148" stroke-width="1.6"/><path d="M113 92C148 98 174 117 214 120" stroke-width="3.2"/><path d="M214 120q7 -6 13 -9M214 120q8 1 14 3M214 120q4 6 7 12" stroke-width="1.7"/></g><g fill="#7fe8f8"><circle cx="66" cy="82" r="1.4" opacity="0.7"/><circle cx="122" cy="112" r="1.2" opacity="0.6"/><circle cx="76" cy="128" r="1.1" opacity="0.5"/><circle cx="136" cy="68" r="1.3" opacity="0.6"/><circle cx="44" cy="94" r="1" opacity="0.5"/><circle cx="108" cy="54" r="1.1" opacity="0.6"/><circle cx="156" cy="108" r="1" opacity="0.45"/><circle cx="60" cy="140" r="1" opacity="0.45"/></g><circle cx="96" cy="88" r="30" fill="#46cde2" opacity=".28" filter="url(#ix-soft)"/><circle cx="96" cy="88" r="21" fill="url(#ix-soma)" filter="url(#ix-gl)"/><circle cx="97.5" cy="88.5" r="8" fill="#0d4250" stroke="#c8fbff" stroke-width="1.6"/><circle cx="94.5" cy="85.5" r="2.4" fill="#e8feff" opacity=".8"/><g fill="#ffc94a" filter="url(#ix-gl)"><circle cx="84" cy="79" r="2.6"/><circle cx="108" cy="97" r="2.2"/><circle cx="89" cy="101" r="1.9"/></g><circle cx="198" cy="36" r="30" fill="url(#ix-haloA)"/><circle cx="198" cy="36" r="21" fill="#0c0a04" fill-opacity=".6" stroke="#ffc94a" stroke-width="2.4" filter="url(#ix-gl)"/><g fill="none" stroke="#7fe8f8" stroke-width="1.6" stroke-opacity=".9"><circle cx="191" cy="36" r="6.5"/><circle cx="205" cy="36" r="6.5"/></g><path d="M184 22L212 50" stroke="#ffc94a" stroke-width="2.6" stroke-linecap="round"/><path d="M22 148H218" stroke="#9fb7b0" stroke-opacity=".45" stroke-width="1.3"/><text x="22" y="164" fill="#8aa29b" style="font:600 9.5px var(--f-dis);letter-spacing:.08em">decades of the same cell</text></svg>
       <span class="sn">02</span>
       <h3>Neurons are never replaced</h3>
       <p>They are post-mitotic. Oxidative damage and failing mitochondrial quality control build up in the same cells for decades, and function falls long before the cell dies.</p>
     </li>
 
-    <li class="link" aria-hidden="true"><svg viewBox="0 0 80 20"><line x1="2" y1="10" x2="70" y2="10"/><path d="M66 4l8 6-8 6"/></svg></li>
+    <li class="link" aria-hidden="true"><svg viewBox="0 0 80 20"><path class="ix-tail" d="M4 10H64"/><path class="ix-head" d="M57 3l10 7-10 7"/></svg></li>
 
     <li class="node">
-      <svg class="ico" viewBox="0 0 160 120" aria-hidden="true">
-        <line class="axis" x1="18" y1="94" x2="150" y2="94"/>
-        <path class="axis" d="M146 89l7 5-7 5"/>
-        <line class="axis" x1="18" y1="94" x2="18" y2="16"/>
-        <path class="declin" d="M22 28C56 30 80 54 144 84"/>
-        <path class="hold" d="M22 28C62 28 98 32 144 38"/>
-        <circle class="fork" cx="36" cy="28.4" r="4.6"/>
-        <text class="tl2" x="18" y="116">function over time</text>
-      </svg>
+      <svg class="ico" viewBox="0 0 240 170" aria-hidden="true"><circle cx="120" cy="60" r="90" fill="url(#ix-haloG)" opacity=".6"/><g fill="none" stroke="#9fd8ef" stroke-opacity=".75" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M40 16V140H226"/><path d="M35 24l5 -9 5 9"/><path d="M218 135l9 5-9 5"/></g><path d="M46 36C100 52 152 98 204 126" fill="none" stroke="#e8f4f0" stroke-opacity=".7" stroke-width="2" stroke-dasharray="5 6"/><path d="M46 36C100 36 150 40 204 50" fill="none" stroke="#3dff7a" stroke-width="3.2" stroke-linecap="round" filter="url(#ix-gl)"/><circle cx="204" cy="50" r="5.5" fill="#3dff7a" filter="url(#ix-gl2)"/><circle cx="204" cy="126" r="5" fill="#4a5c57" stroke="#cfe8e0" stroke-width="1.4"/><circle cx="46" cy="36" r="13" fill="url(#ix-haloA)"/><circle cx="46" cy="36" r="6.5" fill="#ffd24a" filter="url(#ix-gl2)"/><text x="226" y="160" text-anchor="end" fill="#8aa29b" style="font:600 9.5px var(--f-dis);letter-spacing:.08em">time</text><text x="0" y="0" transform="translate(24 82) rotate(-90)" text-anchor="middle" fill="#8aa29b" style="font:600 9.5px var(--f-dis);letter-spacing:.08em">function</text></svg>
       <span class="sn">03</span>
       <h3>From repair to prevention</h3>
       <p>If a cell could be given back its own capacity to recover, the target moves from repairing damage to holding function. Whether that is possible is what we set out to test.</p>
@@ -952,59 +1011,25 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
 
   <ol class="flow" aria-label="The idea in three steps">
     <li class="node">
-      <svg class="ico" viewBox="0 0 160 120" aria-hidden="true">
-        <g class="rays">
-          <line x1="6" y1="4" x2="62" y2="46"/><line x1="26" y1="0" x2="76" y2="38"/><line x1="0" y1="26" x2="54" y2="62"/>
-        </g>
-        <circle class="shield" cx="81" cy="61" r="50"/>
-        <g class="cell">
-          <circle cx="64" cy="44" r="17"/><circle cx="98" cy="44" r="17"/>
-          <circle cx="64" cy="78" r="17"/><circle cx="98" cy="78" r="17"/>
-        </g>
-        <g class="dna">
-          <path transform="translate(64 44) rotate(0)" d="M-7-1c1-6 9-7 11-2s-3 8-8 6-4-8 1-9 9 2 7 7-9 4-10-1 4-6 8-3"/>
-          <path transform="translate(98 44) rotate(70)" d="M-7-1c1-6 9-7 11-2s-3 8-8 6-4-8 1-9 9 2 7 7-9 4-10-1 4-6 8-3"/>
-          <path transform="translate(64 78) rotate(150)" d="M-7-1c1-6 9-7 11-2s-3 8-8 6-4-8 1-9 9 2 7 7-9 4-10-1 4-6 8-3"/>
-          <path transform="translate(98 78) rotate(230)" d="M-7-1c1-6 9-7 11-2s-3 8-8 6-4-8 1-9 9 2 7 7-9 4-10-1 4-6 8-3"/>
-        </g>
-      </svg>
+      <svg class="ico" viewBox="0 0 240 170" aria-hidden="true"><circle cx="134" cy="88" r="82" fill="url(#ix-haloG)"/><circle cx="134" cy="88" r="72" fill="none" stroke="#4fe06a" stroke-opacity=".3" stroke-dasharray="2 6"/><path d="M70 50A74 74 0 0 1 116 16M198 126A74 74 0 0 1 152 160" fill="none" stroke="#4fe06a" stroke-opacity=".55" stroke-width="1.3"/><g class="ix-rays" stroke="#5dff8a" stroke-width="2.6" stroke-linecap="round" filter="url(#ix-gl)"><line x1="14" y1="30" x2="64" y2="56"/><line x1="6" y1="70" x2="58" y2="76"/><line x1="44" y1="6" x2="78" y2="42"/></g><circle cx="134" cy="88" r="50" fill="#3dff7a" opacity=".16" filter="url(#ix-soft)"/><g transform="translate(112 65)"><circle r="25" fill="url(#ix-sph)"/><circle r="25" fill="#fff" filter="url(#ix-tex)" opacity=".2"/><circle r="24.2" fill="none" stroke="url(#ix-rim)" stroke-width="2.4" filter="url(#ix-gl)"/><path d="M-16.5 -11.5 A19.5 19.5 0 0 1 -2 -19.5" fill="none" stroke="#f4ffd0" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/></g><g transform="translate(157 64)"><circle r="24.5" fill="url(#ix-sph)"/><circle r="24.5" fill="#fff" filter="url(#ix-tex)" opacity=".2"/><circle r="23.7" fill="none" stroke="url(#ix-rim)" stroke-width="2.4" filter="url(#ix-gl)"/><path d="M-16.2 -11.3 A19.1 19.1 0 0 1 -2 -19.1" fill="none" stroke="#f4ffd0" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/></g><g transform="translate(110 111)"><circle r="25.5" fill="url(#ix-sph)"/><circle r="25.5" fill="#fff" filter="url(#ix-tex)" opacity=".2"/><circle r="24.7" fill="none" stroke="url(#ix-rim)" stroke-width="2.4" filter="url(#ix-gl)"/><path d="M-16.8 -11.7 A19.9 19.9 0 0 1 -2 -19.9" fill="none" stroke="#f4ffd0" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/></g><g transform="translate(156 110)"><circle r="25" fill="url(#ix-sph)"/><circle r="25" fill="#fff" filter="url(#ix-tex)" opacity=".2"/><circle r="24.2" fill="none" stroke="url(#ix-rim)" stroke-width="2.4" filter="url(#ix-gl)"/><path d="M-16.5 -11.5 A19.5 19.5 0 0 1 -2 -19.5" fill="none" stroke="#f4ffd0" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/></g></svg>
       <span class="sn">01</span>
       <h3>Learn from the extremes</h3>
       <p>Start from the most radiation-resistant bacteria and how they keep their machinery working.</p>
     </li>
 
-    <li class="link" aria-hidden="true"><svg viewBox="0 0 80 20"><line x1="2" y1="10" x2="70" y2="10"/><path d="M66 4l8 6-8 6"/></svg></li>
+    <li class="link" aria-hidden="true"><svg viewBox="0 0 80 20"><path class="ix-tail" d="M4 10H64"/><path class="ix-head" d="M57 3l10 7-10 7"/></svg></li>
 
     <li class="node">
-      <svg class="ico" viewBox="0 0 160 120" aria-hidden="true">
-        <rect class="fa" x="10" y="14" width="30" height="13" rx="6.5" transform="rotate(-14 25 20)"/>
-        <rect class="fb" x="44" y="26" width="30" height="13" rx="6.5" transform="rotate(10 59 32)"/>
-        <rect class="fc" x="18" y="42" width="30" height="13" rx="6.5" transform="rotate(6 33 48)"/>
-        <path class="arw" d="M56 56c10 10 18 14 28 16"/><path class="arw" d="M79 66l6 6-8 3"/>
-        <rect class="fa" x="56" y="80" width="30" height="13" rx="6.5"/>
-        <rect class="fb" x="90" y="80" width="30" height="13" rx="6.5"/>
-        <rect class="fc" x="124" y="80" width="30" height="13" rx="6.5"/>
-        <line class="axis" x1="52" y1="104" x2="154" y2="104"/><path class="axis" d="M150 99l7 5-7 5"/>
-        <text class="tl" x="156" y="118">time</text>
-        <circle class="q" cx="132" cy="36" r="15"/><text class="qt" x="132" y="42">?</text>
-      </svg>
+      <svg class="ico" viewBox="0 0 240 170" aria-hidden="true"><circle cx="90" cy="70" r="70" fill="url(#ix-haloG)" opacity=".7"/><g transform="translate(56 36) rotate(-16)"><rect x="-35" y="-13.5" width="70" height="27" rx="13.5" fill="url(#ix-capG)" stroke="#5dff8a" stroke-width="2.1" filter="url(#ix-gl)"/><path d="M-20.1 -5.9 h40.3" stroke="#d6ffe2" stroke-opacity=".55" stroke-width="2.2" stroke-linecap="round"/></g><g transform="translate(134 58) rotate(7)"><rect x="-30" y="-12.5" width="60" height="25" rx="12.5" fill="url(#ix-capB)" stroke="#6ad9ff" stroke-width="2.1" filter="url(#ix-gl)"/><path d="M-16.2 -5.5 h32.5" stroke="#e0f7ff" stroke-opacity=".55" stroke-width="2.2" stroke-linecap="round"/></g><g transform="translate(70 92) rotate(11)"><rect x="-32" y="-12.5" width="64" height="25" rx="12.5" fill="url(#ix-capA)" stroke="#ffd24a" stroke-width="2.1" filter="url(#ix-gl)"/><path d="M-18.2 -5.5 h36.5" stroke="#fff0c4" stroke-opacity=".55" stroke-width="2.2" stroke-linecap="round"/></g><path d="M156 78C168 96 158 114 128 122" fill="none" stroke="#bfe9ff" stroke-opacity=".75" stroke-width="1.7" stroke-dasharray="4 4"/><path d="M136 116l-9 6 10 3" fill="none" stroke="#bfe9ff" stroke-opacity=".85" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="202" cy="40" r="30" fill="url(#ix-haloA)"/><circle cx="202" cy="40" r="21" fill="none" stroke="#ffd24a" stroke-width="2" stroke-dasharray="4 4" filter="url(#ix-gl)"/><text x="202" y="49" text-anchor="middle" fill="#ffd24a" style="font:800 24px var(--f-dis)" filter="url(#ix-gl)">?</text><g transform="translate(92 136) rotate(0)"><rect x="-25" y="-10.5" width="50" height="21" rx="10.5" fill="url(#ix-capG)" stroke="#5dff8a" stroke-width="2.1" filter="url(#ix-gl)"/><path d="M-13.4 -4.6 h26.9" stroke="#d6ffe2" stroke-opacity=".55" stroke-width="2.2" stroke-linecap="round"/></g><g transform="translate(148 136) rotate(0)"><rect x="-25" y="-10.5" width="50" height="21" rx="10.5" fill="url(#ix-capB)" stroke="#6ad9ff" stroke-width="2.1" filter="url(#ix-gl)"/><path d="M-13.4 -4.6 h26.9" stroke="#e0f7ff" stroke-opacity=".55" stroke-width="2.2" stroke-linecap="round"/></g><g transform="translate(204 136) rotate(0)"><rect x="-25" y="-10.5" width="50" height="21" rx="10.5" fill="url(#ix-capA)" stroke="#ffd24a" stroke-width="2.1" filter="url(#ix-gl)"/><path d="M-13.4 -4.6 h26.9" stroke="#fff0c4" stroke-opacity=".55" stroke-width="2.2" stroke-linecap="round"/></g><path d="M66 158H228M222 153l7 5-7 5" fill="none" stroke="#9fb7b0" stroke-opacity=".7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><text x="62" y="162" text-anchor="end" fill="#8aa29b" style="font:600 9px var(--f-dis);letter-spacing:.12em">TIME</text></svg>
       <span class="sn">02</span>
       <h3>Build the question</h3>
       <p>Which protective processes count, and in which order?</p>
     </li>
 
-    <li class="link" aria-hidden="true"><svg viewBox="0 0 80 20"><line x1="2" y1="10" x2="70" y2="10"/><path d="M66 4l8 6-8 6"/></svg></li>
+    <li class="link" aria-hidden="true"><svg viewBox="0 0 80 20"><path class="ix-tail" d="M4 10H64"/><path class="ix-head" d="M57 3l10 7-10 7"/></svg></li>
 
     <li class="node">
-      <svg class="ico" viewBox="0 0 160 120" aria-hidden="true">
-        <g class="neu">
-          <path d="M66 60L40 34M52 46L36 46M66 64L34 80M46 72L40 92M72 52L70 22M71 34L84 18M84 64L150 70M134 68l10 -10M134 68l10 10"/>
-        </g>
-        <circle class="soma" cx="74" cy="60" r="13"/>
-        <path class="bolt b1" d="M30 8l-7 13h7l-6 12"/>
-        <path class="bolt b2" d="M124 30l-7 13h7l-6 12"/>
-        <text class="bn" x="38" y="16">1</text><text class="bn" x="132" y="38">2</text>
-      </svg>
+      <svg class="ico" viewBox="0 0 240 170" aria-hidden="true"><circle cx="112" cy="96" r="66" fill="url(#ix-haloC)"/><g fill="none" stroke="#45d3ee" stroke-linecap="round" stroke-linejoin="round"><path d="M100 88Q82 74 76 68Q70 62 62 58L54 54" stroke-width="6" stroke-opacity=".18"/><path d="M98 101Q80 110 72 114Q64 118 54 122L44 126" stroke-width="6" stroke-opacity=".18"/><path d="M109 80Q106 62 104.5 55Q103 48 99.5 39L96 30" stroke-width="6" stroke-opacity=".18"/><path d="M121 84Q129 68 133 61Q137 54 141 46L145 38" stroke-width="6" stroke-opacity=".18"/><path d="M110 113Q112 128 112.5 135Q113 142 109.5 151L106 160" stroke-width="6" stroke-opacity=".18"/><path d="M129 100C164 106 180 109 220 112" stroke-width="6.5" stroke-opacity=".18"/></g><g fill="none" stroke="#4fd8f0" stroke-linecap="round" stroke-linejoin="round" filter="url(#ix-gl)"><path d="M100 88Q82 74 76 68Q70 62 62 58L54 54" stroke-width="3"/><path d="M98 101Q80 110 72 114Q64 118 54 122L44 126" stroke-width="3"/><path d="M109 80Q106 62 104.5 55Q103 48 99.5 39L96 30" stroke-width="3"/><path d="M121 84Q129 68 133 61Q137 54 141 46L145 38" stroke-width="3"/><path d="M110 113Q112 128 112.5 135Q113 142 109.5 151L106 160" stroke-width="3"/><path d="M70 62Q66 50 64 45L62 40" stroke-width="1.6"/><path d="M54 54Q42 52 37 50L32 48" stroke-width="1.6"/><path d="M54 54Q48 64 45 67L42 70" stroke-width="1.6"/><path d="M64 118Q60 130 58 135L56 140" stroke-width="1.6"/><path d="M44 126Q32 124 28 125L24 126" stroke-width="1.6"/><path d="M44 126Q40 136 38 140L36 144" stroke-width="1.6"/><path d="M103 48Q112 38 115 35L118 32" stroke-width="1.6"/><path d="M96 30Q88 26 84 25L80 24" stroke-width="1.6"/><path d="M137 54Q148 52 153 51L158 50" stroke-width="1.6"/><path d="M145 38Q144 28 143 24L142 20" stroke-width="1.6"/><path d="M113 142Q122 150 124 153L126 156" stroke-width="1.6"/><path d="M129 100C164 106 180 109 220 112" stroke-width="3.2"/><path d="M220 112q7 -6 13 -9M220 112q8 1 14 3M220 112q4 6 7 12" stroke-width="1.7"/></g><g fill="#7fe8f8"><circle cx="82" cy="90" r="1.4" opacity="0.7"/><circle cx="138" cy="120" r="1.2" opacity="0.6"/><circle cx="92" cy="136" r="1.1" opacity="0.5"/><circle cx="152" cy="76" r="1.3" opacity="0.6"/><circle cx="60" cy="102" r="1" opacity="0.5"/><circle cx="124" cy="62" r="1.1" opacity="0.6"/><circle cx="172" cy="116" r="1" opacity="0.45"/><circle cx="76" cy="148" r="1" opacity="0.45"/></g><circle cx="112" cy="96" r="30" fill="#46cde2" opacity=".28" filter="url(#ix-soft)"/><circle cx="112" cy="96" r="21" fill="url(#ix-soma)" filter="url(#ix-gl)"/><circle cx="113.5" cy="96.5" r="8" fill="#0d4250" stroke="#c8fbff" stroke-width="1.6"/><circle cx="110.5" cy="93.5" r="2.4" fill="#e8feff" opacity=".8"/><circle cx="38" cy="30" r="20" fill="url(#ix-haloA)"/><circle cx="196" cy="34" r="20" fill="url(#ix-haloA)"/><path d="M42 14l-8 15h8l-7 14" fill="none" stroke="#ffc94a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#ix-gl)"/><text x="52" y="22" fill="#ffc94a" style="font:700 10px var(--f-dis)">1</text><path d="M200 18l-8 15h8l-7 14" fill="none" stroke="#ffc94a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#ix-gl)" class="ix-b2"/><text x="210" y="26" fill="#ffc94a" style="font:700 10px var(--f-dis)">2</text></svg>
       <span class="sn">03</span>
       <h3>Replicate in human cells</h3>
       <p>Apply the sequence to human neurons, withdraw it, then ask the cell again: does it recover from a second hit?</p>
@@ -1146,21 +1171,7 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
       <p class="vlab" id="v-now">Now</p>
       <div class="vinner">
         <div class="orb"><span class="orbglow"></span>
-          <svg viewBox="0 0 320 320" aria-hidden="true" focusable="false">
-            <g class="cellg" transform="translate(160 160) scale(1.06)">
-              <circle class="cbody" r="100"/>
-              <use href="#foam"/>
-              <circle class="crim" r="100"/>
-              <path class="cspec" d="M-64 -52 A82 82 0 0 1 -6 -82"/>
-              <g class="lobes"><circle cx="-12" cy="-10" r="34"/><circle cx="26" cy="20" r="22"/>
-                <circle cx="-26" cy="26" r="18"/></g>
-            </g>
-            <g class="bub"><circle cx="42" cy="96" r="7"/><circle cx="62" cy="212" r="5"/>
-              <circle cx="274" cy="112" r="6"/><circle cx="258" cy="234" r="8"/>
-              <circle cx="96" cy="52" r="5"/><circle cx="230" cy="56" r="6"/>
-              <circle cx="40" cy="152" r="4"/><circle cx="286" cy="176" r="4"/>
-              <circle cx="104" cy="276" r="6"/><circle cx="198" cy="286" r="5"/></g>
-          </svg>
+          <svg viewBox="0 0 320 320" aria-hidden="true" focusable="false" style="color:#9fd8ef"><g fill="none" stroke="currentColor"><circle cx="160" cy="160" r="130" stroke-opacity=".22" stroke-dasharray="2 6"/><circle cx="160" cy="160" r="146" stroke-opacity=".12"/><path d="M160 4V34M160 286V316M4 160H34M286 160H316" stroke-opacity=".3"/><path d="M42 102A128 128 0 0 1 102 42M278 218A128 128 0 0 1 218 278" stroke-opacity=".55" stroke-width="1.5"/><path d="M40 160H120M200 160H280M160 40V120M160 200V280" stroke-opacity=".08"/></g><g stroke="currentColor" stroke-opacity=".28" stroke-width="1"><path d="M41.7 222.9L105.3 189.1"/><path d="M92.2 268.6L127.1 212.6"/><path d="M228 277.8L191 213.7"/><path d="M276.8 217L215.7 187.2"/><path d="M280.4 101.3L215.7 132.8"/><path d="M216.1 45L187.2 104.3"/><path d="M96.2 39.9L130.9 105.3"/><path d="M43.5 98L105.3 130.9"/></g><g class="ix-sat" fill="currentColor" fill-opacity=".8" filter="url(#ix-gl)"><circle cx="41.7" cy="222.9" r="7"/><circle cx="92.2" cy="268.6" r="4.5"/><circle cx="228" cy="277.8" r="5.5"/><circle cx="276.8" cy="217" r="4"/><circle cx="280.4" cy="101.3" r="6.5"/><circle cx="216.1" cy="45" r="4.5"/><circle cx="96.2" cy="39.9" r="7.5"/><circle cx="43.5" cy="98" r="4.5"/></g><circle cx="160" cy="160" r="104" fill="url(#ix-cellN)"/><g class="cellg" transform="translate(160 160) scale(1.04)" opacity=".5"><use href="#foam"/></g><circle cx="160" cy="160" r="104" fill="url(#ix-cellY)"/><circle cx="160" cy="160" r="104" fill="none" stroke="url(#ix-rimN)" stroke-width="3" filter="url(#ix-gl)"/><path d="M92 98A86 86 0 0 1 150 72" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3" stroke-linecap="round"/><use href="#ix-mitoS" transform="translate(120 128) rotate(28) scale(1.02)" style="color:#7fe8d6" filter="url(#ix-gl)"/><use href="#ix-mitoS" transform="translate(204 170) rotate(-64) scale(0.9)" style="color:#9fd8ef" filter="url(#ix-gl)"/><use href="#ix-mitoS" transform="translate(142 206) rotate(-12) scale(0.84)" style="color:#e8d86a" filter="url(#ix-gl)"/><circle cx="160" cy="160" r="10" fill="currentColor" opacity=".35" filter="url(#ix-soft)"/></svg>
         </div>
         <ul class="vrows">
           <li><span class="vi"><svg viewBox="0 0 40 40" aria-hidden="true">
@@ -1190,21 +1201,7 @@ footer p{margin:0;font-size:.78rem;color:var(--ink-3)}
       <p class="vlab" id="v-then">The question</p>
       <div class="vinner">
         <div class="orb go"><span class="orbglow"></span><span class="orbcore"></span>
-          <svg viewBox="0 0 320 320" aria-hidden="true" focusable="false">
-            <g class="cellg grn" transform="translate(160 160) scale(1.06)">
-              <circle class="cbody" r="100"/>
-              <use href="#foam"/>
-              <circle class="crim" r="100"/>
-              <path class="cspec" d="M-64 -52 A82 82 0 0 1 -6 -82"/>
-              <g class="lobes"><circle cx="-12" cy="-10" r="34"/><circle cx="26" cy="20" r="22"/>
-                <circle cx="-26" cy="26" r="18"/></g>
-            </g>
-            <g class="bub"><circle cx="42" cy="96" r="7"/><circle cx="62" cy="212" r="5"/>
-              <circle cx="274" cy="112" r="6"/><circle cx="258" cy="234" r="8"/>
-              <circle cx="96" cy="52" r="5"/><circle cx="230" cy="56" r="6"/>
-              <circle cx="40" cy="152" r="4"/><circle cx="286" cy="176" r="4"/>
-              <circle cx="104" cy="276" r="6"/><circle cx="198" cy="286" r="5"/></g>
-          </svg>
+          <svg viewBox="0 0 320 320" aria-hidden="true" focusable="false" style="color:#8dff9f"><g fill="none" stroke="currentColor"><circle cx="160" cy="160" r="130" stroke-opacity=".22" stroke-dasharray="2 6"/><circle cx="160" cy="160" r="146" stroke-opacity=".12"/><path d="M160 4V34M160 286V316M4 160H34M286 160H316" stroke-opacity=".3"/><path d="M42 102A128 128 0 0 1 102 42M278 218A128 128 0 0 1 218 278" stroke-opacity=".55" stroke-width="1.5"/><path d="M40 160H120M200 160H280M160 40V120M160 200V280" stroke-opacity=".08"/></g><g stroke="currentColor" stroke-opacity=".28" stroke-width="1"><path d="M41.7 222.9L105.3 189.1"/><path d="M92.2 268.6L127.1 212.6"/><path d="M228 277.8L191 213.7"/><path d="M276.8 217L215.7 187.2"/><path d="M280.4 101.3L215.7 132.8"/><path d="M216.1 45L187.2 104.3"/><path d="M96.2 39.9L130.9 105.3"/><path d="M43.5 98L105.3 130.9"/></g><g class="ix-sat" fill="currentColor" fill-opacity=".8" filter="url(#ix-gl)"><circle cx="41.7" cy="222.9" r="7"/><circle cx="92.2" cy="268.6" r="4.5"/><circle cx="228" cy="277.8" r="5.5"/><circle cx="276.8" cy="217" r="4"/><circle cx="280.4" cy="101.3" r="6.5"/><circle cx="216.1" cy="45" r="4.5"/><circle cx="96.2" cy="39.9" r="7.5"/><circle cx="43.5" cy="98" r="4.5"/></g><circle cx="160" cy="160" r="104" fill="url(#ix-cellG)"/><g class="cellg grn" transform="translate(160 160) scale(1.04)" opacity=".5"><use href="#foam"/></g><circle cx="160" cy="160" r="104" fill="url(#ix-cellY)"/><circle cx="160" cy="160" r="104" fill="none" stroke="url(#ix-rimG)" stroke-width="3" filter="url(#ix-gl)"/><path d="M92 98A86 86 0 0 1 150 72" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3" stroke-linecap="round"/><use href="#ix-mitoS" transform="translate(120 128) rotate(28) scale(1.02)" style="color:#5dff8a" filter="url(#ix-gl)"/><use href="#ix-mitoS" transform="translate(204 170) rotate(-64) scale(0.9)" style="color:#8dff9f" filter="url(#ix-gl)"/><use href="#ix-mitoS" transform="translate(142 206) rotate(-12) scale(0.84)" style="color:#d8f36a" filter="url(#ix-gl)"/><circle cx="160" cy="160" r="10" fill="currentColor" opacity=".35" filter="url(#ix-soft)"/></svg>
         </div>
         <ul class="vrows">
           <li><span class="vi"><svg viewBox="0 0 40 40" aria-hidden="true">
@@ -4834,7 +4831,7 @@ body > *:not(#bgfx){position:relative;z-index:1}
 .helix .s1{stroke:#49e8c0}
 .helix .s2{stroke:#8dff9f}
 .rung path{fill:none;stroke:#6fe9b8;stroke-width:2.2;stroke-opacity:.45}
-.node circle{fill:#d7ffe4;opacity:.8;filter:drop-shadow(0 0 7px rgba(85,224,170,.9))}
+g.node circle{fill:#d7ffe4;opacity:.8;filter:drop-shadow(0 0 7px rgba(85,224,170,.9))}
 .helix{transform-box:view-box;transform-origin:150px 115px;
   animation:helixsway 9s ease-in-out infinite alternate}
 @keyframes helixsway{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
